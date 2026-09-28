@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "명리당 命理堂 — 운명을 읽는 가장 트렌디한 시선",
+  title: "운명서재 運命書齋 — 운명을 읽는 가장 트렌디한 시선",
   description:
     "생년월일시에 담긴 당신의 사주팔자, 1초 만에 팩폭 진단서로 확인하세요.",
 };
