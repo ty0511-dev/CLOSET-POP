@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffeb3b;
-  --foreground: #171717;
+  --background: #09090b; /* zinc-950 */
+  --foreground: #ededed;
 }
 
 @theme inline {
@@ -12,15 +12,14 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #7a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* 부드러운 앵커 스크롤 + 고정 헤더 오프셋 */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4rem;
 }
