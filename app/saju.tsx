@@ -17,8 +17,8 @@ const sans = Noto_Sans_KR({
   variable: "--font-sans-kr",
 });
 
-const BRAND = "운명서재";
-const BRAND_HANJA = "運命書齋";
+const BRAND = "명리당";
+const BRAND_HANJA = "命理堂";
 
 /* 십이지시 (十二支時) */
 const HOURS = [
