@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 /* 제목: 고풍스러운 명조 · 본문: 가독성 높은 한글 산세리프 */
 const serif = Gowun_Batang({
-  weight: ["400", "700"],
+  weight: ["500", "700"],
   subsets: ["latin"],
   display: "swap",
   variable: "--font-serif",
