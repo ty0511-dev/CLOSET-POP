@@ -412,53 +412,9 @@ export default function Saju() {
 
       {/* ── 푸터 ── */}
       <footer className="sj-footer">
-        <div className="sj-footer-inner">
-          <div className="sj-footer-brand">
-            <span className="sj-brand-seal sm">印</span>
-            <div>
-              <div className="sj-footer-name">
-                {BRAND} <span className="sj-brand-hanja">{BRAND_HANJA}</span>
-              </div>
-              <p className="sj-footer-desc">
-                운명을 읽는 가장 트렌디한 시선
-              </p>
-            </div>
-          </div>
-
-          <div className="sj-share" aria-label="공유하기">
-            <SocialButton label="X (트위터) 공유" href="#">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
-                <path
-                  fill="currentColor"
-                  d="M18.244 2H21.5l-7.5 8.57L23 22h-6.938l-4.83-6.32L5.7 22H2.44l8.02-9.17L1.5 2h7.11l4.37 5.78L18.244 2Zm-1.22 18h1.92L7.06 4h-2.06l12.024 16Z"
-                />
-              </svg>
-            </SocialButton>
-            <SocialButton label="카카오톡 공유" href="#">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
-                <path
-                  fill="currentColor"
-                  d="M12 3C6.9 3 2.75 6.26 2.75 10.28c0 2.6 1.74 4.88 4.35 6.17-.19.68-.69 2.48-.79 2.86-.12.48.18.47.37.34.15-.1 2.36-1.6 3.32-2.26.66.09 1.34.14 2 .14 5.1 0 9.25-3.26 9.25-7.29S17.1 3 12 3Z"
-                />
-              </svg>
-            </SocialButton>
-            <SocialButton label="인스타그램 공유" href="#">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
-                <path
-                  fill="currentColor"
-                  d="M12 7.2A4.8 4.8 0 1 0 12 16.8 4.8 4.8 0 0 0 12 7.2Zm0 7.92A3.12 3.12 0 1 1 12 8.88a3.12 3.12 0 0 1 0 6.24ZM17.05 5.6a1.12 1.12 0 1 0 0 2.24 1.12 1.12 0 0 0 0-2.24ZM21 7.05c-.05-1.02-.28-1.93-1.03-2.68-.75-.75-1.66-.98-2.68-1.03C16.24 3.28 15.86 3.27 12 3.27s-4.24.01-5.29.07c-1.02.05-1.93.28-2.68 1.03-.75.75-.98 1.66-1.03 2.68C2.94 8.1 2.93 8.48 2.93 12s.01 3.9.07 4.95c.05 1.02.28 1.93 1.03 2.68.75.75 1.66.98 2.68 1.03 1.05.06 1.43.07 5.29.07s4.24-.01 5.29-.07c1.02-.05 1.93-.28 2.68-1.03.75-.75.98-1.66 1.03-2.68.06-1.05.07-1.43.07-4.95s-.01-3.9-.07-4.95Zm-1.8 9.82c-.12.32-.27.55-.5.78-.23.23-.46.38-.78.5-.24.1-.6.2-1.27.24-.72.03-.94.04-2.87.04h-.16c-1.93 0-2.15-.01-2.87-.04-.67-.04-1.03-.14-1.27-.24a2.1 2.1 0 0 1-.78-.5 2.1 2.1 0 0 1-.5-.78c-.1-.24-.2-.6-.24-1.27-.03-.72-.04-.94-.04-2.87v-.16c0-1.93.01-2.15.04-2.87.04-.67.14-1.03.24-1.27.12-.32.27-.55.5-.78.23-.23.46-.38.78-.5.24-.1.6-.2 1.27-.24.72-.03.94-.04 2.87-.04h.16c1.93 0 2.15.01 2.87.04.67.04 1.03.14 1.27.24.32.12.55.27.78.5.23.23.38.46.5.78.1.24.2.6.24 1.27.03.72.04.94.04 2.87v.16c0 1.93-.01 2.15-.04 2.87-.04.67-.14 1.03-.24 1.27Z"
-                />
-              </svg>
-            </SocialButton>
-          </div>
-        </div>
-
-        <div className="sj-copy">
-          <span>© 2026 {BRAND}. Capstone Project.</span>
-          <span className="sj-copy-note">
-            본 서비스는 오락·연구 목적의 캡스톤 결과물입니다.
-          </span>
-        </div>
+        <p className="sj-copy">
+          COPYRIGHT(c) DONGYANG MIRAE UNIVERSITY. ALL RIGHTS RESERVED.
+        </p>
       </footer>
 
       {/* ── 인장 스탬프 오버레이 ── */}
@@ -598,22 +554,6 @@ function BaguaGraphic() {
         </g>
       </svg>
     </div>
-  );
-}
-
-function SocialButton({
-  children,
-  label,
-  href,
-}: {
-  children: React.ReactNode;
-  label: string;
-  href: string;
-}) {
-  return (
-    <a className="sj-social" href={href} aria-label={label} title={label}>
-      {children}
-    </a>
   );
 }
 
@@ -931,26 +871,11 @@ function StyleBlock() {
 .sj-footer{
   border-top:1px solid var(--line);
   background:linear-gradient(180deg, transparent, rgba(0,0,0,.4));
-  padding:clamp(34px,6vw,52px) clamp(20px,6vw,56px) 30px;
+  padding:28px clamp(20px,6vw,56px);
 }
-.sj-footer-inner{
-  max-width:1080px; margin:0 auto; display:flex; flex-wrap:wrap; gap:24px;
-  align-items:center; justify-content:space-between;
-}
-.sj-footer-brand{display:flex; align-items:center; gap:14px;}
-.sj-footer-name{font-family:var(--font-serif),serif; font-size:18px; font-weight:700;}
-.sj-footer-desc{margin:3px 0 0; color:var(--muted); font-size:13px; font-weight:300;}
-.sj-share{display:flex; gap:12px;}
-.sj-social{
-  display:grid; place-items:center; width:42px; height:42px; border-radius:12px;
-  color:var(--muted); border:1px solid var(--line-2); background:rgba(255,255,255,.02);
-  transition:all .25s;
-}
-.sj-social:hover{color:#fff; border-color:var(--gold); background:rgba(201,162,75,.1); transform:translateY(-3px);}
 .sj-copy{
-  max-width:1080px; margin:26px auto 0; padding-top:20px; border-top:1px solid var(--line-2);
-  display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:space-between;
-  font-size:12px; color:var(--muted);
+  max-width:1080px; margin:0 auto; text-align:center;
+  font-size:12px; color:var(--muted); letter-spacing:.04em;
 }
 
 /* 인장 스탬프 오버레이 */
