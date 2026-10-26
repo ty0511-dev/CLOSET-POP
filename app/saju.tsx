@@ -413,8 +413,10 @@ export default function Saju() {
       {/* ── 푸터 ── */}
       <footer className="sj-footer">
         <p className="sj-copy">
-          COPYRIGHT(c) DONGYANG MIRAE UNIVERSITY. ALL RIGHTS RESERVED.
+          김태연 ·{" "}
+          <a href="mailto:kty020511@naver.com">kty020511@naver.com</a>
         </p>
+        <p className="sj-copy">COPYRIGHT(c) KIM TAEYEON. ALL RIGHTS RESERVED.</p>
       </footer>
 
       {/* ── 인장 스탬프 오버레이 ── */}
@@ -877,6 +879,9 @@ function StyleBlock() {
   max-width:1080px; margin:0 auto; text-align:center;
   font-size:12px; color:var(--muted); letter-spacing:.04em;
 }
+.sj-copy + .sj-copy{margin-top:6px;}
+.sj-copy a{color:inherit; text-decoration:none;}
+.sj-copy a:hover{color:var(--gold-soft);}
 
 /* 인장 스탬프 오버레이 */
 .sj-stamp-layer{position:fixed; inset:0; z-index:80; pointer-events:none; display:grid; place-items:center;}
