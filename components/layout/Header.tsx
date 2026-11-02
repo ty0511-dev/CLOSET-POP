@@ -1,9 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, Heart, Menu, Search, User, X } from "lucide-react";
+import { Bell, Heart, LogOut, Menu, Search, User, X } from "lucide-react";
 import { useState } from "react";
+import { signOut } from "@/lib/auth";
+import { useSession } from "@/lib/session";
 import { useStore } from "@/lib/store";
+import { toast } from "@/lib/toast";
 import { won } from "@/lib/format";
 import { Logo } from "./Logo";
 
@@ -45,9 +48,23 @@ function SearchForm({ className = "", autoFocus = false, onDone }: { className?:
 
 export function Header() {
   const pathname = usePathname();
-  const { db, user } = useStore();
+  const { db, user: local } = useStore();
+  const session = useSession();
+  // 로그인 여부는 Supabase 세션, 포인트·알림은 회원별 브라우저 데이터
+  const user = session.user
+    ? { id: session.user.id, email: session.user.email, nickname: session.profile?.nickname ?? session.user.email.split("@")[0], points: local?.id === session.user.id ? local.points : 0 }
+    : null;
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [userMenu, setUserMenu] = useState(false);
+  const router = useRouter();
+  const handleLogout = async () => {
+    await signOut();
+    setUserMenu(false);
+    setMenuOpen(false);
+    toast("로그아웃했어요");
+    router.push("/");
+  };
   const unread = user ? db.notices.filter((n) => n.userId === user.id && !n.read).length : 0;
   const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const iconBtn = "relative grid h-10 w-10 place-items-center rounded-full text-ink transition-colors hover:bg-ivory";
@@ -97,9 +114,36 @@ export function Header() {
                 </span>
               )}
             </Link>
-            <Link href={user ? "/mypage" : "/login"} className={`${iconBtn} hidden sm:grid`} aria-label="마이페이지">
-              <User size={20} />
-            </Link>
+            {user ? (
+              <div className="relative hidden sm:block">
+                <button className={iconBtn} aria-label="내 계정 메뉴" aria-expanded={userMenu} onClick={() => setUserMenu((v) => !v)}>
+                  <User size={20} />
+                </button>
+                {userMenu && (
+                  <>
+                    <button className="fixed inset-0 z-40 cursor-default" aria-label="메뉴 닫기" onClick={() => setUserMenu(false)} />
+                    <div className="absolute right-0 top-12 z-50 w-56 rounded-2xl bg-white p-2 shadow-[0_12px_32px_rgba(41,43,48,0.12)] ring-1 ring-line">
+                      <p className="px-3 pb-2 pt-1.5 text-sm">
+                        <b>{user.nickname}</b>님
+                        <span className="block truncate text-xs text-sub">{user.email}</span>
+                      </p>
+                      {[["/mypage", "마이페이지"], ["/collection", "내 컬렉션"], ["/points", "포인트 내역"]].map(([href, label]) => (
+                        <Link key={href} href={href} onClick={() => setUserMenu(false)} className="block rounded-xl px-3 py-2.5 text-sm hover:bg-ivory">
+                          {label}
+                        </Link>
+                      ))}
+                      <button onClick={handleLogout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-sub hover:bg-ivory hover:text-ink">
+                        <LogOut size={15} /> 로그아웃
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : (
+              <Link href="/login" className={`${iconBtn} hidden sm:grid`} aria-label="로그인">
+                <User size={20} />
+              </Link>
+            )}
             <button className={`${iconBtn} lg:hidden`} aria-label="메뉴 열기" onClick={() => setMenuOpen(true)}>
               <Menu size={21} />
             </button>
@@ -146,6 +190,11 @@ export function Header() {
                 </Link>
               ))}
             </nav>
+            {user && (
+              <button onClick={handleLogout} className="mt-auto flex items-center gap-2 py-3 text-sm text-sub">
+                <LogOut size={16} /> 로그아웃
+              </button>
+            )}
           </div>
         </div>
       )}

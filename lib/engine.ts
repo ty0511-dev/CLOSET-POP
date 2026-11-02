@@ -3,7 +3,7 @@
 // 각 함수는 DB를 받아 새 DB를 돌려주며, 실패 시 EngineError를 던진다.
 import {
   buildMachines, DEMO_TRADE_POSTS, EVENT_POINTS, FIRST_DRAW_BONUS, FREE_SHIPPING_COUNT, MEMBERS,
-  productById, SHIPPING_FEE, WELCOME_POINTS,
+  productById, SHIPPING_FEE,
 } from "./catalog";
 import type {
   CollectionItem, DB, DrawResult, DrawSession, Machine, MachineStatus, Notice, PointEntry, ShipStatus,
@@ -149,25 +149,21 @@ function addPoints(db: DB, userId: string, amount: number, reason: string, kind:
 }
 
 // ---------------------------------------------------------------------------
-// 인증 (DEMO — 브라우저 저장소 기반, 실제 인증 아님)
+// 회원 연결 — 인증은 Supabase Auth가 담당하고, 이 브라우저 데이터는 회원 ID별로 분리한다
 // ---------------------------------------------------------------------------
 
-export async function hashPassword(pw: string) {
-  const data = new TextEncoder().encode(`capsulepop-demo:${pw}`);
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-export function signup(db: DB, input: { email: string; nickname: string; passwordHash: string; isDemo?: boolean }, now = Date.now()): DB {
-  const email = input.email.trim().toLowerCase();
-  if (db.users.some((u) => u.email === email)) throw new EngineError("이미 가입된 이메일이에요.");
-  if (db.users.some((u) => u.nickname === input.nickname.trim()) || db.members.some((m) => m.nickname === input.nickname.trim()))
-    throw new EngineError("이미 사용 중인 닉네임이에요.");
+/** 로그인한 Supabase 회원을 브라우저 데이터에 연결 (처음이면 회원별 공간을 만든다) */
+export function attachUser(db: DB, member: { id: string; email: string; nickname: string }, now = Date.now()): DB {
+  const existing = db.users.find((u) => u.id === member.id);
+  if (existing) {
+    const next = existing.nickname === member.nickname && existing.email === member.email
+      ? db : patchUser(db, member.id, { nickname: member.nickname, email: member.email });
+    return next.sessionUserId === member.id ? next : { ...next, sessionUserId: member.id };
+  }
   const user: User = {
-    id: uid("usr"),
-    email,
-    nickname: input.nickname.trim(),
-    passwordHash: input.passwordHash,
+    id: member.id,
+    email: member.email,
+    nickname: member.nickname,
     createdAt: now,
     avatar: { kind: "bear", color: "#FFD76A" },
     points: 0,
@@ -177,39 +173,29 @@ export function signup(db: DB, input: { email: string; nickname: string; passwor
     firstDrawBonusClaimed: false,
     notifySettings: { trade: true, shipping: true, open: true, marketing: false },
     addresses: [],
-    isDemo: input.isDemo,
   };
-  let next: DB = { ...db, users: [...db.users, user], sessionUserId: user.id };
-  next = addPoints(next, user.id, WELCOME_POINTS, "가입 축하 체험 포인트 (데모)", "event", now);
-  next = notify(next, user.id, {
-    kind: "system",
-    title: "CAPSULE POP에 오신 것을 환영해요",
-    body: `체험용 ${WELCOME_POINTS.toLocaleString()}P가 지급되었어요. 실제 결제 없이 뽑기를 체험할 수 있어요.`,
-    href: "/points",
-  }, now);
-  return next;
+  return { ...db, users: [...db.users, user], sessionUserId: user.id };
 }
 
-export function login(db: DB, email: string, passwordHash: string): DB {
-  const user = db.users.find((u) => u.email === email.trim().toLowerCase());
-  if (!user || user.passwordHash !== passwordHash) throw new EngineError("이메일 또는 비밀번호가 올바르지 않아요.");
-  return { ...db, sessionUserId: user.id };
+export function detachUser(db: DB): DB {
+  return db.sessionUserId === null ? db : { ...db, sessionUserId: null };
 }
 
-export function logout(db: DB): DB {
-  return { ...db, sessionUserId: null };
-}
-
-export function updateProfile(db: DB, patch: { nickname?: string; avatar?: User["avatar"] }): DB {
-  const user = requireUser(db);
-  if (patch.nickname !== undefined) {
-    const nick = patch.nickname.trim();
-    if (nick.length < 2) throw new EngineError("닉네임은 2자 이상이어야 해요.");
-    if (db.users.some((u) => u.id !== user.id && u.nickname === nick) || db.members.some((m) => m.nickname === nick))
-      throw new EngineError("이미 사용 중인 닉네임이에요.");
-    patch = { ...patch, nickname: nick };
-  }
-  return patchUser(db, user.id, patch);
+/** 회원 탈퇴 시 이 브라우저에 남은 해당 회원 데이터도 삭제 */
+export function purgeUser(db: DB, userId: string): DB {
+  return {
+    ...db,
+    sessionUserId: db.sessionUserId === userId ? null : db.sessionUserId,
+    users: db.users.filter((u) => u.id !== userId),
+    payments: db.payments.filter((p) => p.userId !== userId),
+    draws: db.draws.filter((d) => d.userId !== userId),
+    items: db.items.filter((i) => i.ownerId !== userId),
+    posts: db.posts.filter((p) => p.authorId !== userId),
+    requests: db.requests.filter((r) => r.requesterId !== userId),
+    shipments: db.shipments.filter((s) => s.userId !== userId),
+    points: db.points.filter((p) => p.userId !== userId),
+    notices: db.notices.filter((n) => n.userId !== userId),
+  };
 }
 
 export function updateNotifySettings(db: DB, settings: User["notifySettings"]): DB {

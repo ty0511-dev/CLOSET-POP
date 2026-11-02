@@ -44,6 +44,7 @@ export function Footer() {
           <nav aria-label="사이트 정보" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
             <Link href="/about" className="hover:text-ink">소개</Link>
             <Link href="/contact" className="hover:text-ink">문의</Link>
+            <Link href="/terms" className="hover:text-ink">이용약관</Link>
             <Link href="/privacy" className="font-bold text-ink hover:underline">개인정보처리방침</Link>
           </nav>
           <p>

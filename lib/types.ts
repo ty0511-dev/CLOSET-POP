@@ -40,7 +40,6 @@ export interface User {
   id: string;
   email: string;
   nickname: string;
-  passwordHash: string;
   createdAt: number;
   avatar: Art;
   points: number;
@@ -50,7 +49,6 @@ export interface User {
   firstDrawBonusClaimed: boolean;
   notifySettings: { trade: boolean; shipping: boolean; open: boolean; marketing: boolean };
   addresses: Address[];
-  isDemo?: boolean;
 }
 
 /** 다른 팬(데모용 가상 사용자) — 교환마켓에 등장 */

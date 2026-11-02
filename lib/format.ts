@@ -1,4 +1,5 @@
 export const won = (n: number) => `${n.toLocaleString("ko-KR")}P`;
+export const krw = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
 // 서버(UTC)와 브라우저의 시간대가 달라도 같은 문자열이 나오도록 한국 시간으로 고정
 const KST = new Intl.DateTimeFormat("ko-KR", {
