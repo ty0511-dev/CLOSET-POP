@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { Logo } from "./Logo";
+
+const COLUMNS = [
+  { title: "쇼핑", links: [["가챠샵", "/gacha"], ["쿠지샵", "/kuji"], ["브랜드", "/brands"], ["이벤트", "/events"]] },
+  { title: "커뮤니티", links: [["교환마켓", "/market"], ["교환 글쓰기", "/market/new"], ["내 컬렉션", "/collection"]] },
+  { title: "내 정보", links: [["마이페이지", "/mypage"], ["포인트 내역", "/points"], ["배송 현황", "/shipping"], ["알림", "/notifications"]] },
+];
+
+export function Footer() {
+  return (
+    <footer className="mt-24 bg-ivory">
+      <div className="mx-auto grid max-w-[1320px] gap-10 px-4 py-14 md:px-8 lg:grid-cols-[1.4fr_2fr]">
+        <div>
+          <Logo />
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-sub">
+            작은 캡슐 속에 담긴 일상의 설렘. 온라인에서 가챠와 쿠지를 즐기고, 컬렉션을 모으고, 다른 팬과 교환해 보세요.
+          </p>
+          <p className="mt-4 text-xs leading-relaxed text-sub">
+            이 사이트는 데모 버전입니다. 결제·추첨·배송은 실제로 처리되지 않으며 모든 데이터는 이 브라우저에만 저장됩니다.
+            등장하는 브랜드와 캐릭터는 데모용 가상 IP입니다.
+          </p>
+        </div>
+        <div className="grid grid-cols-3 gap-6">
+          {COLUMNS.map((c) => (
+            <div key={c.title}>
+              <h2 className="text-sm font-bold">{c.title}</h2>
+              <ul className="mt-3 space-y-2">
+                {c.links.map(([label, href]) => (
+                  <li key={href}>
+                    <Link href={href} className="text-sm text-sub hover:text-ink">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="border-t border-line">
+        <p className="mx-auto max-w-[1320px] px-4 py-5 font-display text-xs text-sub md:px-8">© 2026 CAPSULE POP. Demo build.</p>
+      </div>
+    </footer>
+  );
+}

@@ -1,25 +1,47 @@
 @import "tailwindcss";
 
-:root {
-  --background: #09090b; /* zinc-950 */
-  --foreground: #ededed;
+/* CAPSULE POP 디자인 토큰 — 버터 옐로가 유일한 포인트 컬러 */
+@theme {
+  --color-white: #ffffff;
+  --color-ivory: #faf8f3;
+  --color-butter: #ffd76a;
+  --color-butter-deep: #f5c84c;
+  --color-butter-soft: #fff4d1;
+  --color-ink: #292b30;
+  --color-sub: #858585;
+  --color-line: #eeeeee;
+  --font-sans: var(--font-noto), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-display: var(--font-fredoka), var(--font-noto), sans-serif;
+  --radius-card: 1.25rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all; /* 한글 어절 단위 줄바꿈 */
 }
 
-/* 부드러운 앵커 스크롤 + 고정 헤더 오프셋 */
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 4rem;
+::selection {
+  background: var(--color-butter);
+  color: var(--color-ink);
+}
+
+/* 가로 스크롤 목록의 스크롤바 숨김 */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-butter-deep);
+  outline-offset: 2px;
 }

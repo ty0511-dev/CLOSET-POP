@@ -4,6 +4,6 @@ export const SITE_URL =
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : "http://localhost:3000");
 
-export const SITE_TITLE = "운명서재 運命書齋 — 운명을 읽는 가장 트렌디한 시선";
+export const SITE_TITLE = "CAPSULE POP — 작은 캡슐 속에 담긴 일상의 설렘";
 export const SITE_DESCRIPTION =
-  "생년월일시에 담긴 당신의 사주팔자, 1초 만에 팩폭 진단서로 확인하세요.";
+  "온라인 가챠·쿠지 플랫폼 캡슐팝. 좋아하는 캐릭터 가챠를 뽑고, 컬렉션을 모으고, 다른 팬과 교환한 뒤 집으로 배송받아 보세요.";
