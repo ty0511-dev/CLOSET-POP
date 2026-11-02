@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CONTACT_EMAIL, OPERATOR_NAME } from "@/app/site";
 import { Logo } from "./Logo";
 
 const COLUMNS = [
@@ -39,7 +40,19 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-[1320px] px-4 py-5 font-display text-xs text-sub md:px-8">© 2026 CAPSULE POP. Demo build.</p>
+        <div className="mx-auto max-w-[1320px] space-y-2.5 px-4 py-6 text-xs text-sub md:px-8">
+          <nav aria-label="사이트 정보" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+            <Link href="/about" className="hover:text-ink">소개</Link>
+            <Link href="/contact" className="hover:text-ink">문의</Link>
+            <Link href="/privacy" className="font-bold text-ink hover:underline">개인정보처리방침</Link>
+          </nav>
+          <p>
+            운영자 {OPERATOR_NAME}
+            <span className="mx-2 text-line">|</span>
+            이메일 <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-ink">{CONTACT_EMAIL}</a>
+          </p>
+          <p className="font-display">© 2026 CAPSULE POP. All rights reserved.</p>
+        </div>
       </div>
     </footer>
   );
