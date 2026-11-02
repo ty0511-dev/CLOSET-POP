@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { Toaster } from "@/components/layout/Toaster";
+import { HeadScripts } from "@/components/layout/HeadScripts";
 
 const noto = Noto_Sans_KR({
   variable: "--font-noto",
@@ -46,6 +47,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className={`${noto.variable} ${fredoka.variable} h-full antialiased`}>
+      <head>
+        <HeadScripts />
+      </head>
       <body className="flex min-h-full flex-col">
         <Header />
         <main className="flex-1 pb-20 lg:pb-0">{children}</main>
