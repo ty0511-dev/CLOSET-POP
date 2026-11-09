@@ -71,9 +71,6 @@ export function Header() {
 
   return (
     <>
-      <div className="bg-ink px-4 py-1.5 text-center text-[11px] text-white/80">
-        <span className="font-display font-semibold text-butter">DEMO</span> · 실제 결제와 배송이 이루어지지 않는 체험 버전이에요
-      </div>
       <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-4 px-4 md:px-8 lg:gap-8">
           <Logo />

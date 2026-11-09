@@ -18,8 +18,8 @@ export function Footer() {
             작은 캡슐 속에 담긴 일상의 설렘. 온라인에서 가챠와 쿠지를 즐기고, 컬렉션을 모으고, 다른 팬과 교환해 보세요.
           </p>
           <p className="mt-4 text-xs leading-relaxed text-sub">
-            이 사이트는 데모 버전입니다. 결제·추첨·배송은 실제로 처리되지 않으며 모든 데이터는 이 브라우저에만 저장됩니다.
-            등장하는 브랜드와 캐릭터는 데모용 가상 IP입니다.
+            결제는 카카오페이 테스트 결제로 진행되어 실제 금액이 청구되지 않으며, 실물 상품 배송은 제공하지 않습니다.
+            등장하는 브랜드와 캐릭터는 CAPSULE POP이 직접 만든 가상의 IP입니다.
           </p>
         </div>
         <div className="grid grid-cols-3 gap-6">

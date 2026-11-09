@@ -52,8 +52,8 @@ export default function ContactPage() {
       <section>
         <h2>안내 사항</h2>
         <ul>
-          <li>현재 CAPSULE POP은 데모 버전으로, 실제 결제·배송과 관련된 환불이나 배송 문의는 처리되지 않아요.</li>
-          <li>회원 정보와 이용 기록은 이용자의 브라우저에만 저장되어 있어 운영자가 대신 조회하거나 복구할 수 없어요.</li>
+          <li>CAPSULE POP의 결제는 실제 금액이 청구되지 않는 테스트 결제이고 실물 배송을 제공하지 않아, 환불·배송 문의는 해당되지 않아요.</li>
+          <li>찜 목록 등 브라우저에 저장되는 기록은 운영자가 대신 조회하거나 복구할 수 없어요.</li>
           <li>
             개인정보 처리에 관한 내용은 <Link href="/privacy" className="font-medium text-ink underline">개인정보처리방침</Link>에서 확인할 수 있어요.
           </li>

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function SignupPage() {
   return (
-    <AuthShell title="회원가입" subtitle="가입하면 체험용 포인트 30,000P를 바로 드려요.">
+    <AuthShell title="회원가입" subtitle="가입하고 나만의 캡슐 컬렉션을 시작해 보세요.">
       <Suspense>
         <SignupForm />
       </Suspense>

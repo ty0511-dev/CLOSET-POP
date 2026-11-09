@@ -27,6 +27,13 @@ export async function proxy(request: NextRequest) {
   const user = data?.claims?.sub ?? null;
 
   const { pathname, search } = request.nextUrl;
+  // 로그인한 회원이 로그인·회원가입 페이지로 오면 홈으로
+  if (user && (pathname === "/login" || pathname === "/signup")) {
+    const home = request.nextUrl.clone();
+    home.pathname = "/";
+    home.search = "";
+    return NextResponse.redirect(home);
+  }
   if (!user && PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";

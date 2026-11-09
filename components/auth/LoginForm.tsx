@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { resendConfirmation, safeNext, signIn, signOut } from "@/lib/auth";
+import { useEffect, useState } from "react";
+import { resendConfirmation, safeNext, signIn } from "@/lib/auth";
 import { useSession } from "@/lib/session";
 import { toast } from "@/lib/toast";
 import { Banner, Field, NotConfigured, PrimaryButton } from "./AuthShell";
@@ -24,31 +24,15 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const loggedIn = Boolean(session.user);
+  useEffect(() => {
+    if (loggedIn) router.replace("/");
+  }, [loggedIn, router]);
 
   if (session.status === "disabled") return <NotConfigured />;
 
-  if (session.user) {
-    return (
-      <div className="rounded-[22px] bg-ivory p-6">
-        <p className="font-bold">{session.profile?.nickname ?? session.user.email}님으로 로그인되어 있어요.</p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link href={next === "/" ? "/mypage" : next} className="inline-flex h-11 items-center rounded-full bg-butter px-5 text-sm font-bold hover:bg-butter-deep">
-            {next === "/" ? "마이페이지로" : "이전 페이지로"}
-          </Link>
-          <button
-            type="button"
-            onClick={async () => {
-              await signOut();
-              toast("로그아웃했어요");
-            }}
-            className="inline-flex h-11 items-center rounded-full bg-white px-5 text-sm font-medium hover:bg-butter-soft"
-          >
-            다른 계정으로 로그인
-          </button>
-        </div>
-      </div>
-    );
-  }
+  // 이미 로그인된 상태면 로그인 화면 대신 홈으로 보낸다
+  if (session.user) return <div className="h-40" aria-busy="true" />;
 
   return (
     <div className="space-y-6">
@@ -68,7 +52,7 @@ export function LoginForm() {
             return setError(res.error);
           }
           toast("로그인했어요. 반가워요!");
-          router.replace(next);
+          router.replace("/");
         }}
       >
         <Field label="이메일" type="email" autoComplete="email" placeholder="example@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
