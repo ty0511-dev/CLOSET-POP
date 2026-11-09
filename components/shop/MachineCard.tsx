@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ProductArt } from "@/components/art/ProductArt";
 import { brandById } from "@/lib/catalog";
 import { machineStatus, totalInitial, totalStock } from "@/lib/engine";
-import { won } from "@/lib/format";
+import { krw } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Machine } from "@/lib/types";
 import { WishButton } from "./WishButton";
@@ -61,7 +61,7 @@ export function MachineCard({ m, rank, isNew = false }: { m: Machine; rank?: num
           {m.name}
         </Link>
         <p className="mt-1 text-[15px]">
-          <span className="font-bold">{won(m.price)}</span>
+          <span className="font-bold">{krw(m.price)}</span>
           <span className="text-xs text-sub"> / 1회</span>
         </p>
         <div className="mt-3">

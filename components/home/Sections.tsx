@@ -8,7 +8,8 @@ import { MachineCard, machineHref, StockBar } from "@/components/shop/MachineCar
 import { WishButton } from "@/components/shop/WishButton";
 import { brandById, EVENT_POINTS, FIRST_DRAW_BONUS, productById } from "@/lib/catalog";
 import { claimEventPoints, machineStatus, toggleOpenAlert } from "@/lib/engine";
-import { dateTime, won } from "@/lib/format";
+import { dateTime, krw } from "@/lib/format";
+import { useLiveMachines } from "@/lib/machines-client";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import type { Gacha, Machine } from "@/lib/types";
@@ -16,10 +17,11 @@ import { useGuard } from "@/lib/useGuard";
 import { SectionHeader } from "./Rails";
 
 function useRanking() {
-  const { db, now } = useStore();
-  const gachas = db.machines.filter((m): m is Gacha => m.type === "gacha");
+  const { now } = useStore();
+  const machines = useLiveMachines();
+  const gachas = machines.filter((m): m is Gacha => m.type === "gacha");
   const popular = gachas.filter((m) => machineStatus(m, now) === "open").sort((a, b) => b.popularity - a.popularity);
-  const upcoming = db.machines.filter((m) => machineStatus(m, now) === "upcoming").sort((a, b) => a.openAt - b.openAt);
+  const upcoming = machines.filter((m) => machineStatus(m, now) === "upcoming").sort((a, b) => a.openAt - b.openAt);
   const fresh = gachas.filter((m) => machineStatus(m, now) !== "soldout").sort((a, b) => b.createdAt - a.createdAt);
   return { popular, upcoming, fresh };
 }
@@ -112,7 +114,7 @@ export function OpeningAndHot() {
             <p className="text-xs text-sub">{brandById(hot.brandId)?.name}</p>
             <p className="mt-0.5 text-lg font-bold">{hot.name}</p>
             <p className="mt-1 font-bold">
-              {won(hot.price)} <span className="text-xs font-normal text-sub">/ 1회</span>
+              {krw(hot.price)} <span className="text-xs font-normal text-sub">/ 1회</span>
             </p>
             <div className="mt-3">
               <StockBar m={hot} />
@@ -154,7 +156,7 @@ export function PopularSection() {
                 <WishButton machineId={m.id} className="-mr-1 -mt-1 shrink-0 bg-ivory" />
               </div>
               <p className="mt-2 font-bold">
-                {won(m.price)} <span className="text-xs font-normal text-sub">/ 1회</span>
+                {krw(m.price)} <span className="text-xs font-normal text-sub">/ 1회</span>
               </p>
               <div className="mt-auto pt-3">
                 <StockBar m={m} />

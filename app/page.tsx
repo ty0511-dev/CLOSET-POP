@@ -1,6 +1,6 @@
 import { Hero } from "@/components/home/Hero";
 import { BrandRail, CategoryRail, SectionHeader } from "@/components/home/Rails";
-import { CollectionExchangeBanners, EventBanner, NewArrivals, OpeningAndHot, PopularSection } from "@/components/home/Sections";
+import { CollectionExchangeBanners, NewArrivals, OpeningAndHot, PopularSection } from "@/components/home/Sections";
 
 export default function Home() {
   return (
@@ -25,9 +25,6 @@ export default function Home() {
         <SectionHeader eyebrow="BRAND" title="인기 브랜드 & 캐릭터" href="/brands" />
         <BrandRail />
       </section>
-      <div className="mt-16 md:mt-24">
-        <EventBanner />
-      </div>
     </div>
   );
 }

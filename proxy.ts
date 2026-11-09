@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // 로그인한 회원만 접근할 수 있는 경로
-const PROTECTED = ["/mypage", "/collection", "/shipping", "/points", "/notifications", "/wishlist", "/market/new"];
+const PROTECTED = ["/mypage", "/collection", "/shipping", "/points", "/notifications", "/wishlist", "/market/new", "/draw"];
 
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
