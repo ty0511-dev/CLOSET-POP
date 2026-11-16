@@ -13,12 +13,19 @@ CAPSULE POP의 회원가입·로그인·마이페이지는 Supabase(Auth + Postg
 NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 SUPABASE_SERVICE_ROLE_KEY=...      # 서버 전용 (탈퇴 처리·결제 승인 후 추첨). 절대 NEXT_PUBLIC_ 붙이지 말 것
+
+# 카카오페이 테스트 결제 (없으면 상세 페이지 결제 버튼이 '결제 준비 중'으로 잠김)
+KAKAOPAY_SECRET_KEY=DEV...         # developers.kakaopay.com → 내 애플리케이션 → 앱 키의 Secret key(dev). NEXT_PUBLIC_ 붙이지 말 것
+# KAKAOPAY_CID=TC0ONETIME          # 생략하면 테스트용 가맹점 코드 사용 (실제 금액 청구 없음)
 ```
 
 ## 3. 데이터베이스
-SQL Editor에서 순서대로 실행한다. 둘 다 여러 번 실행해도 기존 데이터를 지우지 않는다.
+SQL Editor에서 순서대로 실행한다. 모두 여러 번 실행해도 기존 데이터를 지우지 않는다.
 1. `supabase/migrations/20261102000000_members.sql` — 테이블, RLS, 트리거, 추첨 함수, 프로필 이미지 버킷
-2. `supabase/seed.sql` — 가챠·쿠지 재고 (`node scripts/gen-seed.ts`로 `lib/catalog.ts`에서 다시 생성 가능)
+2. `supabase/migrations/20261117000000_draw_count_limit.sql` — 뽑기 횟수 자유 선택(1~100회), 상품별 최대 횟수 `machines.max_draw`
+3. `supabase/seed.sql` — 가챠·쿠지 재고 (`node scripts/gen-seed.ts`로 `lib/catalog.ts`에서 다시 생성 가능)
+
+상품별 최대 뽑기 횟수는 Table Editor → `machines` → `max_draw` 칸에 숫자를 넣으면 바로 적용된다 (비우면 `lib/machines.ts`의 `DEFAULT_MAX_DRAW`).
 
 ## 4. Authentication 설정
 - **URL Configuration**

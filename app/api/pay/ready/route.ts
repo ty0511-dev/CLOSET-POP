@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isKakaoPayConfigured, kakaoReady } from "@/lib/kakaopay";
-import { DRAW_COUNTS } from "@/lib/machines";
+import { DEFAULT_MAX_DRAW } from "@/lib/machines";
 import { fetchMachine } from "@/lib/machines-server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   if (!user) return NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 });
 
   const { machineId, count } = (await request.json().catch(() => ({}))) as { machineId?: string; count?: number };
-  if (!machineId || !DRAW_COUNTS.includes(count as (typeof DRAW_COUNTS)[number])) {
+  if (!machineId || !Number.isInteger(count) || count! < 1) {
     return NextResponse.json({ error: "뽑기 횟수를 다시 선택해 주세요." }, { status: 400 });
   }
   const machine = await fetchMachine(machineId);
@@ -23,6 +23,8 @@ export async function POST(request: NextRequest) {
   if (machine.openAt > Date.now()) return NextResponse.json({ error: "아직 오픈 전이에요." }, { status: 409 });
   const left = machine.lineup.reduce((s, l) => s + l.stock, 0);
   if (left < count!) return NextResponse.json({ error: `남은 수량(${left}개)보다 많이 뽑을 수 없어요.` }, { status: 409 });
+  const max = machine.maxDraw ?? DEFAULT_MAX_DRAW;
+  if (count! > max) return NextResponse.json({ error: `한 번에 최대 ${max}회까지 뽑을 수 있어요.` }, { status: 400 });
 
   const admin = supabaseAdmin();
   const amount = machine.price * count!;

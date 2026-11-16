@@ -105,6 +105,8 @@ export interface Gacha {
   openAt: number;
   createdAt: number;
   popularity: number;
+  /** 한 번에 뽑을 수 있는 최대 횟수 (없으면 DEFAULT_MAX_DRAW) */
+  maxDraw?: number;
   lineup: LineupSlot[];
 }
 
@@ -119,6 +121,7 @@ export interface Kuji {
   openAt: number;
   createdAt: number;
   popularity: number;
+  maxDraw?: number;
   lineup: LineupSlot[]; // grade A~E
 }
 

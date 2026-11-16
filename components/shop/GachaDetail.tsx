@@ -2,26 +2,20 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Box, ChevronDown, ChevronLeft, CreditCard, Info, X } from "lucide-react";
+import { Box, ChevronDown, ChevronLeft, CreditCard, Info, Minus, Plus, X } from "lucide-react";
 import { Capsule } from "@/components/art/Capsule";
 import { ProductArt } from "@/components/art/ProductArt";
 import { brandById, CATEGORY_LABEL, productById } from "@/lib/catalog";
 import { machineStatus, totalInitial, totalStock } from "@/lib/engine";
 import { dateTime, krw } from "@/lib/format";
-import { DRAW_COUNTS } from "@/lib/machines";
+import { drawLimit } from "@/lib/machines";
 import { useSession } from "@/lib/session";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
-import type { Gacha, Grade, MachineStatus } from "@/lib/types";
+import type { Gacha, MachineStatus } from "@/lib/types";
 import { Countdown } from "./Countdown";
 import { WishButton } from "./WishButton";
 
-const GRADE_ORDER: Grade[] = ["SECRET", "RARE", "NORMAL"];
-const GRADE_STYLE: Record<string, string> = {
-  SECRET: "bg-ink text-butter",
-  RARE: "bg-butter text-ink",
-  NORMAL: "bg-white text-ink/70 ring-1 ring-line",
-};
 const PAY_MESSAGE: Record<string, string> = {
   cancel: "결제를 취소했어요. 금액은 청구되지 않았어요.",
   fail: "결제가 완료되지 않았어요. 다시 시도해 주세요.",
@@ -40,7 +34,7 @@ export function GachaDetail({ m, payReady }: { m: Gacha; payReady: boolean }) {
   const brand = brandById(m.brandId);
   const [sheet, setSheet] = useState(false);
   const payMsg = PAY_MESSAGE[params.get("pay") ?? ""];
-  const lineup = [...m.lineup].sort((a, b) => GRADE_ORDER.indexOf(a.grade) - GRADE_ORDER.indexOf(b.grade) || b.stock - a.stock);
+  const lineup = [...m.lineup].sort((a, b) => b.stock - a.stock);
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 pb-32 pt-5 md:px-8 md:pt-8 lg:pb-0">
@@ -121,7 +115,6 @@ export function GachaDetail({ m, payReady }: { m: Gacha; payReady: boolean }) {
               <li key={l.productId} className={`rounded-[22px] border border-line bg-white p-3 ${out ? "opacity-50" : ""}`}>
                 <span className="relative grid aspect-square place-items-center rounded-2xl bg-ivory">
                   {p && <ProductArt art={p.art} title={p.name} className={`h-[70%] w-[70%] ${out ? "grayscale" : ""}`} />}
-                  <span className={`absolute left-2 top-2 rounded-md px-1.5 py-0.5 font-display text-[10px] font-semibold ${GRADE_STYLE[l.grade] ?? "bg-white"}`}>{l.grade}</span>
                   {out && <span className="absolute bottom-2 right-2 rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold text-white">소진</span>}
                 </span>
                 <p className="mt-2.5 line-clamp-1 text-[14px] font-bold">{p?.name ?? l.productId}</p>
@@ -135,7 +128,7 @@ export function GachaDetail({ m, payReady }: { m: Gacha; payReady: boolean }) {
         </ul>
         <ul className="mt-4 space-y-1 text-[13px] text-sub">
           <li>· 다른 회원의 결제가 진행 중이면 화면의 수량과 실제 남은 수량이 조금 다를 수 있어요.</li>
-          <li>· SECRET 상품은 수량이 적어서, 다른 회원이 먼저 뽑으면 더 이상 남아 있지 않을 수 있어요.</li>
+          <li>· 수량이 적은 상품은 다른 회원이 먼저 뽑으면 더 이상 남아 있지 않을 수 있어요.</li>
         </ul>
       </section>
 
@@ -146,29 +139,7 @@ export function GachaDetail({ m, payReady }: { m: Gacha; payReady: boolean }) {
           지금 남아 있는 캡슐 {left.toLocaleString()}개 가운데 하나가 무작위로 나와요. 각 상품의 확률은 <b className="text-ink">그 상품의 남은 수량 ÷ 전체 남은 수량</b>
           이에요. 여러 회를 한 번에 뽑으면 한 개씩 순서대로 뽑히고, 뽑힌 캡슐은 다시 들어가지 않아요.
         </p>
-        <div className="mt-5 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-line text-sub">
-                <th className="py-2.5 pr-3 font-medium">상품</th>
-                <th className="hidden py-2.5 pr-3 font-medium sm:table-cell">등급</th>
-                <th className="py-2.5 pr-3 text-right font-medium">계산</th>
-                <th className="py-2.5 text-right font-medium">확률</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {lineup.map((l) => (
-                <tr key={l.productId}>
-                  <td className="py-2.5 pr-3 font-medium">{productById(l.productId)?.name ?? l.productId}</td>
-                  <td className="hidden py-2.5 pr-3 font-display text-xs font-semibold sm:table-cell">{l.grade}</td>
-                  <td className="py-2.5 pr-3 text-right tabular-nums text-sub">{l.stock} / {left}</td>
-                  <td className="py-2.5 text-right font-display font-semibold tabular-nums">{pct(left ? (l.stock / left) * 100 : 0)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-3 text-[13px] text-sub">확률은 이 페이지를 불러온 시점의 남은 수량 기준이에요. 최신 수치는 새로고침해서 확인해 주세요.</p>
+        <p className="mt-3 text-[13px] text-sub">상품별 확률은 위 라인업에서 확인할 수 있어요. 이 페이지를 불러온 시점의 남은 수량 기준이라, 최신 수치는 새로고침해서 확인해 주세요.</p>
       </section>
 
       {/* 유의사항 */}
@@ -270,8 +241,9 @@ function PurchasePanel({ m, status, left, payReady }: PanelProps) {
   const router = useRouter();
   const pathname = usePathname();
   const session = useSession();
-  const options = DRAW_COUNTS.filter((c) => c <= Math.max(1, left));
-  const [count, setCount] = useState<number>(options[0]);
+  const max = Math.max(1, drawLimit(m, left));
+  const [picked, setCount] = useState(1);
+  const count = Math.min(picked, max); // 남은 수량이 줄어도 최대치를 넘지 않게
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -297,16 +269,26 @@ function PurchasePanel({ m, status, left, payReady }: PanelProps) {
   const closed = status !== "open";
   return (
     <div>
-      <p className="text-sm font-bold">뽑기 횟수</p>
-      <div className="mt-2.5 grid grid-cols-4 gap-2">
-        {DRAW_COUNTS.map((c) => (
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm font-bold">뽑기 횟수</p>
+          <p className="mt-0.5 text-xs text-sub">한 번에 최대 {max}회</p>
+        </div>
+        <div className="flex items-center gap-1 rounded-full bg-ivory p-1">
           <button
-            key={c} type="button" onClick={() => setCount(c)} disabled={closed || c > left} aria-pressed={count === c}
-            className={`h-11 rounded-xl text-sm font-bold transition-colors disabled:opacity-35 ${count === c ? "bg-ink text-white" : "bg-ivory hover:bg-butter-soft"}`}
+            type="button" onClick={() => setCount(count - 1)} disabled={closed || count <= 1} aria-label="뽑기 횟수 줄이기"
+            className="grid h-9 w-9 place-items-center rounded-full bg-white transition-colors hover:bg-butter-soft disabled:opacity-35"
           >
-            {c}회
+            <Minus size={16} />
           </button>
-        ))}
+          <span aria-live="polite" className="w-12 text-center text-base font-bold tabular-nums">{count}회</span>
+          <button
+            type="button" onClick={() => setCount(count + 1)} disabled={closed || count >= max} aria-label="뽑기 횟수 늘리기"
+            className="grid h-9 w-9 place-items-center rounded-full bg-white transition-colors hover:bg-butter-soft disabled:opacity-35"
+          >
+            <Plus size={16} />
+          </button>
+        </div>
       </div>
       <div className="mt-5 flex items-baseline justify-between border-t border-line pt-4">
         <span className="text-sm text-sub">결제 금액 <span className="text-xs">({krw(m.price)} × {count}회)</span></span>
