@@ -9,6 +9,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
+    ...["/guide", "/faq"].map((path) => ({
+      url: `${SITE_URL}${path}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     ...["/about", "/contact", "/terms", "/privacy"].map((path) => ({
       url: `${SITE_URL}${path}`,
       lastModified: new Date(),

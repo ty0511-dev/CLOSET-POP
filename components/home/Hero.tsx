@@ -34,7 +34,7 @@ export function Hero() {
                 가챠 둘러보기
                 <ArrowRight size={18} />
               </Link>
-              <Link href="/about" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-medium transition-colors hover:bg-butter-soft">
+              <Link href="/guide" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-medium transition-colors hover:bg-butter-soft">
                 이용 방법 보기
               </Link>
             </div>

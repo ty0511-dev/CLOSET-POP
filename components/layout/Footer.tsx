@@ -5,7 +5,7 @@ import { Logo } from "./Logo";
 const COLUMNS = [
   { title: "쇼핑", links: [["가챠샵", "/gacha"], ["신규 가챠", "/gacha?sort=new"], ["인기 가챠", "/gacha?sort=popular"]] },
   { title: "내 정보", links: [["마이페이지", "/mypage"], ["내 컬렉션", "/mypage?tab=collection"], ["가챠 기록", "/mypage?tab=draws"]] },
-  { title: "고객 지원", links: [["서비스 소개", "/about"], ["문의하기", "/contact"], ["이용약관", "/terms"]] },
+  { title: "고객 지원", links: [["이용 가이드", "/guide"], ["자주 묻는 질문", "/faq"], ["서비스 소개", "/about"], ["문의하기", "/contact"]] },
 ];
 
 export function Footer() {
@@ -15,7 +15,7 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-sub">
-            작은 캡슐 속에 담긴 일상의 설렘. 온라인에서 가챠와 쿠지를 즐기고, 컬렉션을 모으고, 다른 팬과 교환해 보세요.
+            작은 캡슐 속에 담긴 일상의 설렘. 온라인에서 가챠를 즐기고, 나만의 컬렉션을 모아 보세요.
           </p>
           <p className="mt-4 text-xs leading-relaxed text-sub">
             결제는 카카오페이 테스트 결제로 진행되어 실제 금액이 청구되지 않으며, 실물 상품 배송은 제공하지 않습니다.

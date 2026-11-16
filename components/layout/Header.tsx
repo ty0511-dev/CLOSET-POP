@@ -13,7 +13,8 @@ import { Logo } from "./Logo";
 // 아직 페이지가 없는 메뉴(쿠지·브랜드·교환마켓·이벤트·찜·알림 등)는 페이지를 만든 뒤 다시 추가한다
 export const NAV = [
   { href: "/gacha", label: "가챠" },
-  { href: "/about", label: "소개" },
+  { href: "/guide", label: "이용 가이드" },
+  { href: "/faq", label: "FAQ" },
 ];
 
 function SearchForm({ className = "", autoFocus = false, onDone }: { className?: string; autoFocus?: boolean; onDone?: () => void }) {
@@ -110,11 +111,9 @@ export function Header() {
                         <b>{user.nickname}</b>님
                         <span className="block truncate text-xs text-sub">{user.email}</span>
                       </p>
-                      {[["/mypage", "마이페이지"], ["/mypage?tab=collection", "내 컬렉션"], ["/mypage?tab=draws", "가챠 기록"]].map(([href, label]) => (
-                        <Link key={href} href={href} onClick={() => setUserMenu(false)} className="block rounded-xl px-3 py-2.5 text-sm hover:bg-ivory">
-                          {label}
-                        </Link>
-                      ))}
+                      <Link href="/mypage" onClick={() => setUserMenu(false)} className="block rounded-xl px-3 py-2.5 text-sm hover:bg-ivory">
+                        마이페이지
+                      </Link>
                       <button onClick={handleLogout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-sub hover:bg-ivory hover:text-ink">
                         <LogOut size={15} /> 로그아웃
                       </button>

@@ -7,6 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { Toaster } from "@/components/layout/Toaster";
 import { HeadScripts } from "@/components/layout/HeadScripts";
+import { ChatWidget } from "@/components/support/ChatWidget";
 
 const noto = Noto_Sans_KR({
   variable: "--font-noto",
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <MobileNav />
         <Toaster />
+        <ChatWidget />
       </body>
     </html>
   );
