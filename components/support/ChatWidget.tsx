@@ -277,7 +277,7 @@ export function ChatWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "상담 채팅 닫기" : "상담 채팅 열기"}
         aria-expanded={open}
-        className={`fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-50 grid h-14 w-14 place-items-center rounded-full shadow-[0_8px_24px_rgba(41,43,48,0.18)] transition-colors lg:bottom-6 lg:right-6 ${open ? "bg-[#ECE9E4] text-ink" : "bg-ink text-butter hover:bg-ink/90"}`}
+        className={`fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-50 grid h-14 w-14 place-items-center rounded-full shadow-[0_8px_24px_rgba(41,43,48,0.18)] transition-colors lg:bottom-6 lg:right-6 ${open ? "bg-[#ECE9E4] text-ink" : "bg-ink text-butter hover:bg-ink/90"} ${/^\/gacha\/[^/]+$/.test(pathname) ? "max-lg:hidden" : ""}`}
       >
         {open ? <X size={24} /> : <MessageCircle size={24} />}
       </button>

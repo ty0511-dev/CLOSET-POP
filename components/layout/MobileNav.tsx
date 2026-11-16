@@ -14,6 +14,7 @@ const ITEMS = [
 export function MobileNav() {
   const pathname = usePathname();
   if (pathname.startsWith("/draw/")) return null; // 뽑기 화면은 몰입형
+  if (/^\/gacha\/[^/]+$/.test(pathname)) return null; // 가챠 상세는 하단에 뽑기 버튼 바를 쓴다
   return (
     <nav aria-label="하단 메뉴" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
       <ul className="mx-auto grid h-16 max-w-lg grid-cols-4">

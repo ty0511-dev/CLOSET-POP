@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import { Capsule } from "@/components/art/Capsule";
@@ -9,12 +10,7 @@ const TITLE = "자주 묻는 질문 — CAPSULE POP";
 const DESCRIPTION =
   "CAPSULE POP 자주 묻는 질문. 서비스 소개, 회원가입과 비밀번호, 가챠 이용 방법과 확률, 컬렉션 확인, 카카오페이 테스트 결제와 배송 여부까지 서비스 이용 안내를 모았습니다.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/faq" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/faq", siteName: "CAPSULE POP", locale: "ko_KR", type: "article" },
-};
+export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/faq", type: "article" });
 
 const link = "font-medium text-ink underline underline-offset-2";
 

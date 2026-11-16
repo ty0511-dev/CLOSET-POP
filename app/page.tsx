@@ -1,6 +1,10 @@
 import { Hero } from "@/components/home/Hero";
 import { BrandRail, CategoryRail, SectionHeader } from "@/components/home/Rails";
 import { CollectionExchangeBanners, NewArrivals, OpeningAndHot, PopularSection } from "@/components/home/Sections";
+import { pageMetadata } from "@/lib/seo";
+import { SITE_DESCRIPTION, SITE_TITLE } from "./site";
+
+export const metadata = pageMetadata({ title: SITE_TITLE, description: SITE_DESCRIPTION, path: "/" });
 
 export default function Home() {
   return (

@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import { DocPage } from "@/components/layout/DocPage";
+import { pageMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL, OPERATOR_NAME, SITE_NAME } from "../site";
 
-export const metadata: Metadata = {
-  title: "개인정보처리방침 — CAPSULE POP",
-  description: "CAPSULE POP의 개인정보 수집·이용, 쿠키 및 광고, 이용자 권리에 관한 안내입니다.",
-  alternates: { canonical: "/privacy" },
-};
+export const metadata: Metadata = pageMetadata({ title: "개인정보처리방침 — CAPSULE POP", description: "CAPSULE POP의 개인정보 수집·이용, 쿠키 및 광고, 이용자 권리에 관한 안내입니다.", path: "/privacy" });
 
 const EFFECTIVE_DATE = "2026년 11월 2일";
 

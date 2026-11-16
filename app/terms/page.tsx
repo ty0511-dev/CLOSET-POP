@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage } from "@/components/layout/DocPage";
+import { pageMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL, OPERATOR_NAME, SITE_NAME } from "../site";
 
-export const metadata: Metadata = {
-  title: "이용약관 — CAPSULE POP",
-  description: "CAPSULE POP 서비스 이용약관입니다.",
-  alternates: { canonical: "/terms" },
-};
+export const metadata: Metadata = pageMetadata({ title: "이용약관 — CAPSULE POP", description: "CAPSULE POP 서비스 이용약관입니다. 테스트 결제, 추첨, 컬렉션, 회원 탈퇴 등 서비스 이용 조건을 안내합니다.", path: "/terms" });
 
 export default function TermsPage() {
   return (

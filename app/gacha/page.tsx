@@ -4,13 +4,14 @@ import { CategoryRail } from "@/components/home/Rails";
 import { MachineCard } from "@/components/shop/MachineCard";
 import { brandById, BRANDS, CATEGORY_LABEL, productById } from "@/lib/catalog";
 import { fetchMachines } from "@/lib/machines-server";
+import { pageMetadata } from "@/lib/seo";
 import type { CategoryId, Gacha } from "@/lib/types";
 
-export const metadata: Metadata = {
-  title: "가챠샵 — CAPSULE POP",
-  description: "캐릭터, 동물, 미니어처, 키링까지. CAPSULE POP의 가챠 라인업과 등급별 확률을 확인하고 직접 뽑아 보세요.",
-  alternates: { canonical: "/gacha" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "가챠샵 — 온라인 가챠 시리즈 둘러보기 | CAPSULE POP",
+  description: "캐릭터, 동물, 미니어처, 키링까지. CAPSULE POP의 가챠 시리즈별 라인업과 남은 수량에 따른 확률을 확인하고 온라인 랜덤 뽑기를 체험해 보세요.",
+  path: "/gacha",
+});
 
 const SORTS = [
   { id: "popular", label: "인기순" },

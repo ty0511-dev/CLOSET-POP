@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Capsule } from "@/components/art/Capsule";
@@ -9,12 +10,7 @@ const TITLE = "이용 가이드 — CAPSULE POP";
 const DESCRIPTION =
   "CAPSULE POP 이용 방법을 처음부터 안내합니다. 회원가입, 가챠 둘러보기, 캡슐 뽑기, 뽑기 결과와 컬렉션 확인, 카카오페이 테스트 결제까지 가챠 체험 가이드를 확인하세요.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/guide" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/guide", siteName: "CAPSULE POP", locale: "ko_KR", type: "article" },
-};
+export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/guide", type: "article" });
 
 const SECTIONS = [
   { id: "intro", label: "CAPSULE POP 소개" },

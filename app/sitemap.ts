@@ -1,25 +1,46 @@
 import type { MetadataRoute } from "next";
+import { createClient } from "@supabase/supabase-js";
+import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import { SITE_URL } from "./site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+// 가챠 목록이 바뀌어도 반영되도록 1시간마다 다시 만든다
+export const revalidate = 3600;
+
+/** 공개된 가챠 상세 페이지 주소 (쿠지는 아직 페이지가 없어 제외) */
+async function gachaPages(): Promise<MetadataRoute.Sitemap> {
+  if (!isSupabaseConfigured) return [];
+  try {
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await sb.from("machines").select("id, created_at").eq("type", "gacha");
+    if (error || !data) return [];
+    return data.map((m) => ({
+      url: `${SITE_URL}/gacha/${m.id}`,
+      lastModified: new Date(m.created_at),
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+  const page = (path: string, priority: number, changeFrequency: "daily" | "weekly" | "monthly") => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: now,
+    changeFrequency,
+    priority,
+  });
   return [
-    {
-      url: SITE_URL,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    ...["/guide", "/faq"].map((path) => ({
-      url: `${SITE_URL}${path}`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    })),
-    ...["/about", "/contact", "/terms", "/privacy"].map((path) => ({
-      url: `${SITE_URL}${path}`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.5,
-    })),
+    page("", 1, "daily"),
+    page("/gacha", 0.9, "daily"),
+    ...(await gachaPages()),
+    page("/guide", 0.8, "monthly"),
+    page("/faq", 0.8, "monthly"),
+    page("/about", 0.6, "monthly"),
+    page("/contact", 0.4, "monthly"),
+    page("/terms", 0.3, "monthly"),
+    page("/privacy", 0.3, "monthly"),
   ];
 }

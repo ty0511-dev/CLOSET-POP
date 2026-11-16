@@ -27,17 +27,20 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  applicationName: "CAPSULE POP",
+  // canonical은 페이지마다 지정한다 (여기서 "/"로 두면 로그인·404 등도 홈을 가리키게 됨)
   alternates: {
-    canonical: "/",
     types: { "application/rss+xml": "/rss.xml" },
   },
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    url: "/",
     siteName: "CAPSULE POP",
     locale: "ko_KR",
     type: "website",
   },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
   verification: {
     other: {
       "naver-site-verification": "38b926eb26088bfa2d5c96efdd85b49e73e4c1db",

@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { DocPage } from "@/components/layout/DocPage";
 import { OpenChatButton } from "@/components/support/OpenChatButton";
 
-export const metadata: Metadata = {
-  title: "문의 — CAPSULE POP",
-  description: "CAPSULE POP 문의 안내. 채팅 상담에서 뽑기 방법, 결제, 컬렉션, 회원 계정 등 자주 묻는 질문을 바로 확인할 수 있습니다.",
-  alternates: { canonical: "/contact" },
-};
+export const metadata: Metadata = pageMetadata({ title: "문의 — CAPSULE POP", description: "CAPSULE POP 문의 안내. 채팅 상담에서 뽑기 방법, 결제, 컬렉션, 회원 계정 등 자주 묻는 질문을 바로 확인할 수 있습니다.", path: "/contact" });
 
 export default function ContactPage() {
   return (

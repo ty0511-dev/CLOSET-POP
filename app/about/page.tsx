@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Capsule } from "@/components/art/Capsule";
@@ -14,12 +15,7 @@ const TITLE = "소개 — CAPSULE POP";
 const DESCRIPTION =
   "작은 캡슐 속에 담긴 일상의 설렘. 오프라인 가챠의 두근거림을 온라인으로 옮긴 가챠 체험 플랫폼 CAPSULE POP의 기획 배경, 주요 서비스, 이용 흐름과 가치를 소개합니다.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/about" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/about", siteName: "CAPSULE POP", locale: "ko_KR", type: "website" },
-};
+export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/about" });
 
 function Art({ id, className }: { id: string; className?: string }) {
   const p = productById(id);
