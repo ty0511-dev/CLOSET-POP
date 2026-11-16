@@ -22,7 +22,7 @@ export default function Home() {
         <NewArrivals />
       </div>
       <section className="mt-16 md:mt-24">
-        <SectionHeader eyebrow="BRAND" title="인기 브랜드 & 캐릭터" href="/brands" />
+        <SectionHeader eyebrow="BRAND" title="인기 브랜드 & 캐릭터" />
         <BrandRail />
       </section>
     </div>

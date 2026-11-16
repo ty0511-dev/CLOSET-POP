@@ -38,6 +38,12 @@ export function MyPage() {
   const { data, error } = useMemberData(session.user?.id ?? null);
   const initialTab = TABS.some((t) => t.id === params.get("tab")) ? (params.get("tab") as TabId) : "orders";
   const [tab, setTab] = useState<TabId>(initialTab);
+  // 마이페이지에 있는 상태에서 하단 탭·메뉴로 ?tab= 이 바뀌면 탭도 따라 바꾼다
+  const [syncedTab, setSyncedTab] = useState<TabId>(initialTab);
+  if (syncedTab !== initialTab) {
+    setSyncedTab(initialTab);
+    setTab(initialTab);
+  }
 
   if (!session.user) return null; // RequireLogin이 처리
   const { user, profile } = session;

@@ -3,9 +3,9 @@ import { CONTACT_EMAIL, OPERATOR_NAME } from "@/app/site";
 import { Logo } from "./Logo";
 
 const COLUMNS = [
-  { title: "쇼핑", links: [["가챠샵", "/gacha"], ["쿠지샵", "/kuji"], ["브랜드", "/brands"], ["이벤트", "/events"]] },
-  { title: "커뮤니티", links: [["교환마켓", "/market"], ["교환 글쓰기", "/market/new"], ["내 컬렉션", "/collection"]] },
-  { title: "내 정보", links: [["마이페이지", "/mypage"], ["포인트 내역", "/points"], ["배송 현황", "/shipping"], ["알림", "/notifications"]] },
+  { title: "쇼핑", links: [["가챠샵", "/gacha"], ["신규 가챠", "/gacha?sort=new"], ["인기 가챠", "/gacha?sort=popular"]] },
+  { title: "내 정보", links: [["마이페이지", "/mypage"], ["내 컬렉션", "/mypage?tab=collection"], ["가챠 기록", "/mypage?tab=draws"]] },
+  { title: "고객 지원", links: [["서비스 소개", "/about"], ["문의하기", "/contact"], ["이용약관", "/terms"]] },
 ];
 
 export function Footer() {

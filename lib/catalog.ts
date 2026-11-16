@@ -13,8 +13,9 @@ export const CATEGORIES: { id: CategoryId | "all" | "kuji" | "brand"; label: str
   { id: "keyring", label: "키링/액세서리", art: { kind: "ghost", color: "#FFFFFF" }, href: "/gacha?category=keyring" },
   { id: "miniature", label: "미니어처", art: { kind: "cake", color: "#F7D9D2" }, href: "/gacha?category=miniature" },
   { id: "figure", label: "피규어", art: { kind: "mushroom", color: "#D9775B" }, href: "/gacha?category=figure" },
-  { id: "kuji", label: "쿠지", art: { kind: "star", color: "#F5C84C", accent: "#292B30" }, href: "/kuji" },
-  { id: "brand", label: "브랜드", art: { kind: "dino", color: "#A9C79A" }, href: "/brands" },
+  // 쿠지·브랜드 페이지를 만든 뒤 다시 추가한다:
+  // { id: "kuji", label: "쿠지", art: { kind: "star", color: "#F5C84C", accent: "#292B30" }, href: "/kuji" },
+  // { id: "brand", label: "브랜드", art: { kind: "dino", color: "#A9C79A" }, href: "/brands" },
 ];
 
 export const CATEGORY_LABEL: Record<CategoryId, string> = {

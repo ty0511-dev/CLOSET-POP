@@ -21,7 +21,8 @@ function useRanking() {
   const machines = useLiveMachines();
   const gachas = machines.filter((m): m is Gacha => m.type === "gacha");
   const popular = gachas.filter((m) => machineStatus(m, now) === "open").sort((a, b) => b.popularity - a.popularity);
-  const upcoming = machines.filter((m) => machineStatus(m, now) === "upcoming").sort((a, b) => a.openAt - b.openAt);
+  // 쿠지 상세 페이지가 생기기 전까지 홈에는 가챠만 노출한다 (/kuji/* 는 아직 없음)
+  const upcoming = gachas.filter((m) => machineStatus(m, now) === "upcoming").sort((a, b) => a.openAt - b.openAt);
   const fresh = gachas.filter((m) => machineStatus(m, now) !== "soldout").sort((a, b) => b.createdAt - a.createdAt);
   return { popular, upcoming, fresh };
 }
@@ -184,7 +185,7 @@ const SHELF = [
 export function CollectionExchangeBanners() {
   return (
     <section className="grid gap-4 md:grid-cols-2 lg:gap-5">
-      <Link href="/collection" className="group relative flex min-h-[300px] flex-col overflow-hidden rounded-[28px] bg-ivory p-8 md:p-10">
+      <Link href="/mypage?tab=collection" className="group relative flex min-h-[300px] flex-col overflow-hidden rounded-[28px] bg-ivory p-8 md:p-10">
         <p className="font-display text-sm font-semibold tracking-wider text-butter-deep">MY COLLECTION</p>
         <h2 className="mt-2 text-2xl font-bold tracking-tight">나만의 컬렉션을 모아보세요.</h2>
         <p className="mt-2 text-sm text-sub">뽑은 피규어와 굿즈가 진열장에 차곡차곡 쌓여요.</p>
@@ -207,12 +208,13 @@ export function CollectionExchangeBanners() {
         </div>
       </Link>
 
-      <Link href="/market" className="group relative flex min-h-[300px] flex-col overflow-hidden rounded-[28px] bg-butter-soft p-8 md:p-10">
+      {/* 교환마켓 페이지가 생기기 전까지 링크 없는 '준비 중' 카드로 둔다 */}
+      <div className="group relative flex min-h-[300px] flex-col overflow-hidden rounded-[28px] bg-butter-soft p-8 md:p-10">
         <p className="font-display text-sm font-semibold tracking-wider text-butter-deep">EXCHANGE MARKET</p>
         <h2 className="mt-2 text-2xl font-bold tracking-tight">원하는 굿즈와 교환할 수 있어요.</h2>
-        <p className="mt-2 text-sm text-sub">중복으로 나온 상품, 다른 팬의 컬렉션과 바꿔 보세요.</p>
-        <span className="mt-6 inline-flex w-fit items-center gap-1.5 rounded-full bg-butter px-5 py-2.5 text-sm font-bold group-hover:bg-butter-deep">
-          교환마켓 가기 <ArrowRight size={16} />
+        <p className="mt-2 text-sm text-sub">중복으로 나온 상품을 다른 팬의 컬렉션과 바꿀 수 있는 교환마켓을 준비하고 있어요.</p>
+        <span className="mt-6 inline-flex w-fit items-center rounded-full bg-white px-5 py-2.5 text-sm font-bold text-sub">
+          오픈 준비 중
         </span>
         <div className="mt-8 flex items-center justify-center gap-3 md:mt-auto md:gap-6" aria-hidden>
           <div className="grid h-32 w-32 place-items-center rounded-full bg-white md:h-36 md:w-36">
@@ -225,7 +227,7 @@ export function CollectionExchangeBanners() {
             <ProductArt art={productById("nyang-barista")!.art} className="h-24 w-24" />
           </div>
         </div>
-      </Link>
+      </div>
     </section>
   );
 }

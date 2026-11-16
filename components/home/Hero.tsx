@@ -8,7 +8,7 @@ import type { Art } from "@/lib/types";
 const SUB_BANNERS: { eyebrow: string; title: string; href: string; cta: string; art: Art; tone: string }[] = [
   { eyebrow: "NEW ARRIVAL", title: "이번 주 신규 가챠", href: "/gacha?sort=new", cta: "신상 보기", art: { kind: "penguin", color: "#5B6170", accent: "#FFD76A" }, tone: "bg-butter-soft" },
   { eyebrow: "BEST", title: "지금 가장 인기 있는 가챠", href: "/gacha?sort=popular", cta: "랭킹 보기", art: { kind: "bear", color: "#E9C9A4", accent: "#FFD76A" }, tone: "bg-ivory" },
-  { eyebrow: "EXCHANGE", title: "다른 팬들과 교환해 보세요", href: "/market", cta: "교환마켓", art: { kind: "cat", color: "#F2B880", accent: "#F4EDE1" }, tone: "bg-ivory" },
+  { eyebrow: "MY COLLECTION", title: "내가 뽑은 캡슐 모아보기", href: "/mypage?tab=collection", cta: "내 컬렉션", art: { kind: "cat", color: "#F2B880", accent: "#F4EDE1" }, tone: "bg-ivory" },
 ];
 
 export function Hero() {
@@ -34,8 +34,8 @@ export function Hero() {
                 가챠 둘러보기
                 <ArrowRight size={18} />
               </Link>
-              <Link href="/kuji" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-medium transition-colors hover:bg-butter-soft">
-                쿠지 보러가기
+              <Link href="/about" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-medium transition-colors hover:bg-butter-soft">
+                이용 방법 보기
               </Link>
             </div>
             <dl className="mt-10 hidden gap-8 md:flex">

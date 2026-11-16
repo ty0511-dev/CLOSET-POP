@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, Heart, LogOut, Menu, Search, User, X } from "lucide-react";
+import { LogOut, Menu, Search, User, X } from "lucide-react";
 import { useState } from "react";
 import { signOut } from "@/lib/auth";
 import { useSession } from "@/lib/session";
@@ -10,12 +10,10 @@ import { toast } from "@/lib/toast";
 import { won } from "@/lib/format";
 import { Logo } from "./Logo";
 
+// 아직 페이지가 없는 메뉴(쿠지·브랜드·교환마켓·이벤트·찜·알림 등)는 페이지를 만든 뒤 다시 추가한다
 export const NAV = [
   { href: "/gacha", label: "가챠" },
-  { href: "/kuji", label: "쿠지" },
-  { href: "/brands", label: "브랜드" },
-  { href: "/market", label: "교환마켓" },
-  { href: "/events", label: "이벤트" },
+  { href: "/about", label: "소개" },
 ];
 
 function SearchForm({ className = "", autoFocus = false, onDone }: { className?: string; autoFocus?: boolean; onDone?: () => void }) {
@@ -48,7 +46,7 @@ function SearchForm({ className = "", autoFocus = false, onDone }: { className?:
 
 export function Header() {
   const pathname = usePathname();
-  const { db, user: local } = useStore();
+  const { user: local } = useStore();
   const session = useSession();
   // 로그인 여부는 Supabase 세션, 포인트·알림은 회원별 브라우저 데이터
   const user = session.user
@@ -65,7 +63,6 @@ export function Header() {
     toast("로그아웃했어요");
     router.push("/");
   };
-  const unread = user ? db.notices.filter((n) => n.userId === user.id && !n.read).length : 0;
   const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const iconBtn = "relative grid h-10 w-10 place-items-center rounded-full text-ink transition-colors hover:bg-ivory";
 
@@ -91,7 +88,7 @@ export function Header() {
               <Search size={20} />
             </button>
             {user ? (
-              <Link href="/points" className="mr-1 hidden h-9 items-center gap-1.5 rounded-full bg-butter-soft px-3.5 text-sm font-bold sm:flex" aria-label="보유 포인트">
+              <Link href="/mypage" className="mr-1 hidden h-9 items-center gap-1.5 rounded-full bg-butter-soft px-3.5 text-sm font-bold sm:flex" aria-label="보유 포인트">
                 <span className="grid h-4.5 w-4.5 place-items-center rounded-full bg-butter-deep font-display text-[10px] text-white">P</span>
                 {won(user.points)}
               </Link>
@@ -100,17 +97,6 @@ export function Header() {
                 로그인
               </Link>
             )}
-            <Link href="/wishlist" className={`${iconBtn} hidden sm:grid`} aria-label="찜 목록">
-              <Heart size={20} />
-            </Link>
-            <Link href="/notifications" className={iconBtn} aria-label={`알림 ${unread}개`}>
-              <Bell size={20} />
-              {unread > 0 && (
-                <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-butter-deep px-1 text-[10px] font-bold text-ink">
-                  {unread > 9 ? "9+" : unread}
-                </span>
-              )}
-            </Link>
             {user ? (
               <div className="relative hidden sm:block">
                 <button className={iconBtn} aria-label="내 계정 메뉴" aria-expanded={userMenu} onClick={() => setUserMenu((v) => !v)}>
@@ -124,7 +110,7 @@ export function Header() {
                         <b>{user.nickname}</b>님
                         <span className="block truncate text-xs text-sub">{user.email}</span>
                       </p>
-                      {[["/mypage", "마이페이지"], ["/collection", "내 컬렉션"], ["/points", "포인트 내역"]].map(([href, label]) => (
+                      {[["/mypage", "마이페이지"], ["/mypage?tab=collection", "내 컬렉션"], ["/mypage?tab=draws", "가챠 기록"]].map(([href, label]) => (
                         <Link key={href} href={href} onClick={() => setUserMenu(false)} className="block rounded-xl px-3 py-2.5 text-sm hover:bg-ivory">
                           {label}
                         </Link>
@@ -165,7 +151,7 @@ export function Header() {
             </div>
             <div className="mt-6 rounded-2xl bg-ivory p-4">
               {user ? (
-                <Link href="/points" onClick={() => setMenuOpen(false)} className="flex items-center justify-between">
+                <Link href="/mypage" onClick={() => setMenuOpen(false)} className="flex items-center justify-between">
                   <span className="text-sm text-sub">{user.nickname}님의 포인트</span>
                   <span className="font-bold">{won(user.points)}</span>
                 </Link>
@@ -176,7 +162,7 @@ export function Header() {
               )}
             </div>
             <nav className="mt-4 flex flex-col" aria-label="모바일 메뉴">
-              {[...NAV, { href: "/collection", label: "내 컬렉션" }, { href: "/wishlist", label: "찜 목록" }, { href: "/shipping", label: "배송 현황" }, { href: "/mypage", label: "마이페이지" }].map((n) => (
+              {[...NAV, { href: "/mypage?tab=collection", label: "내 컬렉션" }, { href: "/mypage", label: "마이페이지" }, { href: "/contact", label: "문의하기" }].map((n) => (
                 <Link
                   key={n.href}
                   href={n.href}
