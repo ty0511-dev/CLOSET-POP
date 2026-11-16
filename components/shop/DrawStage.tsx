@@ -16,7 +16,6 @@ interface DrawData {
   draw_results: { idx: number; product_id: string; grade: string }[];
 }
 
-const GRADE_STYLE: Record<string, string> = { SECRET: "bg-ink text-butter", RARE: "bg-butter text-ink", NORMAL: "bg-ivory text-ink/70" };
 const doneKey = (id: string) => `cp-draw-done-${id}`;
 
 /** 결과는 결제 승인 시 서버에서 이미 정해져 있다. 이 화면은 정해진 결과를 순서대로 보여 주는 연출이다. */
@@ -102,7 +101,6 @@ export function DrawStage({ drawId }: { drawId: string }) {
               <li key={r.idx}>
                 <span className="relative grid aspect-square place-items-center rounded-[22px] bg-ivory">
                   {p && <ProductArt art={p.art} title={p.name} className="h-[70%] w-[70%]" />}
-                  <span className={`absolute left-2.5 top-2.5 rounded-md px-1.5 py-0.5 font-display text-[10px] font-semibold ${GRADE_STYLE[r.grade] ?? "bg-ivory"}`}>{r.grade}</span>
                 </span>
                 <p className="mt-2 line-clamp-1 text-sm font-bold">{p?.name ?? r.product_id}</p>
               </li>
@@ -136,9 +134,7 @@ export function DrawStage({ drawId }: { drawId: string }) {
                 <Capsule open className="absolute -top-6 left-1/2 h-[30%] -translate-x-1/2" />
                 {product && <ProductArt art={product.art} title={product.name} className="absolute inset-[18%] h-[64%] w-[64%]" />}
               </div>
-              <span className={`mt-6 inline-block rounded-md px-2 py-0.5 font-display text-xs font-semibold ${GRADE_STYLE[current.grade] ?? "bg-white"}`}>{current.grade}</span>
-              <p className="mt-2 text-xl font-bold">{product?.name ?? current.product_id}</p>
-              {current.grade === "SECRET" && <p className="mt-1 text-sm font-bold text-butter-deep">시크릿 등급을 뽑았어요!</p>}
+              <p className="mt-6 text-xl font-bold">{product?.name ?? current.product_id}</p>
             </motion.div>
           )}
         </AnimatePresence>

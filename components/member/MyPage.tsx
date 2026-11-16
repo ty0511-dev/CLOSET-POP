@@ -456,7 +456,6 @@ function TabContent({ tab, data, machineName }: { tab: TabId; data: MemberData; 
                   <ProductThumb productId={r.product_id} size="h-10 w-10" />
                   <span className="text-xs">
                     <b className="block">{productById(r.product_id)?.name ?? r.product_id}</b>
-                    <span className="text-sub">{r.grade}</span>
                   </span>
                 </li>
               ))}
@@ -477,7 +476,7 @@ function TabContent({ tab, data, machineName }: { tab: TabId; data: MemberData; 
             </span>
             <p className="mt-2 line-clamp-1 text-sm font-bold">{productById(i.product_id)?.name ?? i.product_id}</p>
             <p className="text-xs text-sub">
-              {i.grade} · {i.acquired_by === "trade" ? "교환으로 획득" : shortDate(new Date(i.acquired_at).getTime())}
+              {i.acquired_by === "trade" ? "교환으로 획득" : shortDate(new Date(i.acquired_at).getTime())}
               {i.trade_lock && " · 교환 중"}
             </p>
           </li>
