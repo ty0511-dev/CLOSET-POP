@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import { Capsule } from "@/components/art/Capsule";
 import { ProductArt } from "@/components/art/ProductArt";
-import { CONTACT_EMAIL } from "../site";
 
 const TITLE = "자주 묻는 질문 — CAPSULE POP";
 const DESCRIPTION =
@@ -26,7 +25,7 @@ const CATEGORIES: { id: string; label: string; eyebrow: string; items: QA[] }[] 
         a: (
           <>
             <p>
-              CAPSULE POP은 캐릭터 가챠를 온라인으로 뽑고, 획득한 굿즈를 내 계정의 컬렉션에 모을 수 있는 웹 서비스예요. 가챠
+              CAPSULE POP은 온라인으로 가챠를 뽑고, 나온 굿즈를 모아 보는 웹 서비스예요. 가챠
               시리즈를 둘러보고, 카카오페이 테스트 결제로 뽑기를 진행할 수 있어요. 실제 상품은 판매하거나 배송하지 않아요.
             </p>
             <p>
@@ -229,15 +228,6 @@ const CATEGORIES: { id: string; label: string; eyebrow: string; items: QA[] }[] 
         ),
       },
       {
-        q: "결제창에서 결제를 그만두면 어떻게 되나요?",
-        a: (
-          <p>
-            결제창에서 취소하거나 결제가 완료되지 않으면 상품 상세 페이지로 돌아오고, 뽑기 결과는 만들어지지 않아요. 해당 주문은 구매 내역에 ‘결제 취소’ 또는 ‘결제
-            실패’로 남아요. 결제창을 연 채 페이지를 떠난 주문은 ‘결제 대기’로 보일 수 있어요.
-          </p>
-        ),
-      },
-      {
         q: "결제하는 사이 품절되면 어떻게 되나요?",
         a: (
           <p>
@@ -312,7 +302,6 @@ export default function FaqPage() {
       <aside className="mt-16 flex flex-col items-start gap-5 rounded-[28px] bg-butter px-7 py-8 md:flex-row md:items-center md:justify-between md:px-10">
         <div>
           <p className="text-xl font-bold">원하는 답을 찾지 못했나요?</p>
-          <p className="mt-1.5 text-sm text-ink/70">이용 가이드에서 자세한 사용법을 확인하거나, {CONTACT_EMAIL}로 문의해 주세요.</p>
         </div>
         <div className="flex flex-wrap gap-2.5">
           <Link href="/guide" className="inline-flex h-12 items-center gap-1.5 rounded-full bg-ink px-6 text-[15px] font-bold text-white hover:bg-ink/85">

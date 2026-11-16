@@ -159,19 +159,12 @@ export function ChatWidget() {
                       <p className="text-[12px] font-bold">CAPSULE POP</p>
                       <p className="mt-0.5">안녕하세요! CAPSULE POP 고객센터예요.</p>
                       <p className="mt-2">뽑기 방법, 결제, 컬렉션처럼 자주 묻는 내용은 채팅으로 바로 안내해 드려요.</p>
-                      <p className="mt-3 font-bold">✦ 운영자 답변</p>
-                      <p className="text-ink/80">이메일 문의 · {RESPONSE_TIME}</p>
                     </div>
                   </div>
                   <button type="button" onClick={startChat} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-butter-soft text-[15px] font-bold hover:bg-butter">
                     문의하기 <Send size={16} />
                   </button>
                 </div>
-
-                <a href={`mailto:${CONTACT_EMAIL}`} className="mt-3 flex items-center justify-between rounded-[22px] bg-white px-4 py-4 text-[13px] text-sub hover:text-ink">
-                  이메일로 직접 문의
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-butter"><Mail size={17} /></span>
-                </a>
               </div>
               <Tabs view={view} onHome={() => setView("home")} onChat={startChat} />
             </>
