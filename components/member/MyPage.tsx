@@ -428,6 +428,7 @@ export function ItemList({ items, machineName }: { items: Item[]; machineName: (
           <li key={it.key} className="flex gap-4 rounded-[22px] bg-white p-4 ring-1 ring-line">
             <ProductThumb productId={it.productId} size="h-[88px] w-[88px]" />
             <div className="min-w-0 flex-1">
+              <p className="mb-0.5 text-[11px] text-sub">주문번호 {it.orderNo}</p>
               <div className="flex items-start justify-between gap-2">
                 <p className="line-clamp-1 font-bold">{productById(it.productId)?.name ?? it.productId}</p>
                 <p className="shrink-0 font-bold">{krw(it.price)}</p>
@@ -438,7 +439,6 @@ export function ItemList({ items, machineName }: { items: Item[]; machineName: (
                 {it.isTest && <span className="rounded-md bg-ivory px-1.5 py-0.5 font-display font-semibold">TEST</span>}
                 {dateTime(it.at)}
               </p>
-              <p className="mt-1 text-[11px] text-sub">주문번호 {it.orderNo}</p>
             </div>
           </li>
         ))}

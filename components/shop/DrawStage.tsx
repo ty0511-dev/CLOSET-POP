@@ -201,7 +201,7 @@ export function DrawShow({ machineId, machine, results, startAtSummary = false, 
 
   if (phase === "reveal") {
     return (
-      <div className="relative flex min-h-[calc(100dvh-4rem)] flex-col items-center overflow-hidden px-4 pb-8 pt-8" style={{ background: BG }}>
+      <div className="relative flex min-h-[calc(100dvh-4rem)] flex-col items-center justify-center overflow-hidden px-4 py-8" style={{ background: BG }}>
         <Confetti key={`confetti-${index}`} />
         <motion.p
           key={`eyebrow-${index}`}
@@ -224,7 +224,7 @@ export function DrawShow({ machineId, machine, results, startAtSummary = false, 
 
         <FlipCard key={`card-${index}`} product={product} brandName={brand?.name} fallback={current.product_id} no={index + 1} machineName={machine?.name} />
 
-        <div className="relative mt-auto flex w-full max-w-sm flex-col items-center gap-3 pt-8">
+        <div className="relative mt-8 flex w-full max-w-sm flex-col items-center gap-3">
           {last && results.length === 1 ? (
             <Link href={`/gacha/${machineId}`} className="grid h-14 w-full place-items-center rounded-full bg-butter text-[16px] font-bold hover:bg-butter-deep">한 번 더 뽑기</Link>
           ) : (
@@ -430,7 +430,7 @@ function FlipCard({ product, brandName, fallback, no, machineName }: {
 }) {
   const face = "absolute inset-0 overflow-hidden rounded-[28px] [backface-visibility:hidden] [-webkit-backface-visibility:hidden]";
   return (
-    <div className="relative mt-7 h-[360px] w-[256px] [perspective:1200px] md:h-[400px] md:w-[284px]">
+    <div className="relative mt-7 aspect-[5/7] h-[min(500px,58dvh)] [perspective:1200px]">
       <motion.div
         className="relative h-full w-full [transform-style:preserve-3d]"
         initial={{ rotateY: 180, scale: 0.85, y: 30 }}
@@ -443,12 +443,12 @@ function FlipCard({ product, brandName, fallback, no, machineName }: {
             className="relative m-3 mb-0 grid flex-1 place-items-center rounded-[20px] bg-butter-soft"
             style={{ backgroundImage: "radial-gradient(rgba(245,200,76,0.35) 1.5px, transparent 1.5px)", backgroundSize: "14px 14px" }}
           >
-            <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 font-display text-[11px] font-bold text-ink/70">No.{String(no).padStart(2, "0")}</span>
+            <span className="absolute left-3.5 top-3.5 rounded-full bg-white px-3 py-1 font-display text-[12px] font-bold text-ink/70">No.{String(no).padStart(2, "0")}</span>
             {product && <ProductArt art={product.art} title={product.name} className="h-[72%] w-[72%]" />}
           </div>
           <div className="px-5 pb-5 pt-4 text-center">
             {brandName && <p className="font-display text-[12px] font-semibold text-butter-deep">{brandName}</p>}
-            <p className="mt-0.5 line-clamp-2 text-[17px] font-bold leading-snug">{product?.name ?? fallback}</p>
+            <p className="mt-0.5 line-clamp-2 text-[19px] font-bold leading-snug">{product?.name ?? fallback}</p>
             {machineName && <p className="mt-1 line-clamp-1 text-xs text-sub">{machineName}</p>}
           </div>
         </div>
