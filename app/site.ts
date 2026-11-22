@@ -8,6 +8,6 @@ export const SITE_NAME = "CAPSULE POP";
 export const OPERATOR_NAME = "김태연";
 export const CONTACT_EMAIL = "kty020511@naver.com";
 
-export const SITE_TITLE = "캡슐팝(CAPSULE POP) - 온라인 가챠·랜덤 굿즈 뽑기 체험";
+export const SITE_TITLE = "캡슐팝(CAPSULE POP) | 캐릭터 가챠·쿠지 온라인샵";
 export const SITE_DESCRIPTION =
-  "CAPSULE POP에서 다양한 가챠 상품을 둘러보고 온라인 랜덤 뽑기를 경험해 보세요. 획득한 굿즈를 나만의 컬렉션으로 모아 관리할 수 있습니다.";
+  "캐릭터 가챠와 쿠지를 온라인에서 즐겨보세요. 피규어, 키링, 미니어처 굿즈를 직접 랜덤으로 뽑고 내 컬렉션에 모아, 중복된 굿즈는 교환마켓에서 바꿀 수 있는 온라인 가챠샵 캡슐팝입니다.";
