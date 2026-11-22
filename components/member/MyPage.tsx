@@ -10,7 +10,8 @@ import { ProductArt } from "@/components/art/ProductArt";
 import { signOut, uploadAvatar } from "@/lib/auth";
 import { brandById, productById } from "@/lib/catalog";
 import { dateTime, krw, won } from "@/lib/format";
-import { useMemberData, type DrawRow, type ItemRow, type OrderRow } from "@/lib/member-data";
+import { useMemberData, type DrawRow, type ItemRow, type MemberData, type OrderRow } from "@/lib/member-data";
+import { GRADE_STYLE, gradeLabel } from "@/lib/kuji";
 import { refreshSession, useSession } from "@/lib/session";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
@@ -43,6 +44,8 @@ export type Item = {
   machineId: string;
   kind: "gacha" | "kuji";
   via: "draw" | "trade";
+  /** 등급 (쿠지: A~E, 라스트원상: LAST) */
+  grade: string;
   at: number;
   price: number | null;
   isTest: boolean;
@@ -65,6 +68,7 @@ function toItems(items: ItemRow[], orders: OrderRow[], draws: DrawRow[], isKuji:
         machineId: it.machine_id,
         kind: isKuji(it.machine_id) ? ("kuji" as const) : ("gacha" as const),
         via: it.acquired_by,
+        grade: it.grade,
         at: new Date(it.acquired_at).getTime(),
         price: o ? Math.round(o.amount / Math.max(1, o.draw_count)) : null,
         isTest: o?.is_test ?? false,
@@ -186,7 +190,7 @@ export function MyPage() {
           ) : !data ? (
             <div className="h-48 animate-pulse rounded-[22px] bg-ivory" aria-busy="true" />
           ) : (
-            <TabContent tab={tab} all={all} gacha={gacha} kuji={kuji} machineName={machineName} />
+            <TabContent tab={tab} all={all} gacha={gacha} kuji={kuji} machineName={machineName} data={data} />
           )}
         </div>
       </section>
@@ -453,7 +457,11 @@ export function ItemList({ items, machineName }: { items: Item[]; machineName: (
               </div>
               <p className="mt-0.5 line-clamp-1 text-sm text-sub">{machineName(it.machineId)}</p>
               <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-ink/70">
-                <span className="rounded-md bg-butter-soft px-1.5 py-0.5 font-bold text-ink">{it.kind === "kuji" ? "쿠지" : "가챠"}</span>
+                {it.kind === "kuji" ? (
+                  <span className={`rounded-md px-1.5 py-0.5 font-bold ${GRADE_STYLE[it.grade]?.chip ?? "bg-butter-soft text-ink"}`}>{it.grade === "LAST" ? "쿠지 라스트원상" : `쿠지 ${gradeLabel(it.grade)}`}</span>
+                ) : (
+                  <span className="rounded-md bg-butter-soft px-1.5 py-0.5 font-bold text-ink">가챠</span>
+                )}
                 {it.via === "trade" && <span className="rounded-md bg-[#FFE3D9] px-1.5 py-0.5 font-bold text-[#B4533A]">교환</span>}
                 {it.isTest && <span className="rounded-md bg-ivory px-1.5 py-0.5 font-display font-semibold">TEST</span>}
                 {dateTime(it.at)}
@@ -466,7 +474,7 @@ export function ItemList({ items, machineName }: { items: Item[]; machineName: (
   );
 }
 
-function TabContent({ tab, all, gacha, kuji, machineName }: { tab: Exclude<TabId, "trades">; all: Item[]; gacha: Item[]; kuji: Item[]; machineName: (id: string) => string }) {
+function TabContent({ tab, all, gacha, kuji, machineName, data }: { tab: Exclude<TabId, "trades">; all: Item[]; gacha: Item[]; kuji: Item[]; machineName: (id: string) => string; data: MemberData }) {
   if (tab === "all") {
     if (!all.length) return <Empty text="아직 뽑은 굿즈가 없어요." />;
     return <ItemList items={all} machineName={machineName} />;
@@ -475,6 +483,70 @@ function TabContent({ tab, all, gacha, kuji, machineName }: { tab: Exclude<TabId
     if (!gacha.length) return <Empty text="아직 뽑은 가챠가 없어요." />;
     return <ItemList items={gacha} machineName={machineName} />;
   }
-  if (!kuji.length) return <p className="rounded-[22px] bg-ivory px-6 py-14 text-center text-sm text-sub">쿠지는 아직 준비 중이에요.</p>;
-  return <ItemList items={kuji} machineName={machineName} />;
+  return <KujiTab data={data} kuji={kuji} machineName={machineName} />;
+}
+
+/** 쿠지 탭: 이용 내역(추첨 한 번 = 카드 하나, 개별 결과 포함) + 쿠지에서 받은 경품 */
+function KujiTab({ data, kuji, machineName }: { data: MemberData; kuji: Item[]; machineName: (id: string) => string }) {
+  const kujiIds = new Set(kuji.map((it) => it.machineId));
+  const history = data.orders
+    .filter((o) => o.status === "paid")
+    .map((o) => ({ o, draw: data.draws.find((d) => d.order_id === o.id) }))
+    .filter(({ o, draw }) => kujiIds.has(o.machine_id) || draw?.draw_results.some((r) => /^[A-E]$|^LAST$/.test(r.grade)));
+
+  if (!history.length && !kuji.length) {
+    return (
+      <div className="rounded-[22px] bg-ivory px-6 py-14 text-center">
+        <p className="text-sm text-sub">아직 쿠지를 추첨한 기록이 없어요.</p>
+        <Link href="/kuji" className="mt-4 inline-flex h-11 items-center gap-1 rounded-full bg-butter px-5 text-sm font-bold hover:bg-butter-deep">
+          쿠지 둘러보기 <ChevronRight size={16} />
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-10">
+      <section>
+        <h2 className="mb-3 text-base font-bold">쿠지 이용 내역</h2>
+        <ul className="space-y-3">
+          {history.map(({ o, draw }) => {
+            const results = [...(draw?.draw_results ?? [])].sort((a, b) => a.idx - b.idx);
+            return (
+              <li key={o.id} className="rounded-[22px] bg-white p-5 ring-1 ring-line">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-sub">주문번호 {o.id.slice(0, 8).toUpperCase()}</p>
+                    <p className="font-bold">{machineName(o.machine_id)} · {o.draw_count}회</p>
+                    <p className="mt-0.5 text-xs text-sub">{dateTime(new Date(o.approved_at ?? o.created_at).getTime())} · {draw ? "추첨 완료" : "추첨 처리 중"}</p>
+                  </div>
+                  <p className="text-right font-bold">
+                    {o.is_test && <span className="mr-1.5 rounded bg-butter-soft px-1.5 py-0.5 align-middle font-display text-xs font-semibold">TEST</span>}
+                    {krw(o.amount)}
+                  </p>
+                </div>
+                {!!results.length && (
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {results.map((r) => (
+                      <li key={r.idx} className="flex items-center gap-2 rounded-2xl bg-ivory py-1.5 pl-1.5 pr-3">
+                        <ProductThumb productId={r.product_id} size="h-10 w-10" />
+                        <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${GRADE_STYLE[r.grade]?.chip ?? "bg-white"}`}>{gradeLabel(r.grade)}</span>
+                        <b className="text-xs">{productById(r.product_id)?.name.replace(/^\[[^\]]+\]\s*/, "") ?? r.product_id}</b>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      {!!kuji.length && (
+        <section>
+          <h2 className="mb-3 text-base font-bold">쿠지에서 받은 경품</h2>
+          <ItemList items={kuji} machineName={machineName} />
+        </section>
+      )}
+    </div>
+  );
 }

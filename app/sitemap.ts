@@ -6,7 +6,7 @@ import { SITE_URL } from "./site";
 // 가챠 목록이 바뀌어도 반영되도록 1시간마다 다시 만든다
 export const revalidate = 3600;
 
-/** 공개된 가챠 상세 페이지 주소 (쿠지는 아직 페이지가 없어 제외) */
+/** 공개된 가챠 상세 페이지 주소 */
 async function gachaPages(): Promise<MetadataRoute.Sitemap> {
   if (!isSupabaseConfigured) return [];
   try {
@@ -35,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     page("", 1, "daily"),
     page("/gacha", 0.9, "daily"),
+    page("/kuji", 0.8, "daily"),
     page("/market", 0.7, "daily"),
     ...(await gachaPages()),
     page("/guide", 0.8, "monthly"),

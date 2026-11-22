@@ -11,6 +11,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { toast } from "@/lib/toast";
 import type { Machine, Product } from "@/lib/types";
 import { CapsuleGrad, DrawMachine, OUTLET_ORIGIN, type DrawMachinePhase, type MachineThemeId } from "./DrawMachine";
+import { KujiShow } from "@/components/kuji/KujiShow";
 
 export interface DrawResult {
   idx: number;
@@ -92,21 +93,21 @@ export function DrawStage({ drawId }: { drawId: string }) {
     );
   }
 
-  return (
-    <DrawShow
-      machineId={draw.machine_id}
-      machine={machines.find((m) => m.id === draw.machine_id)}
-      results={draw.draw_results}
-      startAtSummary={done}
-      onSummary={() => {
-        try {
-          sessionStorage.setItem(doneKey(drawId), "1");
-        } catch {
-          // 무시
-        }
-      }}
-    />
-  );
+  const machine = machines.find((m) => m.id === draw.machine_id);
+  const markDone = () => {
+    try {
+      sessionStorage.setItem(doneKey(drawId), "1");
+    } catch {
+      // 무시
+    }
+  };
+
+  // 쿠지는 티켓을 뜯는 전용 연출로 보여 준다
+  if (machine?.type === "kuji") {
+    return <KujiShow machineId={draw.machine_id} machine={machine} results={draw.draw_results} startOpened={done} onDone={markDone} />;
+  }
+
+  return <DrawShow machineId={draw.machine_id} machine={machine} results={draw.draw_results} startAtSummary={done} onSummary={markDone} />;
 }
 
 

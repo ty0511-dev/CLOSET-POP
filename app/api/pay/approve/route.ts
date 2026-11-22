@@ -18,7 +18,9 @@ export async function GET(request: NextRequest) {
   const admin = supabaseAdmin();
   const { data: order } = await admin.from("orders").select("*").eq("id", orderId).eq("user_id", user.id).maybeSingle();
   if (!order) return go("/gacha");
-  const fail = (reason: string) => go(`/gacha/${order.machine_id}?pay=${reason}`);
+  // 실패 시 돌아갈 상세 페이지 (가챠 / 쿠지)
+  const { data: mach } = await admin.from("machines").select("type").eq("id", order.machine_id).maybeSingle();
+  const fail = (reason: string) => go(`/${mach?.type === "kuji" ? "kuji" : "gacha"}/${order.machine_id}?pay=${reason}`);
 
   // 새로고침 등으로 다시 들어온 경우: 이미 만든 추첨 결과로 보낸다
   if (order.status === "paid") {
@@ -49,7 +51,7 @@ export async function GET(request: NextRequest) {
     // 품절 등으로 추첨하지 못하면 결제를 취소한다
     await kakaoCancel({ tid: order.provider_tid, amount: order.amount });
     await admin.from("orders").update({ status: "cancelled" }).eq("id", order.id);
-    return fail(error?.message.includes("OUT_OF_STOCK") ? "soldout" : "error");
+    return fail(error?.message.includes("OUT_OF_STOCK") ? "soldout" : error?.message.includes("MACHINE_CLOSED") ? "closed" : "error");
   }
   return go(`/draw/${drawId}`);
 }

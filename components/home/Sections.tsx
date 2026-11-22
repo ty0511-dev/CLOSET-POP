@@ -21,7 +21,7 @@ function useRanking() {
   const machines = useLiveMachines();
   const gachas = machines.filter((m): m is Gacha => m.type === "gacha");
   const popular = gachas.filter((m) => machineStatus(m, now) === "open").sort((a, b) => b.popularity - a.popularity);
-  // 쿠지 상세 페이지가 생기기 전까지 홈에는 가챠만 노출한다 (/kuji/* 는 아직 없음)
+  // 홈 랭킹은 가챠 기준 (쿠지는 /kuji 에서 따로 보여 준다)
   const upcoming = gachas.filter((m) => machineStatus(m, now) === "upcoming").sort((a, b) => a.openAt - b.openAt);
   const fresh = gachas.filter((m) => machineStatus(m, now) !== "soldout").sort((a, b) => b.createdAt - a.createdAt);
   return { popular, upcoming, fresh };

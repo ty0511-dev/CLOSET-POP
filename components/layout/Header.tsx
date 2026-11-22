@@ -10,9 +10,10 @@ import { toast } from "@/lib/toast";
 import { won } from "@/lib/format";
 import { Logo } from "./Logo";
 
-// 아직 페이지가 없는 메뉴(쿠지·브랜드·이벤트·찜·알림 등)는 페이지를 만든 뒤 다시 추가한다
+// 아직 페이지가 없는 메뉴(브랜드·이벤트·찜·알림 등)는 페이지를 만든 뒤 다시 추가한다
 export const NAV = [
   { href: "/gacha", label: "가챠" },
+  { href: "/kuji", label: "쿠지" },
   { href: "/market", label: "교환마켓" },
   { href: "/guide", label: "이용 가이드" },
   { href: "/faq", label: "FAQ" },

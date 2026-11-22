@@ -22,5 +22,7 @@ export async function GET(request: NextRequest) {
     .select("machine_id")
     .maybeSingle();
   const machineId = order?.machine_id ?? (await admin.from("orders").select("machine_id").eq("id", orderId).eq("user_id", user.id).maybeSingle()).data?.machine_id;
-  return NextResponse.redirect(new URL(machineId ? `/gacha/${machineId}?pay=${reason}` : "/gacha", origin));
+  if (!machineId) return NextResponse.redirect(new URL("/gacha", origin));
+  const { data: mach } = await admin.from("machines").select("type").eq("id", machineId).maybeSingle();
+  return NextResponse.redirect(new URL(`/${mach?.type === "kuji" ? "kuji" : "gacha"}/${machineId}?pay=${reason}`, origin));
 }

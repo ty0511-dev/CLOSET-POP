@@ -19,6 +19,7 @@ const SAMPLE: Item[] = [
   machineId: m.id,
   kind: "gacha" as const,
   via: "draw" as const,
+  grade: "NORMAL",
   at,
   price: m.price,
   isTest: true,
@@ -55,7 +56,7 @@ export function MyItemsPreview() {
         {tab === "all" || tab === "gacha" ? (
           <ItemList items={SAMPLE} machineName={machineName} />
         ) : (
-          <p className="rounded-[22px] bg-ivory px-6 py-14 text-center text-sm text-sub">{tab === "kuji" ? "쿠지는 아직 준비 중이에요." : "교환 활동은 로그인한 마이페이지에서 볼 수 있어요."}</p>
+          <p className="rounded-[22px] bg-ivory px-6 py-14 text-center text-sm text-sub">{tab === "kuji" ? "쿠지 이용 내역은 로그인한 마이페이지에서 볼 수 있어요." : "교환 활동은 로그인한 마이페이지에서 볼 수 있어요."}</p>
         )}
       </div>
     </div>

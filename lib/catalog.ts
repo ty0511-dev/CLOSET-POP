@@ -13,8 +13,8 @@ export const CATEGORIES: { id: CategoryId | "all" | "kuji" | "brand"; label: str
   { id: "keyring", label: "키링/액세서리", art: { kind: "ghost", color: "#FFFFFF" }, href: "/gacha?category=keyring" },
   { id: "miniature", label: "미니어처", art: { kind: "cake", color: "#F7D9D2" }, href: "/gacha?category=miniature" },
   { id: "figure", label: "피규어", art: { kind: "mushroom", color: "#D9775B" }, href: "/gacha?category=figure" },
-  // 쿠지·브랜드 페이지를 만든 뒤 다시 추가한다:
-  // { id: "kuji", label: "쿠지", art: { kind: "star", color: "#F5C84C", accent: "#292B30" }, href: "/kuji" },
+  // 브랜드 페이지를 만든 뒤 다시 추가한다:
+  { id: "kuji", label: "쿠지", art: { kind: "star", color: "#F5C84C", accent: "#292B30" }, href: "/kuji" },
   // { id: "brand", label: "브랜드", art: { kind: "dino", color: "#A9C79A" }, href: "/brands" },
 ];
 
@@ -68,6 +68,7 @@ const productDefs: { brandId: string; category: CategoryId; items: P[] }[] = [
       ["mellow-kuji-c", "[C상] 아크릴 스탠드", { kind: "bear", color: "#F1DDBF", accent: "#AFC7E8" }],
       ["mellow-kuji-d", "[D상] 러버 키링", { kind: "star", color: "#FFD76A", accent: "#E9C9A4" }],
       ["mellow-kuji-e", "[E상] 스티커 세트", { kind: "star", color: "#F4EDE1" }],
+      ["mellow-kuji-last", "[라스트원상] 골든 빅 쿠션 베어", { kind: "bear", color: "#F5C84C", accent: "#FFFFFF" }],
     ],
   },
   {
@@ -129,6 +130,7 @@ const productDefs: { brandId: string; category: CategoryId; items: P[] }[] = [
       ["moss-kuji-c", "[C상] 버섯 무드등", { kind: "mushroom", color: "#FFE8A3", accent: "#FFFFFF" }],
       ["moss-kuji-d", "[D상] 도토리 키링", { kind: "mushroom", color: "#A87B5A", accent: "#F4EDE1" }],
       ["moss-kuji-e", "[E상] 숲속 엽서", { kind: "plant", color: "#C2DDB5" }],
+      ["moss-kuji-last", "[라스트원상] 황금 버섯 하우스", { kind: "mushroom", color: "#F5C84C", accent: "#FFFFFF" }],
     ],
   },
   {
@@ -145,6 +147,7 @@ const productDefs: { brandId: string; category: CategoryId; items: P[] }[] = [
       ["ghosty-kuji-c", "[C상] 유령 머그", { kind: "cup", color: "#EEF1F6", accent: "#5B6170" }],
       ["ghosty-kuji-d", "[D상] 유령 뱃지", { kind: "ghost", color: "#EEF1F6", accent: "#AFC7E8" }],
       ["ghosty-kuji-e", "[E상] 유령 스티커", { kind: "ghost", color: "#F4EDE1" }],
+      ["ghosty-kuji-last", "[라스트원상] 오로라 유령 쿠션", { kind: "ghost", color: "#E8D5F0", accent: "#FFD76A" }],
     ],
   },
   {
@@ -188,8 +191,30 @@ const productDefs: { brandId: string; category: CategoryId; items: P[] }[] = [
   },
 ];
 
+/** 쿠지 경품 설명 (디지털 체험용 가상 경품) */
+const KUJI_PRIZE_DESC: Record<string, string> = {
+  "mellow-kuji-a": "품에 꼭 안기는 40cm 대형 곰돌이 쿠션.",
+  "mellow-kuji-b": "곰돌이 얼굴이 그려진 도자기 머그컵.",
+  "mellow-kuji-c": "피크닉 장면을 담은 아크릴 스탠드.",
+  "mellow-kuji-d": "가방에 달기 좋은 말랑한 러버 키링.",
+  "mellow-kuji-e": "다이어리 꾸미기용 스티커 6종 세트.",
+  "mellow-kuji-last": "마지막 티켓을 뽑은 단 한 명에게만 주어지는 골든 컬러 빅 쿠션.",
+  "moss-kuji-a": "작은 버섯 마을을 통째로 담은 디오라마.",
+  "moss-kuji-b": "이끼와 버섯이 자라는 미니 테라리움 화분.",
+  "moss-kuji-c": "은은한 빛을 내는 버섯 모양 무드등.",
+  "moss-kuji-d": "도토리 모자를 쓴 버섯 키링.",
+  "moss-kuji-e": "숲속 풍경 엽서 4종.",
+  "moss-kuji-last": "마지막 티켓을 뽑은 단 한 명에게만 주어지는 황금빛 버섯 하우스.",
+  "ghosty-kuji-a": "무섭지 않은 유령 모양 대형 쿠션.",
+  "ghosty-kuji-b": "불을 켜면 유령이 떠오르는 랜턴.",
+  "ghosty-kuji-c": "유령이 빼꼼 나온 머그컵.",
+  "ghosty-kuji-d": "반짝이는 유령 뱃지.",
+  "ghosty-kuji-e": "유령 친구들 스티커 시트.",
+  "ghosty-kuji-last": "마지막 티켓을 뽑은 단 한 명에게만 주어지는 오로라 컬러 유령 쿠션.",
+};
+
 export const PRODUCTS: Product[] = productDefs.flatMap((group) =>
-  group.items.map(([id, name, art, description]) => ({
+  group.items.map(([id, name, art, description = KUJI_PRIZE_DESC[id]]) => ({
     id,
     name,
     art,
@@ -222,6 +247,9 @@ interface MachineDef {
   createdAgoH: number;
   popularity: number;
   slots: SlotDef[];
+  /** 쿠지: 라스트원상 상품 id, 종료까지 남은 시간(시간 단위, 없으면 기한 없음) */
+  lastOne?: string;
+  endsInH?: number;
 }
 
 const machineDefs: MachineDef[] = [
@@ -308,18 +336,21 @@ const machineDefs: MachineDef[] = [
     id: "mellow-kuji", type: "kuji", name: "멜로우베어 1번 쿠지", brandId: "mellow", category: "character", price: 7000,
     description: "꽝 없는 등급제 쿠지. A상 빅 쿠션부터 E상 스티커까지, 모든 티켓이 상품으로 교환돼요.",
     cover: "mellow-kuji-a", openInH: -72, createdAgoH: 80, popularity: 93,
+    lastOne: "mellow-kuji-last", endsInH: 24 * 21,
     slots: [["mellow-kuji-a", "A", 2, 1], ["mellow-kuji-b", "B", 6, 4], ["mellow-kuji-c", "C", 12, 8], ["mellow-kuji-d", "D", 20, 14], ["mellow-kuji-e", "E", 30, 21]],
   },
   {
     id: "moss-kuji", type: "kuji", name: "모스 숲속 쿠지", brandId: "moss", category: "figure", price: 6500,
     description: "버섯 하우스 디오라마가 A상! 숲속 마을을 통째로 담은 쿠지예요.",
     cover: "moss-kuji-a", openInH: -12, createdAgoH: 18, popularity: 87,
+    lastOne: "moss-kuji-last", endsInH: 24 * 30,
     slots: [["moss-kuji-a", "A", 2, 2], ["moss-kuji-b", "B", 5, 5], ["moss-kuji-c", "C", 10, 9], ["moss-kuji-d", "D", 18, 16], ["moss-kuji-e", "E", 25, 22]],
   },
   {
     id: "ghosty-kuji", type: "kuji", name: "고스티팝 윈터나이트 쿠지", brandId: "ghosty", category: "keyring", price: 6000,
     description: "겨울밤을 밝히는 유령 랜턴과 대형 쿠션. 오픈 알림을 신청해 두세요.",
     cover: "ghosty-kuji-a", openInH: 77, createdAgoH: 1, popularity: 83,
+    lastOne: "ghosty-kuji-last",
     slots: [["ghosty-kuji-a", "A", 2, 2], ["ghosty-kuji-b", "B", 5, 5], ["ghosty-kuji-c", "C", 10, 10], ["ghosty-kuji-d", "D", 18, 18], ["ghosty-kuji-e", "E", 25, 25]],
   },
 ];
@@ -344,7 +375,14 @@ export function buildMachines(now: number): (Gacha | Kuji)[] {
       popularity: d.popularity,
       lineup,
     };
-    return d.type === "gacha" ? { ...base, type: "gacha", category: d.category } : { ...base, type: "kuji" };
+    if (d.type === "gacha") return { ...base, type: "gacha", category: d.category };
+    return {
+      ...base,
+      type: "kuji",
+      endsAt: d.endsInH === undefined ? undefined : Math.round((now + d.endsInH * HOUR) / 60000) * 60000,
+      closed: false,
+      lastOne: d.lastOne ? { productId: d.lastOne, awarded: false } : null,
+    };
   });
 }
 

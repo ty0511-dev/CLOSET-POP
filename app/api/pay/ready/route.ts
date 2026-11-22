@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isKakaoPayConfigured, kakaoReady } from "@/lib/kakaopay";
 import { DEFAULT_MAX_DRAW } from "@/lib/machines";
+import { KUJI_COUNTS, kujiStatus } from "@/lib/kuji";
+import { fetchKuji } from "@/lib/kuji-server";
 import { fetchMachine } from "@/lib/machines-server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -25,6 +27,13 @@ export async function POST(request: NextRequest) {
   if (left < count!) return NextResponse.json({ error: `남은 수량(${left}개)보다 많이 뽑을 수 없어요.` }, { status: 409 });
   const max = machine.maxDraw ?? DEFAULT_MAX_DRAW;
   if (count! > max) return NextResponse.json({ error: `한 번에 최대 ${max}회까지 뽑을 수 있어요.` }, { status: 400 });
+
+  // 쿠지: 정해진 횟수(1·3·5·10회)만, 종료된 쿠지는 결제 불가
+  if (machine.type === "kuji") {
+    if (!(KUJI_COUNTS as readonly number[]).includes(count!)) return NextResponse.json({ error: "추첨 횟수는 1·3·5·10회 중에서 골라 주세요." }, { status: 400 });
+    const kuji = await fetchKuji(machine.id);
+    if (!kuji || kujiStatus(kuji) === "ended") return NextResponse.json({ error: "종료된 쿠지예요." }, { status: 409 });
+  }
 
   const admin = supabaseAdmin();
   const amount = machine.price * count!;

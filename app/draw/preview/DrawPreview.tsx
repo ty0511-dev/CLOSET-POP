@@ -2,6 +2,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { DrawMachine, MACHINE_THEMES, type MachineThemeId } from "@/components/shop/DrawMachine";
+import { KujiShow } from "@/components/kuji/KujiShow";
 import { buildMachines } from "@/lib/catalog";
 
 // 연출 화면은 브라우저 저장소(오늘 하루 보지 않기)를 읽으므로 서버 렌더링 없이 띄운다
@@ -32,4 +33,14 @@ export function ThemeCompare() {
       </ul>
     </div>
   );
+}
+
+/** 쿠지 결과 연출 미리보기: n장 + (last=1이면) 라스트원상. 첫 장은 A상으로 고정해 특별 연출을 볼 수 있다 */
+export function KujiPreview({ count, last }: { count: number; last: boolean }) {
+  const kuji = buildMachines(0).find((m) => m.type === "kuji")!;
+  const byGrade = (g: string) => kuji.lineup.find((l) => l.grade === g)!.productId;
+  const order = ["A", "C", "E", "D", "B", "E", "D", "E", "C", "E"];
+  const results = Array.from({ length: count }, (_, i) => ({ idx: i, grade: order[i % order.length], product_id: byGrade(order[i % order.length]) }));
+  if (last && kuji.type === "kuji" && kuji.lastOne) results.push({ idx: count, grade: "LAST", product_id: kuji.lastOne.productId });
+  return <KujiShow machineId={kuji.id} machine={kuji} results={results} />;
 }

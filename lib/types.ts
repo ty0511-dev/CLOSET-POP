@@ -34,7 +34,7 @@ export interface Art {
   accent?: string;
 }
 
-export type Grade = "SECRET" | "RARE" | "NORMAL" | "A" | "B" | "C" | "D" | "E";
+export type Grade = "SECRET" | "RARE" | "NORMAL" | "A" | "B" | "C" | "D" | "E" | "LAST";
 
 export interface User {
   id: string;
@@ -123,6 +123,12 @@ export interface Kuji {
   popularity: number;
   maxDraw?: number;
   lineup: LineupSlot[]; // grade A~E
+  /** 종료 시각 (없으면 기한 없음) */
+  endsAt?: number;
+  /** 운영자가 종료 처리한 쿠지 */
+  closed?: boolean;
+  /** 라스트원상: 마지막 티켓을 뽑은 회원에게 주는 특별 경품 (null = 사용 안 함) */
+  lastOne?: { productId: string; awarded: boolean } | null;
 }
 
 export type Machine = Gacha | Kuji;

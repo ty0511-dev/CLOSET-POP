@@ -92,7 +92,7 @@ export default function GuidePage() {
             />
             <Callout title="먼저 알아 두세요" tone="butter">
               CAPSULE POP은 <b>실제 상품을 판매하거나 배송하지 않는 체험형 서비스</b>예요. 결제는 테스트 환경에서만 이루어져 실제 금액이 청구되지 않아요.
-              등장하는 브랜드와 캐릭터는 CAPSULE POP이 직접 만든 가상의 IP예요. 쿠지, 포인트, 쿠폰은 아직 준비 중인 기능이에요.
+              등장하는 브랜드와 캐릭터는 CAPSULE POP이 직접 만든 가상의 IP예요. 포인트와 쿠폰은 아직 준비 중인 기능이에요.
             </Callout>
           </Section>
 
@@ -154,6 +154,11 @@ export default function GuidePage() {
             <Callout title="확률">
               확률은 남은 수량에 따라 바뀌기 때문에, 뽑기 전에 상세 페이지의 라인업과 확률 안내에서 확인해 주세요.
             </Callout>
+            <Callout title="쿠지 이용 방법">
+              상단 메뉴의 ‘쿠지’에서 진행 중인 쿠지를 고르고, 등급별 경품(A~E상)과 남은 수량 기준 확률을 확인한 뒤 추첨 횟수(1·3·5·10회)를 골라 테스트 결제로 추첨해요.
+              결과는 티켓을 뜯어서 확인하고, 마지막 티켓을 뽑으면 라스트원상을 함께 받아요. 오픈 전이거나 종료된 쿠지, 티켓이 모두 나간 쿠지는 추첨할 수 없어요.
+              실제 금액은 청구되지 않아요.
+            </Callout>
           </Section>
 
           <Section id="draw" no={4} title="캡슐 뽑기 이용 방법" lead="뽑기는 상세 페이지에서 횟수를 고르고 테스트 결제를 마치면 진행돼요. 결제가 끝나면 곧바로 뽑기 화면으로 이동해요.">
@@ -205,7 +210,7 @@ export default function GuidePage() {
                 <tbody className="divide-y divide-line text-ink/75">
                   <tr><td className="py-3 pr-4 font-bold text-ink">전체</td><td className="py-3">지금까지 뽑은 굿즈를 최신순으로 한꺼번에 보여 줘요. 굿즈마다 시리즈, 뽑은 날짜, 1회 금액, 주문번호가 함께 나와요. 테스트 결제로 뽑은 굿즈에는 TEST 표시가 붙어요.</td></tr>
                   <tr><td className="py-3 pr-4 font-bold text-ink">가챠</td><td className="py-3">가챠에서 뽑은 굿즈만 모아 보여 줘요.</td></tr>
-                  <tr><td className="py-3 pr-4 font-bold text-ink">쿠지</td><td className="py-3">쿠지에서 뽑은 굿즈를 위한 자리예요. 쿠지가 아직 준비 중이라 지금은 표시되는 기록이 없어요.</td></tr>
+                  <tr><td className="py-3 pr-4 font-bold text-ink">쿠지</td><td className="py-3">쿠지 이용 내역(추첨한 쿠지 · 날짜 · 횟수 · 테스트 결제 금액 · 등급별 결과)과 쿠지에서 받은 경품을 보여 줘요.</td></tr>
                   <tr><td className="py-3 pr-4 font-bold text-ink">교환</td><td className="py-3">받은 교환 신청, 진행 중인 교환, 내가 쓴 교환글, 보낸 신청, 완료된 교환을 모아 보여 줘요.</td></tr>
                 </tbody>
               </table>
@@ -238,7 +243,7 @@ export default function GuidePage() {
                 "CAPSULE POP은 실제 상품 판매와 배송을 제공하지 않는 체험형 서비스예요. 획득한 상품은 서비스 안에서만 보관되는 디지털 기록이에요.",
                 "상품별 확률은 남은 수량에 따라 실시간으로 달라져요. 이전에 본 확률이 다음 뽑기에서도 그대로 유지되지는 않아요.",
                 "상품 카드의 하트(찜)와 오픈 알림 신청은 지금 사용 중인 브라우저에만 저장돼요. 다른 기기와 공유되지 않고, 브라우저 데이터를 지우면 사라질 수 있어요.",
-                "포인트, 쿠폰, 교환마켓, 쿠지는 아직 제공하지 않는 기능이에요.",
+                "포인트와 쿠폰은 아직 제공하지 않는 기능이에요. 쿠지도 가챠처럼 테스트 결제로만 진행되며 실제 금액이 청구되지 않아요.",
                 "회원 탈퇴 시 계정 정보와 뽑기·컬렉션 기록이 즉시 삭제되며 다시 복구할 수 없어요.",
                 "자동화 프로그램 등으로 뽑기 기능을 악용하거나, 서비스 운영을 방해하는 행위는 이용약관에 따라 제한돼요.",
                 "체험형 프로젝트로 운영되고 있어, 서비스를 개선하는 과정에서 기능과 화면이 바뀔 수 있어요.",
