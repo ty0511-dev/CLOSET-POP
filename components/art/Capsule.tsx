@@ -1,7 +1,17 @@
 // 반투명 플라스틱 가챠 캡슐. 위쪽은 투명 뚜껑, 아래쪽은 버터 옐로 베이스.
 import { useId } from "react";
 
-export function CapsuleDefs({ id, tint = "#FFFFFF" }: { id: string; tint?: string }) {
+/** 뽑기 연출용 파스텔 캡슐 베이스 색 (밝은색, 중간색, 진한색) */
+export const CAPSULE_COLORS: [string, string, string][] = [
+  ["#FFD3DC", "#F7A8B8", "#E88A9D"],
+  ["#CDEFE3", "#9EDCC8", "#76C4AC"],
+  ["#D4E7FA", "#9CC8F0", "#77ABDD"],
+  ["#FFE0C2", "#FFC08A", "#F0A066"],
+  ["#FFE9A8", "#FFD76A", "#E9B93A"],
+  ["#E6DCFA", "#C8B6F2", "#A993DE"],
+];
+
+export function CapsuleDefs({ id, tint = "#FFFFFF", base = CAPSULE_COLORS[4] }: { id: string; tint?: string; base?: [string, string, string] }) {
   return (
     <defs>
       <radialGradient id={`${id}-top`} cx="35%" cy="25%" r="85%">
@@ -10,9 +20,9 @@ export function CapsuleDefs({ id, tint = "#FFFFFF" }: { id: string; tint?: strin
         <stop offset="1" stopColor="#D9D2C3" stopOpacity="0.7" />
       </radialGradient>
       <radialGradient id={`${id}-bot`} cx="40%" cy="10%" r="90%">
-        <stop offset="0" stopColor="#FFE9A8" />
-        <stop offset="0.55" stopColor="#FFD76A" />
-        <stop offset="1" stopColor="#E9B93A" />
+        <stop offset="0" stopColor={base[0]} />
+        <stop offset="0.55" stopColor={base[1]} />
+        <stop offset="1" stopColor={base[2]} />
       </radialGradient>
     </defs>
   );

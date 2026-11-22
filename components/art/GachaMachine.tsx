@@ -2,7 +2,7 @@
 // 3D 느낌의 가챠 머신. phase에 따라 손잡이 회전 · 내부 캡슐 흔들림 · 배출구 캡슐을 연출한다.
 import { motion } from "framer-motion";
 import { useId } from "react";
-import { CapsuleDefs, CapsuleShape } from "./Capsule";
+import { CAPSULE_COLORS, CapsuleDefs, CapsuleShape } from "./Capsule";
 
 export type MachinePhase = "idle" | "turning" | "dropping" | "dropped";
 
@@ -14,7 +14,10 @@ const INNER: [number, number, number, string][] = [
   [86, 74, 14, "#FFF1C2"], [122, 72, 15, "#FFFFFF"], [154, 70, 13, "#F4EDE1"],
 ];
 
-export function GachaMachine({ className, phase = "idle", onHandle }: { className?: string; phase?: MachinePhase; onHandle?: () => void }) {
+/** colorful이면 돔 안 캡슐을 파스텔 색으로 칠하고, 배출구 캡슐은 dropColor(CAPSULE_COLORS 순번) 색이 된다 */
+export function GachaMachine({ className, phase = "idle", onHandle, colorful = false, dropColor = 0 }: {
+  className?: string; phase?: MachinePhase; onHandle?: () => void; colorful?: boolean; dropColor?: number;
+}) {
   const id = `gm${useId().replace(/:/g, "")}`;
   const turning = phase === "turning";
   return (
@@ -46,6 +49,7 @@ export function GachaMachine({ className, phase = "idle", onHandle }: { classNam
       <CapsuleDefs id={`${id}-c1`} tint="#FFF1C2" />
       <CapsuleDefs id={`${id}-c2`} tint="#F4EDE1" />
       <CapsuleDefs id={`${id}-c3`} tint="#FFE8A3" />
+      {colorful && CAPSULE_COLORS.map((c, i) => <CapsuleDefs key={i} id={`${id}-p${i}`} base={c} />)}
 
       <ellipse cx="120" cy="334" rx="96" ry="8" fill="#292B30" opacity="0.08" />
 
@@ -61,7 +65,7 @@ export function GachaMachine({ className, phase = "idle", onHandle }: { classNam
               transition={turning ? { duration: 0.45, repeat: Infinity, delay: (i % 5) * 0.05 } : { duration: 0.3 }}
             >
               <g transform={`rotate(${(i * 37) % 60 - 30} ${x} ${y})`}>
-                <CapsuleShape id={`${id}-c${variant}`} cx={x} cy={y} r={r} />
+                <CapsuleShape id={colorful ? `${id}-p${i % CAPSULE_COLORS.length}` : `${id}-c${variant}`} cx={x} cy={y} r={r} />
               </g>
             </motion.g>
           );
@@ -107,7 +111,7 @@ export function GachaMachine({ className, phase = "idle", onHandle }: { classNam
       <rect x="84" y="276" width="72" height="9" rx="4.5" fill="#FFFFFF" opacity="0.12" />
       {(phase === "dropping" || phase === "dropped") && (
         <motion.g initial={{ y: -16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.35, ease: "easeIn" }}>
-          <CapsuleShape id={`${id}-c0`} cx={120} cy={294} r={11} />
+          <CapsuleShape id={colorful ? `${id}-p${dropColor % CAPSULE_COLORS.length}` : `${id}-c0`} cx={120} cy={294} r={11} />
         </motion.g>
       )}
 

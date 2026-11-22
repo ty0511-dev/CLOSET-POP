@@ -176,7 +176,7 @@ export function SignupForm() {
                 )}
               </div>
               {k === "privacy" && (
-                <p className="ml-7.5 mt-1 text-xs leading-relaxed text-sub">수집 항목: 이메일, 닉네임, 비밀번호(암호화) · 선택(마이페이지에서 등록 시): 프로필 이미지, 관심 카테고리 · 보유 기간: 회원 탈퇴 시까지</p>
+                <p className="ml-7.5 mt-1 text-xs leading-relaxed text-sub">수집 항목: 이메일, 닉네임, 비밀번호(암호화) · 선택(마이페이지에서 등록 시): 프로필 이미지 · 보유 기간: 회원 탈퇴 시까지</p>
               )}
               {k === "marketing" && <p className="ml-7.5 mt-1 text-xs text-sub">신규 가챠 오픈·이벤트 소식을 이메일로 받아요. 동의하지 않아도 가입할 수 있어요.</p>}
               {k !== "marketing" && errors[k] && <p className="ml-7.5 mt-1 text-xs font-medium">⚠ {errors[k]}</p>}

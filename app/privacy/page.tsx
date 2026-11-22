@@ -26,7 +26,7 @@ export default function PrivacyPage() {
             </thead>
             <tbody className="divide-y divide-line">
               <tr><td className="py-2.5 pr-4">필수</td><td className="py-2.5 pr-4">이메일, 비밀번호, 닉네임</td><td className="py-2.5">회원 식별, 로그인, 교환마켓 활동 표시</td></tr>
-              <tr><td className="py-2.5 pr-4">선택</td><td className="py-2.5 pr-4">프로필 이미지, 관심 카테고리, 마케팅 수신 동의</td><td className="py-2.5">프로필 표시, 상품 추천, 이벤트 안내</td></tr>
+              <tr><td className="py-2.5 pr-4">선택</td><td className="py-2.5 pr-4">프로필 이미지, 마케팅 수신 동의</td><td className="py-2.5">프로필 표시, 이벤트 안내</td></tr>
               <tr><td className="py-2.5 pr-4">자동 생성</td><td className="py-2.5 pr-4">약관·개인정보·마케팅 동의 여부와 일시, 가입·로그인 일시</td><td className="py-2.5">동의 이력 관리, 계정 보안</td></tr>
               <tr><td className="py-2.5 pr-4">이용 기록</td><td className="py-2.5 pr-4">테스트 주문·추첨 기록, 컬렉션, 교환 게시글·신청 내역</td><td className="py-2.5">서비스 기능 제공, 마이페이지 표시</td></tr>
               <tr><td className="py-2.5 pr-4">접속 기록</td><td className="py-2.5 pr-4">접속 IP, 브라우저 종류, 접속 시간</td><td className="py-2.5">보안 유지, 부정 이용 방지 (호스팅·인증 업체가 처리)</td></tr>
