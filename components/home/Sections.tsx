@@ -212,7 +212,7 @@ export function CollectionExchangeBanners() {
       <Link href="/market" className="group relative flex min-h-[300px] flex-col overflow-hidden rounded-[28px] bg-butter-soft p-8 md:p-10">
         <p className="font-display text-sm font-semibold tracking-wider text-butter-deep">EXCHANGE MARKET</p>
         <h2 className="mt-2 text-2xl font-bold tracking-tight">원하는 굿즈와 교환할 수 있어요.</h2>
-        <p className="mt-2 text-sm text-sub">중복으로 나온 굿즈를 다른 회원의 굿즈와 바꿔 보세요. 두 사람이 모두 확인해야 교환이 끝나요.</p>
+        <p className="mt-2 text-sm text-sub">중복으로 나온 굿즈를 다른 회원의 굿즈와 바꿔 보세요. 마음에 드는 신청을 수락하면 바로 교환돼요.</p>
         <span className="mt-6 inline-flex w-fit items-center rounded-full bg-white px-5 py-2.5 text-sm font-bold transition-colors group-hover:bg-butter">
           교환마켓 가기
         </span>

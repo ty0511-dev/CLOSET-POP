@@ -192,7 +192,7 @@ export function TradeNew() {
 
         <ul className="space-y-1.5 rounded-2xl bg-ivory px-5 py-4 text-[13px] text-ink/70">
           <li>· 글을 올리면 그 굿즈는 교환이 끝나거나 글을 내릴 때까지 다른 교환에 쓸 수 없어요.</li>
-          <li>· 신청을 수락한 뒤 두 사람이 모두 &lsquo;최종 확인&rsquo;을 눌러야 굿즈가 서로 바뀌어요.</li>
+          <li>· 다른 회원의 신청을 수락하면 그 자리에서 교환이 완료되고 굿즈가 서로 바뀌어요.</li>
         </ul>
 
         <button type="submit" disabled={busy || !pickedItem || isTradeDemo} className="h-14 w-full rounded-full bg-butter text-[16px] font-bold hover:bg-butter-deep disabled:opacity-40">

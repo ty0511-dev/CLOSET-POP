@@ -24,7 +24,8 @@ SQL Editor에서 순서대로 실행한다. 모두 여러 번 실행해도 기�
 1. `supabase/migrations/20261102000000_members.sql` — 테이블, RLS, 트리거, 추첨 함수, 프로필 이미지 버킷
 2. `supabase/migrations/20261117000000_draw_count_limit.sql` — 뽑기 횟수 자유 선택(1~100회), 상품별 최대 횟수 `machines.max_draw`
 3. `supabase/migrations/20261122000000_trade_market.sql` — 교환마켓: 교환 함수(RPC), 굿즈 잠금, 직접 쓰기 정책 제거
-4. `supabase/seed.sql` — 가챠·쿠지 재고 (`node scripts/gen-seed.ts`로 `lib/catalog.ts`에서 다시 생성 가능)
+4. `supabase/migrations/20261123000000_trade_instant.sql` — 교환마켓: 수락 즉시 교환 완료
+5. `supabase/seed.sql` — 가챠·쿠지 재고 (`node scripts/gen-seed.ts`로 `lib/catalog.ts`에서 다시 생성 가능)
 
 상품별 최대 뽑기 횟수는 Table Editor → `machines` → `max_draw` 칸에 숫자를 넣으면 바로 적용된다 (비우면 `lib/machines.ts`의 `DEFAULT_MAX_DRAW`).
 
@@ -56,5 +57,5 @@ SQL Editor에서 순서대로 실행한다. 모두 여러 번 실행해도 기�
 회원 탈퇴 시 `auth.users` 삭제와 함께 위 데이터가 모두 연쇄 삭제된다.
 
 교환마켓 흐름: 글 작성(`trade_create_post`, 굿즈 잠금) → 신청(`trade_request`, 내놓은 굿즈 잠금) →
-작성자 수락/거절(`trade_respond`) → 두 사람 모두 `trade_confirm` → 같은 트랜잭션에서 두 굿즈의 소유자를 맞바꾸고 잠금 해제.
-수락 전·후 취소는 `trade_cancel_request`, 글 내리기는 `trade_delete_post`(진행 중·완료된 글은 불가). 모든 함수는 `auth.uid()`로 회원을 확인한다.
+작성자 수락(`trade_respond`) → 같은 트랜잭션에서 두 굿즈의 소유자를 맞바꾸고 잠금 해제(즉시 완료). 거절 시 신청 굿즈 잠금 해제.
+신청 취소는 `trade_cancel_request`, 글 내리기는 `trade_delete_post`(진행 중·완료된 글은 불가). 모든 함수는 `auth.uid()`로 회원을 확인한다.

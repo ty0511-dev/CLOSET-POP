@@ -18,6 +18,7 @@ const SAMPLE: Item[] = [
   productId: m.lineup[i % m.lineup.length].productId,
   machineId: m.id,
   kind: "gacha" as const,
+  via: "draw" as const,
   at,
   price: m.price,
   isTest: true,

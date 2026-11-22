@@ -10,7 +10,7 @@ import { ProductArt } from "@/components/art/ProductArt";
 import { signOut, uploadAvatar } from "@/lib/auth";
 import { brandById, productById } from "@/lib/catalog";
 import { dateTime, krw, won } from "@/lib/format";
-import { useMemberData, type DrawRow, type OrderRow } from "@/lib/member-data";
+import { useMemberData, type DrawRow, type ItemRow, type OrderRow } from "@/lib/member-data";
 import { refreshSession, useSession } from "@/lib/session";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
@@ -33,24 +33,45 @@ function tabFrom(param: string | null): TabId {
   return TAB_ALIAS[param ?? ""] ?? "all";
 }
 
-/** 결제 완료된 주문 + 그 주문의 뽑기 결과 */
-type Purchase = { order: OrderRow; draw?: DrawRow };
-/** 뽑은 상품 한 개 (주문 하나에서 여러 개가 나올 수 있다) */
-export type Item = { key: string; productId: string; machineId: string; kind: "gacha" | "kuji"; at: number; price: number; isTest: boolean; orderNo: string };
+/**
+ * 지금 내가 가진 굿즈 한 개. 뽑은 굿즈는 주문 정보(주문번호·1회 금액)를,
+ * 교환으로 받은 굿즈는 받은 날짜만 보여 준다.
+ */
+export type Item = {
+  key: string;
+  productId: string;
+  machineId: string;
+  kind: "gacha" | "kuji";
+  via: "draw" | "trade";
+  at: number;
+  price: number | null;
+  isTest: boolean;
+  orderNo: string | null;
+};
 
-function toItems(list: Purchase[], kind: Item["kind"]): Item[] {
-  return list.flatMap(({ order: o, draw }) =>
-    [...(draw?.draw_results ?? [])].sort((a, b) => a.idx - b.idx).map((r) => ({
-      key: `${o.id}-${r.idx}`,
-      productId: r.product_id,
-      machineId: o.machine_id,
-      kind,
-      at: new Date(o.approved_at ?? o.created_at).getTime(),
-      price: Math.round(o.amount / Math.max(1, o.draw_count)),
-      isTest: o.is_test,
-      orderNo: o.id.slice(0, 8).toUpperCase(),
-    })),
-  );
+/** 컬렉션(현재 소유) 기준으로 목록을 만든다 — 교환으로 넘긴 굿즈는 빠지고 받은 굿즈가 들어온다 */
+function toItems(items: ItemRow[], orders: OrderRow[], draws: DrawRow[], isKuji: (machineId: string) => boolean): Item[] {
+  const orderOf = new Map<string, OrderRow>();
+  draws.forEach((d) => {
+    const o = orders.find((x) => x.id === d.order_id);
+    if (o) d.draw_results.forEach((r) => r.collection_item_id && orderOf.set(r.collection_item_id, o));
+  });
+  return items
+    .map((it) => {
+      const o = it.acquired_by === "draw" ? orderOf.get(it.id) : undefined;
+      return {
+        key: it.id,
+        productId: it.product_id,
+        machineId: it.machine_id,
+        kind: isKuji(it.machine_id) ? ("kuji" as const) : ("gacha" as const),
+        via: it.acquired_by,
+        at: new Date(it.acquired_at).getTime(),
+        price: o ? Math.round(o.amount / Math.max(1, o.draw_count)) : null,
+        isTest: o?.is_test ?? false,
+        orderNo: o ? o.id.slice(0, 8).toUpperCase() : null,
+      };
+    })
+    .sort((a, b) => b.at - a.at);
 }
 
 
@@ -79,13 +100,10 @@ export function MyPage() {
   const mine = local?.id === user.id ? local : null;
   const points = mine?.points ?? 0;
   const wishCount = mine?.wishlist.length ?? 0;
-  // 실제로 결제가 끝난 주문만 보여 준다 (결제 대기·실패·취소는 숨김)
-  const purchases: Purchase[] = (data?.orders ?? [])
-    .filter((o) => o.status === "paid")
-    .map((order) => ({ order, draw: data?.draws.find((d) => d.order_id === order.id) }));
-  const gacha = toItems(purchases.filter((p) => !isKuji(p.order.machine_id)), "gacha");
-  const kuji = toItems(purchases.filter((p) => isKuji(p.order.machine_id)), "kuji");
-  const all = [...gacha, ...kuji].sort((a, b) => b.at - a.at);
+  // 지금 가진 굿즈 기준 (교환으로 넘긴 굿즈는 빠지고, 받은 굿즈가 들어온다)
+  const all = data ? toItems(data.items, data.orders, data.draws, isKuji) : [];
+  const gacha = all.filter((it) => it.kind === "gacha");
+  const kuji = all.filter((it) => it.kind === "kuji");
   const counts: Record<TabId, number | undefined> = {
     all: data ? all.length : undefined, gacha: data ? gacha.length : undefined, kuji: data ? kuji.length : undefined, trades: tradeBadgeCount(trades.data),
   };
@@ -428,14 +446,15 @@ export function ItemList({ items, machineName }: { items: Item[]; machineName: (
           <li key={it.key} className="flex gap-4 rounded-[22px] bg-white p-4 ring-1 ring-line">
             <ProductThumb productId={it.productId} size="h-[88px] w-[88px]" />
             <div className="min-w-0 flex-1">
-              <p className="mb-0.5 text-[11px] text-sub">주문번호 {it.orderNo}</p>
+              <p className="mb-0.5 text-[11px] text-sub">{it.orderNo ? `주문번호 ${it.orderNo}` : it.via === "trade" ? "교환으로 받은 굿즈" : "뽑은 굿즈"}</p>
               <div className="flex items-start justify-between gap-2">
                 <p className="line-clamp-1 font-bold">{productById(it.productId)?.name ?? it.productId}</p>
-                <p className="shrink-0 font-bold">{krw(it.price)}</p>
+                {it.price !== null && <p className="shrink-0 font-bold">{krw(it.price)}</p>}
               </div>
               <p className="mt-0.5 line-clamp-1 text-sm text-sub">{machineName(it.machineId)}</p>
               <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-ink/70">
                 <span className="rounded-md bg-butter-soft px-1.5 py-0.5 font-bold text-ink">{it.kind === "kuji" ? "쿠지" : "가챠"}</span>
+                {it.via === "trade" && <span className="rounded-md bg-[#FFE3D9] px-1.5 py-0.5 font-bold text-[#B4533A]">교환</span>}
                 {it.isTest && <span className="rounded-md bg-ivory px-1.5 py-0.5 font-display font-semibold">TEST</span>}
                 {dateTime(it.at)}
               </p>

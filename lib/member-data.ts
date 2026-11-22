@@ -19,7 +19,7 @@ export interface DrawRow {
   order_id: string;
   machine_id: string;
   created_at: string;
-  draw_results: { idx: number; product_id: string; grade: string }[];
+  draw_results: { idx: number; product_id: string; grade: string; collection_item_id: string | null }[];
 }
 export interface ItemRow {
   id: string;
@@ -62,7 +62,7 @@ export function useMemberData(userId: string | null) {
     const sb = supabaseBrowser();
     Promise.all([
       sb.from("orders").select("*").order("created_at", { ascending: false }).limit(50),
-      sb.from("draws").select("id, order_id, machine_id, created_at, draw_results(idx, product_id, grade)").order("created_at", { ascending: false }).limit(50),
+      sb.from("draws").select("id, order_id, machine_id, created_at, draw_results(idx, product_id, grade, collection_item_id)").order("created_at", { ascending: false }).limit(50),
       sb.from("collection_items").select("id, product_id, grade, machine_id, acquired_by, acquired_at, trade_lock").order("acquired_at", { ascending: false }),
       sb.from("trade_posts").select("id, title, status, created_at, item:collection_items(product_id, grade)").eq("author_id", userId).order("created_at", { ascending: false }),
       sb.from("trade_requests").select("id, post_id, status, created_at, offer:collection_items(product_id, grade)").eq("requester_id", userId).order("created_at", { ascending: false }),

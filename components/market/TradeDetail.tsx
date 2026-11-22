@@ -183,7 +183,7 @@ export function TradeDetail({ id }: { id: string }) {
                 <RequestCard key={r.id} req={r} name={names[r.requester_id]} who="requester">
                   {r.status === "pending" && (
                     <div className="mt-3 flex gap-2">
-                      <button type="button" disabled={busy || post.status !== "open"} onClick={() => run(() => respondRequest(r.id, true), "신청을 수락했어요. 두 사람이 모두 최종 확인하면 교환이 끝나요.")} className={`${btn} flex-1 bg-butter hover:bg-butter-deep`}>수락</button>
+                      <button type="button" disabled={busy || post.status !== "open"} onClick={() => window.confirm("수락하면 바로 교환이 완료되고 되돌릴 수 없어요. 이 신청과 교환할까요?") && run(() => respondRequest(r.id, true), "교환이 완료됐어요! 받은 굿즈가 내 컬렉션에 들어왔어요.")} className={`${btn} flex-1 bg-butter hover:bg-butter-deep`}>수락하고 교환하기</button>
                       <button type="button" disabled={busy} onClick={() => run(() => respondRequest(r.id, false), "신청을 거절했어요")} className={`${btn} flex-1 bg-ivory hover:bg-[#FFF1EC]`}>거절</button>
                     </div>
                   )}
@@ -217,7 +217,7 @@ export function TradeDetail({ id }: { id: string }) {
               </ul>
             </>
           ) : post.status === "open" ? (
-            <ApplyForm free={free} busy={busy} onApply={(itemId, msg) => run(() => requestTrade(post.id, itemId, msg), "교환을 신청했어요. 작성자가 수락하면 알려 드릴게요.")} lastStatus={mine?.status} />
+            <ApplyForm free={free} busy={busy} onApply={(itemId, msg) => run(() => requestTrade(post.id, itemId, msg), "교환을 신청했어요. 작성자가 수락하면 바로 교환돼요.")} lastStatus={mine?.status} />
           ) : (
             <EmptyBox title="지금은 다른 회원과 교환을 진행 중이에요" body="진행 중인 교환이 취소되면 다시 신청할 수 있어요." />
           )}
@@ -338,7 +338,7 @@ function ApplyForm({ free, busy, onApply, lastStatus }: { free: FreeItem[] | nul
       <textarea value={msg} onChange={(e) => setMsg(e.target.value.slice(0, 300))} rows={3} placeholder="작성자에게 남길 말 (선택)" className={`${input} mt-4 resize-none`} />
       <ul className="mt-3 space-y-1 text-[12px] text-sub">
         <li>· 신청한 굿즈는 교환이 끝나거나 신청을 취소할 때까지 다른 교환에 쓸 수 없어요.</li>
-        <li>· 작성자가 수락한 뒤 두 사람이 모두 최종 확인해야 굿즈가 서로 바뀌어요.</li>
+        <li>· 작성자가 수락하면 그 자리에서 교환이 완료되고 굿즈가 서로 바뀌어요.</li>
       </ul>
       <button type="submit" disabled={busy || !picked} className="mt-4 h-14 w-full rounded-full bg-butter text-[16px] font-bold hover:bg-butter-deep disabled:opacity-40">
         {busy ? "신청하는 중…" : "교환 신청하기"}

@@ -63,7 +63,7 @@ export function MyTradesPanel({ data, error }: { data: MyTrades | null; error: s
       </Block>
       <Block title="교환 진행 중" count={active.length} highlight={active.length > 0} empty="진행 중인 교환이 없어요">
         {active.map((r) => (
-          <ReqRow key={r.id} req={r} post={r.post} line="두 사람이 모두 최종 확인하면 교환이 끝나요" />
+          <ReqRow key={r.id} req={r} post={r.post} line="이전 방식으로 수락된 교환이에요. 글에서 마무리해 주세요" />
         ))}
       </Block>
       <Block title="내가 쓴 교환글" count={myPosts.length} empty="올린 교환글이 없어요">
