@@ -4,17 +4,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
   ArrowLeftRight, Camera, ChevronLeft, ChevronRight, Coins, Headphones, Heart, Info, LogOut, Package, Settings,
-  Ticket, User, UserCog,
+  Ticket, User,
 } from "lucide-react";
 import { ProductArt } from "@/components/art/ProductArt";
 import { signOut, uploadAvatar } from "@/lib/auth";
-import { brandById, CATEGORY_LABEL, productById } from "@/lib/catalog";
+import { brandById, productById } from "@/lib/catalog";
 import { dateTime, krw, won } from "@/lib/format";
 import { useMemberData, type DrawRow, type MemberData, type OrderRow } from "@/lib/member-data";
 import { refreshSession, useSession } from "@/lib/session";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
-import type { CategoryId, Machine } from "@/lib/types";
+import type { Machine } from "@/lib/types";
 
 const TABS = [
   { id: "gacha", label: "가챠" },
@@ -100,13 +100,6 @@ export function MyPage() {
               <p className="mt-1 truncate text-sm text-ink/60">{user.email}</p>
             </div>
           </div>
-          {!!profile?.interests.length && (
-            <ul className="relative mt-5 flex flex-wrap gap-1.5" aria-label="관심 카테고리">
-              {profile.interests.map((c) => (
-                <li key={c} className="rounded-full bg-white px-3 py-1 text-xs font-medium">#{CATEGORY_LABEL[c as CategoryId] ?? c}</li>
-              ))}
-            </ul>
-          )}
           <div className="relative mt-6 flex gap-2">
             <Link href="/mypage/edit" className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-ink px-5 text-sm font-bold text-white hover:bg-ink/85 sm:flex-none">
               <Settings size={16} /> 회원정보 수정
@@ -168,10 +161,9 @@ export function MyPage() {
             [
               { icon: Heart, label: "내 찜 목록", soon: true },
               { icon: Ticket, label: "쿠폰 관리", soon: true },
-              { icon: Coins, label: "포인트 내역", soon: true },
             ],
             [
-              { icon: UserCog, label: "회원정보 수정", href: "/mypage/edit" },
+              { icon: Coins, label: "포인트 내역", soon: true },
               { icon: Headphones, label: "고객센터", href: "/contact" },
             ],
           ].map((col, i) => (
@@ -244,11 +236,12 @@ function Stat({ icon: Ico, label, value, note, onClick }: { icon: Icon; label: s
         <Ico size={14} /> {label}
       </dt>
       <dd className="mt-2 font-display text-xl font-semibold md:text-2xl">{value}</dd>
-      {note && <dd className="mt-1 text-[11px] text-sub">{note}</dd>}
+      {/* 안내 문구가 없는 칸도 같은 높이를 차지하게 해서, 세 칸의 제목·숫자 줄이 맞도록 한다 */}
+      <dd className={`mt-1 text-[11px] text-sub ${note ? "" : "invisible"}`} aria-hidden={!note}>{note ?? "-"}</dd>
     </>
   );
-  // 버튼은 기본으로 내용을 세로 가운데에 두므로, 칸 세 개 모두 위에서부터 같은 위치에 정렬한다
-  const cls = "flex flex-col items-center justify-start px-2 py-5 text-center";
+  // 세 칸 모두 내용을 세로 가운데에 둔다
+  const cls = "flex flex-col items-center justify-center px-2 py-4 text-center";
   return onClick ? (
     <button type="button" onClick={onClick} className={`${cls} rounded-[20px] hover:bg-ivory`}>{body}</button>
   ) : (
@@ -348,14 +341,14 @@ function PromoBanners({ machines, now }: { machines: Machine[]; now: number }) {
         {slides.map((s, i) => (
           <article
             key={s.key} aria-roledescription="slide" aria-label={`${i + 1} / ${count}`}
-            className={`flex h-[150px] w-full shrink-0 snap-start items-center gap-4 overflow-hidden rounded-[24px] px-6 md:h-[170px] md:px-10 ${s.tone}`}
+            className={`flex h-[108px] w-full shrink-0 snap-start items-center gap-4 overflow-hidden rounded-[24px] px-6 md:h-[120px] md:px-10 ${s.tone}`}
           >
             <div className="min-w-0 flex-1">
               <p className="font-display text-[11px] font-semibold tracking-widest opacity-60">{s.tag}</p>
-              <h3 className="mt-1.5 line-clamp-1 text-lg font-bold md:text-2xl">{s.title}</h3>
-              <p className="mt-1.5 line-clamp-2 text-xs opacity-75 md:text-sm">{s.body}</p>
+              <h3 className="mt-1 line-clamp-1 text-lg font-bold md:text-xl">{s.title}</h3>
+              <p className="mt-1 line-clamp-1 text-xs opacity-75 md:text-sm">{s.body}</p>
             </div>
-            <div className="grid h-24 w-24 shrink-0 place-items-center md:h-32 md:w-32">{s.visual}</div>
+            <div className="grid h-[72px] w-[72px] shrink-0 place-items-center md:h-24 md:w-24">{s.visual}</div>
           </article>
         ))}
       </div>

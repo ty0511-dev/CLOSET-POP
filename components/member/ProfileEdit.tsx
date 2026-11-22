@@ -8,11 +8,9 @@ import {
   changePassword, checkNicknameAvailable, deleteAccount, removeAvatar, updateProfile, uploadAvatar, validateNickname,
   validatePassword,
 } from "@/lib/auth";
-import { CATEGORY_LABEL } from "@/lib/catalog";
 import { dateTime } from "@/lib/format";
 import { useSession, type Profile } from "@/lib/session";
 import { toast } from "@/lib/toast";
-import type { CategoryId } from "@/lib/types";
 import { Avatar } from "./Avatar";
 
 function Card({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
@@ -36,118 +34,158 @@ export function ProfileEdit() {
         <ChevronLeft size={16} /> 마이페이지
       </Link>
       <h1 className="text-[28px] font-bold tracking-tight">회원정보 수정</h1>
-      {/* 프로필이 바뀌면 폼 초기값도 새로 잡히도록 key 지정 */}
-      <ProfileCard key={session.profile.updated_at} profile={session.profile} />
-      <MarketingCard profile={session.profile} />
-      <PasswordCard email={session.user.email} />
+      <EditForm profile={session.profile} email={session.user.email} />
       <WithdrawCard />
     </div>
   );
 }
 
-function ProfileCard({ profile }: { profile: Profile }) {
+type PwErrors = { current?: string; next?: string; confirm?: string; form?: string };
+
+/**
+ * 프로필·마케팅·비밀번호를 한 화면에서 고치고, 맨 아래 '저장' 버튼 하나로 저장한다.
+ * - 닉네임: 바뀐 경우에만 저장 (중복 확인 필요)
+ * - 비밀번호: 칸을 하나라도 채운 경우에만 변경
+ * - 프로필 이미지·마케팅 수신은 누르는 즉시 반영된다
+ */
+function EditForm({ profile, email }: { profile: Profile; email: string }) {
   const [nickname, setNickname] = useState(profile.nickname);
   const [checked, setChecked] = useState<string | null>(profile.nickname);
-  const [interests, setInterests] = useState<string[]>(profile.interests);
-  const [error, setError] = useState<string | null>(null);
+  const [nickError, setNickError] = useState<string | null>(null);
+  const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
+  const [pwErrors, setPwErrors] = useState<PwErrors>({});
   const [busy, setBusy] = useState(false);
-  const [avatarBusy, setAvatarBusy] = useState(false);
+  const nickChanged = nickname.trim() !== profile.nickname;
   const nickOk = checked === nickname.trim();
+  const setPwField = (k: keyof typeof pw) => (e: React.ChangeEvent<HTMLInputElement>) => setPw((p) => ({ ...p, [k]: e.target.value }));
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const pwTouched = Boolean(pw.current || pw.next || pw.confirm);
+    if (!nickChanged && !pwTouched) return toast("변경된 내용이 없어요");
+
+    // 1) 입력값 검사 (하나라도 틀리면 아무것도 저장하지 않는다)
+    let nickErr: string | null = null;
+    if (nickChanged) nickErr = validateNickname(nickname) ?? (nickOk ? null : "닉네임 중복 확인을 해 주세요.");
+    const pwErr: PwErrors = {};
+    if (pwTouched) {
+      if (!pw.current) pwErr.current = "현재 비밀번호를 입력해 주세요.";
+      const invalid = validatePassword(pw.next);
+      if (invalid) pwErr.next = invalid;
+      if (pw.next !== pw.confirm) pwErr.confirm = "새 비밀번호가 일치하지 않아요.";
+    }
+    setNickError(nickErr);
+    setPwErrors(pwErr);
+    if (nickErr || Object.keys(pwErr).length) return;
+
+    // 2) 저장
+    setBusy(true);
+    const done: string[] = [];
+    if (pwTouched) {
+      const r = await changePassword(email, pw.current, pw.next);
+      if (!r.ok) {
+        setBusy(false);
+        return setPwErrors(r.error.includes("현재") ? { current: r.error } : { form: r.error });
+      }
+      setPw({ current: "", next: "", confirm: "" });
+      done.push("비밀번호");
+    }
+    if (nickChanged) {
+      const r = await updateProfile({ nickname: nickname.trim() });
+      if (!r.ok) {
+        setBusy(false);
+        if (done.length) toast(`${done.join("·")}는 변경했어요`);
+        return setNickError(r.error);
+      }
+      done.push("닉네임");
+    }
+    setBusy(false);
+    toast(`${done.join("·")}${done[done.length - 1] === "비밀번호" ? "를" : "을"} 저장했어요`);
+  };
 
   return (
-    <Card title="프로필" desc="교환마켓과 마이페이지에 표시되는 정보예요.">
-      <div className="flex items-center gap-5">
-        <Avatar url={profile.avatar_url} nickname={profile.nickname} size={80} />
-        <div className="flex flex-wrap gap-2">
-          <label className={`${btn} cursor-pointer bg-ivory hover:bg-butter-soft ${avatarBusy ? "pointer-events-none opacity-60" : ""}`}>
-            {avatarBusy ? "올리는 중…" : "이미지 변경"}
-            <input
-              type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (!file) return;
-                setAvatarBusy(true);
-                const r = await uploadAvatar(file);
-                setAvatarBusy(false);
-                toast(r.ok ? "프로필 이미지를 변경했어요" : r.error, r.ok ? "info" : "error");
-              }}
-            />
-          </label>
-          {profile.avatar_url && (
-            <button
-              type="button" disabled={avatarBusy}
-              onClick={async () => {
-                setAvatarBusy(true);
-                const r = await removeAvatar();
-                setAvatarBusy(false);
-                toast(r.ok ? "프로필 이미지를 삭제했어요" : r.error, r.ok ? "info" : "error");
-              }}
-              className={`${btn} bg-white text-sub ring-1 ring-line hover:text-ink`}
-            >
-              삭제
-            </button>
-          )}
+    <form noValidate onSubmit={save} className="space-y-6">
+      <Card title="프로필" desc="교환마켓과 마이페이지에 표시되는 정보예요.">
+        <AvatarRow profile={profile} />
+        <div className="mt-6">
+          <Field
+            label="닉네임" maxLength={12} value={nickname}
+            onChange={(e) => { setNickname(e.target.value); setNickError(null); }}
+            error={nickError} success={nickOk && nickChanged ? "사용할 수 있는 닉네임이에요." : null}
+            action={
+              <SideButton
+                disabled={!nickChanged}
+                onClick={async () => {
+                  const invalid = validateNickname(nickname);
+                  if (invalid) return setNickError(invalid);
+                  const r = await checkNicknameAvailable(nickname);
+                  if (!r.ok) return setNickError(r.error);
+                  if (!r.value) return setNickError("이미 사용 중인 닉네임이에요.");
+                  setChecked(nickname.trim());
+                }}
+              >
+                중복 확인
+              </SideButton>
+            }
+          />
         </div>
-      </div>
+      </Card>
 
-      <form
-        noValidate
-        className="mt-6 space-y-5"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const invalid = validateNickname(nickname);
-          if (invalid) return setError(invalid);
-          if (!nickOk) return setError("닉네임 중복 확인을 해 주세요.");
-          setBusy(true);
-          const r = await updateProfile({ nickname: nickname.trim(), interests });
-          setBusy(false);
-          if (!r.ok) return setError(r.error);
-          toast("프로필을 저장했어요");
-        }}
-      >
-        <Field
-          label="닉네임" maxLength={12} value={nickname}
-          onChange={(e) => { setNickname(e.target.value); setError(null); }}
-          error={error} success={nickOk && nickname.trim() !== profile.nickname ? "사용할 수 있는 닉네임이에요." : null}
-          action={
-            <SideButton
-              disabled={nickname.trim() === profile.nickname}
-              onClick={async () => {
-                const invalid = validateNickname(nickname);
-                if (invalid) return setError(invalid);
-                const r = await checkNicknameAvailable(nickname);
-                if (!r.ok) return setError(r.error);
-                if (!r.value) return setError("이미 사용 중인 닉네임이에요.");
-                setChecked(nickname.trim());
-              }}
-            >
-              중복 확인
-            </SideButton>
-          }
-        />
-        <div>
-          <p className="text-sm font-bold">관심 카테고리</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {(Object.entries(CATEGORY_LABEL) as [CategoryId, string][]).map(([id, label]) => {
-              const on = interests.includes(id);
-              return (
-                <button
-                  key={id} type="button" aria-pressed={on}
-                  onClick={() => setInterests((p) => (on ? p.filter((x) => x !== id) : [...p, id]))}
-                  className={`h-9 rounded-full px-3.5 text-[13px] font-medium transition-colors ${on ? "bg-butter font-bold" : "bg-ivory hover:bg-butter-soft"}`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
+      <MarketingCard profile={profile} />
+
+      <Card title="비밀번호 변경" desc="바꾸지 않으려면 비워 두세요.">
+        <div className="space-y-4">
+          <Field label="현재 비밀번호" type="password" autoComplete="current-password" value={pw.current} onChange={setPwField("current")} error={pwErrors.current} />
+          <Field label="새 비밀번호" type="password" autoComplete="new-password" placeholder="영문+숫자 포함 8자 이상" value={pw.next} onChange={setPwField("next")} error={pwErrors.next} />
+          <Field label="새 비밀번호 확인" type="password" autoComplete="new-password" value={pw.confirm} onChange={setPwField("confirm")} error={pwErrors.confirm} />
+          {pwErrors.form && <Banner tone="error">{pwErrors.form}</Banner>}
         </div>
-        <button type="submit" disabled={busy} className={`${btn} bg-butter hover:bg-butter-deep`}>
-          {busy ? "저장 중…" : "프로필 저장"}
-        </button>
-      </form>
-    </Card>
+      </Card>
+
+      <button type="submit" disabled={busy} className={`${btn} h-12 w-full bg-butter text-[15px] hover:bg-butter-deep`}>
+        {busy ? "저장 중…" : "저장"}
+      </button>
+    </form>
+  );
+}
+
+function AvatarRow({ profile }: { profile: Profile }) {
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  return (
+    <div className="flex items-center gap-5">
+      <Avatar url={profile.avatar_url} nickname={profile.nickname} size={80} />
+      <div className="flex flex-wrap gap-2">
+        <label className={`${btn} cursor-pointer bg-ivory hover:bg-butter-soft ${avatarBusy ? "pointer-events-none opacity-60" : ""}`}>
+          {avatarBusy ? "올리는 중…" : "이미지 변경"}
+          <input
+            type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              setAvatarBusy(true);
+              const r = await uploadAvatar(file);
+              setAvatarBusy(false);
+              toast(r.ok ? "프로필 이미지를 변경했어요" : r.error, r.ok ? "info" : "error");
+            }}
+          />
+        </label>
+        {profile.avatar_url && (
+          <button
+            type="button" disabled={avatarBusy}
+            onClick={async () => {
+              setAvatarBusy(true);
+              const r = await removeAvatar();
+              setAvatarBusy(false);
+              toast(r.ok ? "프로필 이미지를 삭제했어요" : r.error, r.ok ? "info" : "error");
+            }}
+            className={`${btn} bg-white text-sub ring-1 ring-line hover:text-ink`}
+          >
+            삭제
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -173,45 +211,6 @@ function MarketingCard({ profile }: { profile: Profile }) {
           <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${profile.marketing_opt_in ? "left-6" : "left-1"}`} />
         </button>
       </div>
-    </Card>
-  );
-}
-
-function PasswordCard({ email }: { email: string }) {
-  const [f, setF] = useState({ current: "", next: "", confirm: "" });
-  const [errors, setErrors] = useState<{ current?: string; next?: string; confirm?: string; form?: string }>({});
-  const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
-  return (
-    <Card title="비밀번호 변경">
-      <form
-        noValidate
-        className="space-y-4"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const next: typeof errors = {};
-          if (!f.current) next.current = "현재 비밀번호를 입력해 주세요.";
-          const invalid = validatePassword(f.next);
-          if (invalid) next.next = invalid;
-          if (f.next !== f.confirm) next.confirm = "새 비밀번호가 일치하지 않아요.";
-          setErrors(next);
-          if (Object.keys(next).length) return;
-          setBusy(true);
-          const r = await changePassword(email, f.current, f.next);
-          setBusy(false);
-          if (!r.ok) return setErrors(r.error.includes("현재") ? { current: r.error } : { form: r.error });
-          setF({ current: "", next: "", confirm: "" });
-          toast("비밀번호를 변경했어요");
-        }}
-      >
-        <Field label="현재 비밀번호" type="password" autoComplete="current-password" value={f.current} onChange={set("current")} error={errors.current} />
-        <Field label="새 비밀번호" type="password" autoComplete="new-password" placeholder="영문+숫자 포함 8자 이상" value={f.next} onChange={set("next")} error={errors.next} />
-        <Field label="새 비밀번호 확인" type="password" autoComplete="new-password" value={f.confirm} onChange={set("confirm")} error={errors.confirm} />
-        {errors.form && <Banner tone="error">{errors.form}</Banner>}
-        <button type="submit" disabled={busy} className={`${btn} bg-butter hover:bg-butter-deep`}>
-          {busy ? "변경 중…" : "비밀번호 변경"}
-        </button>
-      </form>
     </Card>
   );
 }
