@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Package, Sparkles, User } from "lucide-react";
+import { ArrowLeftRight, Home, Package, Sparkles, User } from "lucide-react";
 
-// 교환마켓은 페이지를 만든 뒤 다시 추가한다
 const ITEMS = [
   { href: "/", label: "홈", icon: Home },
   { href: "/gacha", label: "가챠", icon: Sparkles },
+  { href: "/market", label: "교환", icon: ArrowLeftRight },
   { href: "/mypage?tab=collection", label: "컬렉션", icon: Package },
   { href: "/mypage", label: "MY", icon: User },
 ];
@@ -17,7 +17,7 @@ export function MobileNav() {
   if (/^\/gacha\/[^/]+$/.test(pathname)) return null; // 가챠 상세는 하단에 뽑기 버튼 바를 쓴다
   return (
     <nav aria-label="하단 메뉴" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-      <ul className="mx-auto grid h-16 max-w-lg grid-cols-4">
+      <ul className="mx-auto grid h-16 max-w-lg grid-cols-5">
         {ITEMS.map(({ href, label, icon: Icon }) => {
           const on = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (

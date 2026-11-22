@@ -35,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     page("", 1, "daily"),
     page("/gacha", 0.9, "daily"),
+    page("/market", 0.7, "daily"),
     ...(await gachaPages()),
     page("/guide", 0.8, "monthly"),
     page("/faq", 0.8, "monthly"),

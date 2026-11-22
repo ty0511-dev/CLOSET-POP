@@ -64,7 +64,7 @@ export default async function GachaListPage({ searchParams }: PageProps<"/gacha"
     <div className="mx-auto max-w-[1320px] px-4 pt-8 md:px-8 md:pt-12">
       <p className="font-display text-sm font-semibold tracking-wide text-butter-deep">GACHA SHOP</p>
       <h1 className="mt-1 text-[28px] font-bold tracking-tight md:text-[34px]">{heading}</h1>
-      <p className="mt-2 text-sm text-sub">라인업과 등급별 확률을 확인하고, 원하는 횟수만큼 뽑아 보세요.</p>
+      <p className="mt-2 text-sm text-sub">라인업과 확률을 확인하고, 원하는 횟수만큼 뽑아 보세요.</p>
 
       <section className="mt-8" aria-label="카테고리">
         <CategoryRail selected={category || (brand || q ? undefined : "all")} />

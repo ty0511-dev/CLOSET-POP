@@ -249,7 +249,7 @@ function WithdrawCard() {
         >
           <ul className="space-y-1.5 rounded-2xl bg-ivory p-5 text-sm leading-relaxed">
             <li>· 이메일, 닉네임, 프로필 이미지, 동의 기록이 즉시 삭제돼요.</li>
-            <li>· 구매 내역, 가챠 기록, 컬렉션, 교환 게시글과 신청 내역도 모두 삭제돼요.</li>
+            <li>· 결제 내역, 뽑은 굿즈, 교환 게시글과 신청 내역도 모두 삭제돼요.</li>
             <li>· 테스트 결제만 이용되어 실제 거래 기록이 없으므로 별도로 보관하는 정보는 없어요.</li>
             <li>· 같은 이메일로 다시 가입할 수 있지만 이전 기록은 복구되지 않아요.</li>
           </ul>

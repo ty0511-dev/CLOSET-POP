@@ -23,7 +23,8 @@ KAKAOPAY_SECRET_KEY=DEV...         # developers.kakaopay.com → 내 애플리�
 SQL Editor에서 순서대로 실행한다. 모두 여러 번 실행해도 기존 데이터를 지우지 않는다.
 1. `supabase/migrations/20261102000000_members.sql` — 테이블, RLS, 트리거, 추첨 함수, 프로필 이미지 버킷
 2. `supabase/migrations/20261117000000_draw_count_limit.sql` — 뽑기 횟수 자유 선택(1~100회), 상품별 최대 횟수 `machines.max_draw`
-3. `supabase/seed.sql` — 가챠·쿠지 재고 (`node scripts/gen-seed.ts`로 `lib/catalog.ts`에서 다시 생성 가능)
+3. `supabase/migrations/20261122000000_trade_market.sql` — 교환마켓: 교환 함수(RPC), 굿즈 잠금, 직접 쓰기 정책 제거
+4. `supabase/seed.sql` — 가챠·쿠지 재고 (`node scripts/gen-seed.ts`로 `lib/catalog.ts`에서 다시 생성 가능)
 
 상품별 최대 뽑기 횟수는 Table Editor → `machines` → `max_draw` 칸에 숫자를 넣으면 바로 적용된다 (비우면 `lib/machines.ts`의 `DEFAULT_MAX_DRAW`).
 
@@ -48,8 +49,12 @@ SQL Editor에서 순서대로 실행한다. 모두 여러 번 실행해도 기�
 | `orders` | 테스트 결제 주문 (`is_test`는 항상 true) | 본인만 조회, 생성·변경은 서버만 |
 | `draws`, `draw_results` | 추첨 기록 (`order_id` unique → 결제 1건당 추첨 1회) | 본인만 조회 |
 | `collection_items` | 획득 상품 | 본인만 조회 |
-| `trade_posts`, `trade_requests` | 교환 게시글·신청 | 글은 공개, 신청은 당사자만 |
+| `trade_posts`, `trade_requests` | 교환 게시글·신청 | 글은 공개, 신청은 당사자만 조회. 쓰기는 `trade_*` 함수로만 |
 
 결제 연동 시 흐름: 서버 Route Handler가 카카오페이 승인 API로 결제를 검증 → `orders.status = 'paid'` →
 `perform_draw(order_id)`(service_role 전용) 호출. 같은 주문으로 다시 호출하면 기존 추첨 ID를 그대로 돌려준다.
 회원 탈퇴 시 `auth.users` 삭제와 함께 위 데이터가 모두 연쇄 삭제된다.
+
+교환마켓 흐름: 글 작성(`trade_create_post`, 굿즈 잠금) → 신청(`trade_request`, 내놓은 굿즈 잠금) →
+작성자 수락/거절(`trade_respond`) → 두 사람 모두 `trade_confirm` → 같은 트랜잭션에서 두 굿즈의 소유자를 맞바꾸고 잠금 해제.
+수락 전·후 취소는 `trade_cancel_request`, 글 내리기는 `trade_delete_post`(진행 중·완료된 글은 불가). 모든 함수는 `auth.uid()`로 회원을 확인한다.

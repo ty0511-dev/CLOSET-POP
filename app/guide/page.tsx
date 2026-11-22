@@ -48,7 +48,7 @@ export default function GuidePage() {
             <p className="font-display text-sm font-semibold tracking-wide text-butter-deep">USER GUIDE</p>
             <h1 className="mt-3 text-[30px] font-bold leading-tight tracking-tight md:text-[40px]">CAPSULE POP 이용 가이드</h1>
             <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink/75">
-              처음 오셨나요? 회원가입부터 캡슐 뽑기, 등급과 확률, 컬렉션 확인까지 CAPSULE POP을 이용하는 방법을 순서대로 안내해 드려요.
+              처음 오셨나요? 회원가입부터 캡슐 뽑기, 확률, 컬렉션 확인까지 CAPSULE POP을 이용하는 방법을 순서대로 안내해 드려요.
             </p>
             <ul className="mt-6 flex flex-wrap gap-2 text-[13px] font-medium">
               {["카카오페이 테스트 결제 · 실제 청구 없음", "실물 배송 없는 디지털 컬렉션", "새로고침해도 결과 그대로"].map((t) => (
@@ -92,7 +92,7 @@ export default function GuidePage() {
             />
             <Callout title="먼저 알아 두세요" tone="butter">
               CAPSULE POP은 <b>실제 상품을 판매하거나 배송하지 않는 체험형 서비스</b>예요. 결제는 테스트 환경에서만 이루어져 실제 금액이 청구되지 않아요.
-              등장하는 브랜드와 캐릭터는 CAPSULE POP이 직접 만든 가상의 IP예요. 쿠지, 교환마켓, 포인트, 쿠폰은 아직 준비 중인 기능이에요.
+              등장하는 브랜드와 캐릭터는 CAPSULE POP이 직접 만든 가상의 IP예요. 쿠지, 포인트, 쿠폰은 아직 준비 중인 기능이에요.
             </Callout>
           </Section>
 
@@ -149,10 +149,10 @@ export default function GuidePage() {
               ))}
             </div>
             <p>
-              시리즈를 누르면 상세 페이지로 이동해요. 상세 페이지에서는 시리즈 설명, 1회 가격, 전체 수량 대비 남은 수량, 그리고 <b>라인업 · 확률</b> 표를 확인할 수 있어요.
+              시리즈를 누르면 상세 페이지로 이동해요. 상세 페이지에서는 시리즈 설명, 1회 가격, 전체 수량 대비 남은 수량, 그리고 <b>라인업</b>과 <b>확률 안내</b>를 확인할 수 있어요.
             </p>
-            <Callout title="등급과 확률">
-              상품은 NORMAL · RARE · SECRET 순으로 귀해요. 확률은 남은 수량에 따라 바뀌기 때문에, 뽑기 전에 상세 페이지의 라인업 · 확률 표에서 확인해 주세요.
+            <Callout title="확률">
+              확률은 남은 수량에 따라 바뀌기 때문에, 뽑기 전에 상세 페이지의 라인업과 확률 안내에서 확인해 주세요.
             </Callout>
           </Section>
 
@@ -177,9 +177,9 @@ export default function GuidePage() {
           <Section id="result" no={5} title="뽑기 결과 확인 방법" lead="결제가 끝나면 이번에 뽑은 캡슐의 결과가 바로 정해져요. 뽑기 화면에서는 손잡이를 돌리고 캡슐을 열면서 결과를 하나씩 확인해요.">
             <Steps
               items={[
-                { title: "손잡이 돌리기", body: "버튼을 누르거나 머신의 손잡이를 누르면 캡슐이 굴러 나와요." },
-                { title: "캡슐 열기", body: "나온 캡슐을 열면 상품과 등급이 공개돼요. SECRET이 나오면 따로 알려 드려요." },
-                { title: "다음 캡슐", body: "여러 회를 뽑았다면 ‘다음 캡슐’로 하나씩 열어 보거나, ‘건너뛰고 결과 보기’로 한 번에 확인할 수 있어요." },
+                { title: "손잡이 돌리기", body: "머신의 손잡이를 잡고 한 바퀴 돌리면 캡슐이 배출구로 굴러 나와요. 손잡이를 톡 누르기만 해도 자동으로 돌아가요." },
+                { title: "캡슐 열기", body: "나온 캡슐을 누르면 뚜껑이 열리면서 상품이 공개되고, 컬렉션 카드로 보여 줘요." },
+                { title: "다음 캡슐", body: "여러 회를 뽑았다면 ‘다음 캡슐 뽑기’로 하나씩 열어 보거나, ‘건너뛰고 결과 보기’로 한 번에 확인할 수 있어요." },
                 { title: "결과 모아 보기", body: "이번에 획득한 상품을 한 화면에 모아 보여 줘요. 여기서 ‘내 컬렉션 보기’나 ‘한 번 더 뽑기’로 이어갈 수 있어요." },
               ]}
             />
@@ -187,7 +187,7 @@ export default function GuidePage() {
               items={[
                 "손잡이를 돌리는 타이밍이나 캡슐을 여는 순서는 결과에 영향을 주지 않아요.",
                 "뽑기 화면에서 새로고침하거나 뒤로 갔다가 돌아와도 다시 추첨되거나 결과가 바뀌지 않아요. 결제 1건에는 추첨이 한 번만 이루어져요.",
-                "뽑기 결과 화면은 결과를 받은 본인만 볼 수 있어요. 지난 결과는 마이페이지의 ‘가챠 기록’에서 다시 확인할 수 있어요.",
+                "뽑기 결과 화면은 결과를 받은 본인만 볼 수 있어요. 지난 결과는 마이페이지의 ‘전체’ 탭에서 다시 확인할 수 있어요.",
               ]}
             />
           </Section>
@@ -203,15 +203,15 @@ export default function GuidePage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line text-ink/75">
-                  <tr><td className="py-3 pr-4 font-bold text-ink">구매 내역</td><td className="py-3">테스트 결제 주문의 시리즈, 횟수, 금액, 상태(결제 대기 · 테스트 결제 완료 · 결제 실패 · 결제 취소). 테스트 주문에는 TEST 표시가 붙어요.</td></tr>
-                  <tr><td className="py-3 pr-4 font-bold text-ink">가챠 기록</td><td className="py-3">언제 어떤 시리즈에서 어떤 상품이 나왔는지 뽑기 단위로 정리돼요.</td></tr>
-                  <tr><td className="py-3 pr-4 font-bold text-ink">컬렉션</td><td className="py-3">지금까지 획득한 상품과 등급, 획득한 날짜를 모아 보여 줘요.</td></tr>
-                  <tr><td className="py-3 pr-4 font-bold text-ink">교환 활동</td><td className="py-3">교환마켓을 위한 자리예요. 교환마켓이 아직 준비 중이라 지금은 표시되는 기록이 없어요.</td></tr>
+                  <tr><td className="py-3 pr-4 font-bold text-ink">전체</td><td className="py-3">지금까지 뽑은 굿즈를 최신순으로 한꺼번에 보여 줘요. 굿즈마다 시리즈, 뽑은 날짜, 1회 금액, 주문번호가 함께 나와요. 테스트 결제로 뽑은 굿즈에는 TEST 표시가 붙어요.</td></tr>
+                  <tr><td className="py-3 pr-4 font-bold text-ink">가챠</td><td className="py-3">가챠에서 뽑은 굿즈만 모아 보여 줘요.</td></tr>
+                  <tr><td className="py-3 pr-4 font-bold text-ink">쿠지</td><td className="py-3">쿠지에서 뽑은 굿즈를 위한 자리예요. 쿠지가 아직 준비 중이라 지금은 표시되는 기록이 없어요.</td></tr>
+                  <tr><td className="py-3 pr-4 font-bold text-ink">교환</td><td className="py-3">받은 교환 신청, 진행 중인 교환, 내가 쓴 교환글, 보낸 신청, 완료된 교환을 모아 보여 줘요.</td></tr>
                 </tbody>
               </table>
             </div>
             <p>
-              화면 아래쪽 탭의 ‘컬렉션’이나 뽑기 결과 화면의 ‘내 컬렉션 보기’를 누르면 컬렉션 탭으로 바로 이동해요. 활동 기록은 로그인한 본인만 볼 수 있어요.
+              화면 아래쪽 탭의 ‘컬렉션’이나 뽑기 결과 화면의 ‘내 컬렉션 보기’를 누르면 마이페이지 목록으로 바로 이동해요. 활동 기록은 로그인한 본인만 볼 수 있어요.
             </p>
             <p>
               닉네임, 프로필 이미지, 비밀번호 변경과 회원 탈퇴는 <b>마이페이지 → 회원정보 수정</b>에서 할 수 있어요.
@@ -227,7 +227,7 @@ export default function GuidePage() {
               items={[
                 "결제수단 정보는 카카오페이가 처리하며, CAPSULE POP은 주문 번호, 금액, 결제 상태만 저장해요.",
                 "테스트 결제를 마쳐도 실물 상품을 받을 수는 없어요. 획득한 상품은 내 컬렉션에 디지털 기록으로만 보관돼요.",
-                "결제창에서 취소하거나 승인되지 않은 주문은 구매 내역에 ‘결제 취소’ 또는 ‘결제 실패’로 남고, 결제창을 연 채 떠난 주문은 ‘결제 대기’로 보일 수 있어요.",
+                "결제창에서 취소하거나 승인되지 않은 주문은 뽑기 결과가 만들어지지 않아 마이페이지에 나오지 않아요.",
               ]}
             />
           </Section>

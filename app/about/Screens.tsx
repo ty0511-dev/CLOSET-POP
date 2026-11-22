@@ -9,11 +9,6 @@ import { brandById, buildMachines, productById } from "@/lib/catalog";
 import { krw } from "@/lib/format";
 import type { Gacha } from "@/lib/types";
 
-const GRADE_STYLE: Record<string, string> = {
-  SECRET: "bg-ink text-butter",
-  RARE: "bg-butter text-ink",
-  NORMAL: "bg-ivory text-ink/70",
-};
 
 const gachas = buildMachines(Date.now()).filter((m): m is Gacha => m.type === "gacha");
 const pick = (id: string) => gachas.find((m) => m.id === id) ?? gachas[0];
@@ -23,9 +18,6 @@ function Art({ id, className }: { id: string; className?: string }) {
   return p ? <ProductArt art={p.art} title={p.name} className={className} /> : null;
 }
 
-function Grade({ g }: { g: string }) {
-  return <span className={`rounded px-1 py-px font-display text-[9px] font-semibold ${GRADE_STYLE[g] ?? "bg-ivory"}`}>{g}</span>;
-}
 
 /** 데스크톱 브라우저 틀 */
 export function BrowserFrame({ path, children, className = "" }: { path: string; children: React.ReactNode; className?: string }) {
@@ -116,7 +108,6 @@ export function DetailScreen() {
           {lineup.map((l) => (
             <li key={l.productId} className="flex items-center gap-2 py-1">
               <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-ivory"><Art id={l.productId} className="h-[80%] w-[80%]" /></span>
-              <Grade g={l.grade} />
               <span className="truncate text-[10px] font-medium">{productById(l.productId)?.name}</span>
             </li>
           ))}
@@ -146,35 +137,32 @@ export function ResultScreen() {
         <Capsule open className="absolute -top-3 left-1/2 h-[28%] -translate-x-1/2" />
         <Art id="mellow-golden" className="h-[62%] w-[62%]" />
       </div>
-      <span className="mt-4"><Grade g="SECRET" /></span>
-      <p className="mt-1 text-[12px] font-bold">{productById("mellow-golden")?.name}</p>
-      <p className="text-[10px] font-bold text-butter-deep">시크릿 등급을 뽑았어요!</p>
+      <p className="mt-4 text-[12px] font-bold">{productById("mellow-golden")?.name}</p>
       <span className="mt-3 w-full rounded-full bg-ink py-2 text-center text-[10px] font-bold text-white">다음 캡슐</span>
     </div>
   );
 }
 
-/** 마이페이지 컬렉션 탭 */
+/** 마이페이지 뽑은 굿즈 목록 */
 export function CollectionScreen() {
-  const items: [string, string][] = [
-    ["mellow-golden", "SECRET"], ["mellow-basket", "RARE"], ["mellow-sandwich", "NORMAL"], ["nyang-latte", "NORMAL"],
-    ["bakery-strawberry", "NORMAL"], ["moss-red", "NORMAL"], ["ghosty-boo", "NORMAL"], ["puddle-frog", "NORMAL"],
+  const items: string[] = [
+    "mellow-golden", "mellow-basket", "mellow-sandwich", "nyang-latte",
+    "bakery-strawberry", "moss-red", "ghosty-boo", "puddle-frog",
   ];
   return (
     <div className="p-4 sm:p-6">
       <div className="flex gap-1.5 text-[10px] font-bold">
-        {["구매 내역", "가챠 기록", "컬렉션", "교환 활동"].map((t) => (
-          <span key={t} className={`shrink-0 rounded-full px-2.5 py-1 ${t === "컬렉션" ? "bg-ink text-white" : "bg-ivory text-ink/60"}`}>{t}</span>
+        {["전체", "가챠", "쿠지", "교환"].map((t) => (
+          <span key={t} className={`shrink-0 rounded-full px-2.5 py-1 ${t === "전체" ? "bg-ink text-white" : "bg-ivory text-ink/60"}`}>{t}</span>
         ))}
       </div>
       <ul className="mt-4 grid grid-cols-4 gap-2.5">
-        {items.map(([id, g]) => (
+        {items.map((id) => (
           <li key={id} className="min-w-0">
             <span className="relative grid aspect-square place-items-center rounded-xl bg-ivory">
               <Art id={id} className="h-[70%] w-[70%]" />
             </span>
             <p className="mt-1 truncate text-[9px] font-bold sm:text-[10px]">{productById(id)?.name}</p>
-            <Grade g={g} />
           </li>
         ))}
       </ul>

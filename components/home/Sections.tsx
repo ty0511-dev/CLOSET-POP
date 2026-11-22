@@ -208,13 +208,13 @@ export function CollectionExchangeBanners() {
         </div>
       </Link>
 
-      {/* 교환마켓 페이지가 생기기 전까지 링크 없는 '준비 중' 카드로 둔다 */}
-      <div className="group relative flex min-h-[300px] flex-col overflow-hidden rounded-[28px] bg-butter-soft p-8 md:p-10">
+      {/* 교환마켓 */}
+      <Link href="/market" className="group relative flex min-h-[300px] flex-col overflow-hidden rounded-[28px] bg-butter-soft p-8 md:p-10">
         <p className="font-display text-sm font-semibold tracking-wider text-butter-deep">EXCHANGE MARKET</p>
         <h2 className="mt-2 text-2xl font-bold tracking-tight">원하는 굿즈와 교환할 수 있어요.</h2>
-        <p className="mt-2 text-sm text-sub">중복으로 나온 상품을 다른 팬의 컬렉션과 바꿀 수 있는 교환마켓을 준비하고 있어요.</p>
-        <span className="mt-6 inline-flex w-fit items-center rounded-full bg-white px-5 py-2.5 text-sm font-bold text-sub">
-          오픈 준비 중
+        <p className="mt-2 text-sm text-sub">중복으로 나온 굿즈를 다른 회원의 굿즈와 바꿔 보세요. 두 사람이 모두 확인해야 교환이 끝나요.</p>
+        <span className="mt-6 inline-flex w-fit items-center rounded-full bg-white px-5 py-2.5 text-sm font-bold transition-colors group-hover:bg-butter">
+          교환마켓 가기
         </span>
         <div className="mt-8 flex items-center justify-center gap-3 md:mt-auto md:gap-6" aria-hidden>
           <div className="grid h-32 w-32 place-items-center rounded-full bg-white md:h-36 md:w-36">
@@ -227,7 +227,7 @@ export function CollectionExchangeBanners() {
             <ProductArt art={productById("nyang-barista")!.art} className="h-24 w-24" />
           </div>
         </div>
-      </div>
+      </Link>
     </section>
   );
 }

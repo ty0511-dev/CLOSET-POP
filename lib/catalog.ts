@@ -370,11 +370,11 @@ export const DEMO_TRADE_POSTS: {
   body: string;
   agoH: number;
 }[] = [
-  { authorId: "m-hana", productId: "mellow-golden", grade: "SECRET", want: ["nyang-barista"], wantText: "", title: "골든 피크닉 베어 ↔ 바리스타 냥", body: "시크릿끼리 교환 원해요. 개봉 후 바로 보관한 상태입니다.", agoH: 3 },
+  { authorId: "m-hana", productId: "mellow-golden", grade: "SECRET", want: ["nyang-barista"], wantText: "", title: "골든 피크닉 베어 ↔ 바리스타 냥", body: "바리스타 냥과 교환 원해요. 뽑자마자 컬렉션에 보관했어요.", agoH: 3 },
   { authorId: "m-jun", productId: "nyang-latte", grade: "NORMAL", want: ["mellow-nap", "mellow-basket"], wantText: "", title: "라떼 냥 → 낮잠 베어 구해요", body: "중복으로 2개 나와서 교환합니다. 낮잠 베어 또는 바구니 베어 원해요!", agoH: 7 },
   { authorId: "m-mint", productId: "puddle-duck", grade: "NORMAL", want: ["moss-glow"], wantText: "버섯 시리즈 아무거나도 좋아요", title: "장화 오리 교환해요", body: "버섯 마을 컬렉션 완성 중이에요.", agoH: 20 },
   { authorId: "m-yuri", productId: "bakery-choco", grade: "NORMAL", want: ["nyang-cream"], wantText: "", title: "초코 가나슈 ↔ 크림 냥", body: "크림 냥만 있으면 카페 세트 완성이에요 🙏", agoH: 30 },
-  { authorId: "m-sol", productId: "ghosty-candy", grade: "NORMAL", want: ["dino-ceo"], wantText: "공룡 시리즈 레어 이상", title: "사탕 유령 키링 → 대표 공룡 찾아요", body: "레어 이상이면 추가로 노멀 하나 더 드릴게요.", agoH: 50 },
+  { authorId: "m-sol", productId: "ghosty-candy", grade: "NORMAL", want: ["dino-ceo"], wantText: "공룡 시리즈 아무거나", title: "사탕 유령 키링 → 대표 공룡 찾아요", body: "대표 공룡이 제일 좋지만 공룡 시리즈면 다 좋아요.", agoH: 50 },
   { authorId: "m-hana", productId: "moss-red", grade: "NORMAL", want: ["puddle-frog-3"], wantText: "", title: "빨간 모자 버섯 교환", body: "무지개 개구리 구합니다.", agoH: 72 },
 ];
 
