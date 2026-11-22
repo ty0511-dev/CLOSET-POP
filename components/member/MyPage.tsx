@@ -3,29 +3,37 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
-  ArrowLeftRight, Camera, ChevronLeft, ChevronRight, Coins, Headphones, Heart, Info, LogOut, Package, Receipt, Settings,
-  Sparkles, Ticket, User, UserCog,
+  ArrowLeftRight, Camera, ChevronLeft, ChevronRight, Coins, Headphones, Heart, Info, LogOut, Package, Settings,
+  Ticket, User, UserCog,
 } from "lucide-react";
 import { ProductArt } from "@/components/art/ProductArt";
 import { signOut, uploadAvatar } from "@/lib/auth";
 import { brandById, CATEGORY_LABEL, productById } from "@/lib/catalog";
-import { dateTime, krw, shortDate, won } from "@/lib/format";
-import { useMemberData, type MemberData } from "@/lib/member-data";
+import { dateTime, krw, won } from "@/lib/format";
+import { useMemberData, type DrawRow, type MemberData, type OrderRow } from "@/lib/member-data";
 import { refreshSession, useSession } from "@/lib/session";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import type { CategoryId, Machine } from "@/lib/types";
 
 const TABS = [
-  { id: "orders", label: "구매 내역" },
-  { id: "draws", label: "가챠 기록" },
-  { id: "collection", label: "컬렉션" },
-  { id: "trades", label: "교환 활동" },
+  { id: "gacha", label: "가챠" },
+  { id: "kuji", label: "쿠지" },
+  { id: "trades", label: "교환" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 type Icon = ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
 
-const ORDER_STATUS: Record<string, string> = { ready: "결제 대기", paid: "테스트 결제 완료", failed: "결제 실패", cancelled: "결제 취소" };
+// 예전 주소(?tab=collection 등)로 들어와도 맞는 탭이 열리게 한다
+const TAB_ALIAS: Record<string, TabId> = { orders: "gacha", draws: "gacha", collection: "gacha" };
+function tabFrom(param: string | null): TabId {
+  if (TABS.some((t) => t.id === param)) return param as TabId;
+  return TAB_ALIAS[param ?? ""] ?? "gacha";
+}
+
+/** 결제 완료된 주문 + 그 주문의 뽑기 결과 */
+type Purchase = { order: OrderRow; draw?: DrawRow };
+
 const TRADE_STATUS: Record<string, string> = {
   open: "신청 대기", pending: "수락 대기", in_progress: "교환 진행 중", completed: "교환 완료", rejected: "거절", cancelled: "취소",
 };
@@ -36,7 +44,7 @@ export function MyPage() {
   const session = useSession();
   const { db, user: local, now } = useStore();
   const { data, error } = useMemberData(session.user?.id ?? null);
-  const initialTab = TABS.some((t) => t.id === params.get("tab")) ? (params.get("tab") as TabId) : "orders";
+  const initialTab = tabFrom(params.get("tab"));
   const [tab, setTab] = useState<TabId>(initialTab);
   // 마이페이지에 있는 상태에서 하단 탭·메뉴로 ?tab= 이 바뀌면 탭도 따라 바꾼다
   const [syncedTab, setSyncedTab] = useState<TabId>(initialTab);
@@ -49,12 +57,19 @@ export function MyPage() {
   const { user, profile } = session;
   const nickname = profile?.nickname ?? user.email.split("@")[0];
   const machineName = (id: string) => db.machines.find((m) => m.id === id)?.name ?? id;
+  const isKuji = (id: string) => db.machines.find((m) => m.id === id)?.type === "kuji";
   // 포인트·찜은 회원별 브라우저 데이터 (헤더와 같은 기준)
   const mine = local?.id === user.id ? local : null;
   const points = mine?.points ?? 0;
   const wishCount = mine?.wishlist.length ?? 0;
+  // 실제로 결제가 끝난 주문만 보여 준다 (결제 대기·실패·취소는 숨김)
+  const purchases: Purchase[] = (data?.orders ?? [])
+    .filter((o) => o.status === "paid")
+    .map((order) => ({ order, draw: data?.draws.find((d) => d.order_id === order.id) }));
+  const gacha = purchases.filter((p) => !isKuji(p.order.machine_id));
+  const kuji = purchases.filter((p) => isKuji(p.order.machine_id));
   const counts: Record<TabId, number | undefined> = {
-    orders: data?.orders.length, draws: data?.draws.length, collection: data?.items.length, trades: data ? data.posts.length + data.requests.length : undefined,
+    gacha: data ? gacha.length : undefined, kuji: data ? kuji.length : undefined, trades: data ? data.posts.length + data.requests.length : undefined,
   };
   const goTab = (id: TabId) => {
     setTab(id);
@@ -65,8 +80,6 @@ export function MyPage() {
     toast("로그아웃했어요");
     router.push("/");
   };
-  const joined = new Date(user.createdAt).getTime();
-  const days = Math.max(1, Math.floor((now - joined) / 86_400_000) + 1);
 
   return (
     <div className="mx-auto max-w-[1080px] px-4 pb-10 pt-6 md:px-8 md:pt-12">
@@ -85,9 +98,6 @@ export function MyPage() {
               <p className="font-display text-xs font-semibold tracking-wider text-ink/50">MY PAGE</p>
               <h1 className="mt-0.5 truncate text-[26px] font-bold leading-tight">{nickname}<span className="text-lg font-medium">님</span></h1>
               <p className="mt-1 truncate text-sm text-ink/60">{user.email}</p>
-              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-xs font-medium">
-                {shortDate(joined)} 가입 <span className="text-line">|</span> 함께한 지 <b className="font-display">D+{days}</b>
-              </p>
             </div>
           </div>
           {!!profile?.interests.length && (
@@ -111,7 +121,7 @@ export function MyPage() {
           <dl className="grid flex-1 grid-cols-3 divide-x divide-line">
             <Stat icon={Coins} label="포인트" value={won(points)} />
             <Stat icon={Ticket} label="쿠폰" value="0장" note="준비 중" />
-            <Stat icon={Package} label="컬렉션" value={data ? `${data.items.length}개` : "–"} onClick={() => goTab("collection")} />
+            <Stat icon={Package} label="컬렉션" value={data ? `${data.items.length}개` : "–"} onClick={() => goTab("gacha")} />
           </dl>
           <div className="m-2 mt-1 flex items-center gap-3 rounded-[20px] bg-ivory px-4 py-3.5 text-sm">
             <Heart size={17} className="shrink-0 text-butter-deep" fill="currentColor" />
@@ -120,28 +130,6 @@ export function MyPage() {
           </div>
         </section>
       </div>
-
-      {/* 바로가기 */}
-      <nav aria-label="활동 바로가기" className="mt-4 grid grid-cols-3 gap-2 rounded-[24px] bg-ivory p-2">
-        {([
-          ["draws", "가챠 기록", Sparkles],
-          ["orders", "구매 내역", Receipt],
-          ["trades", "교환 활동", ArrowLeftRight],
-        ] as const).map(([id, label, Ico]) => (
-          <button
-            key={id} type="button" onClick={() => goTab(id)}
-            className="group flex flex-col items-center gap-2 rounded-[18px] px-2 py-4 transition-colors hover:bg-white md:flex-row md:justify-center md:gap-3 md:py-5"
-          >
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white transition-colors group-hover:bg-butter">
-              <Ico size={21} strokeWidth={1.9} />
-            </span>
-            <span className="text-center md:text-left">
-              <span className="block text-sm font-bold md:text-[15px]">{label}</span>
-              <span className="font-display text-xs text-sub">{counts[id] ?? "–"}건</span>
-            </span>
-          </button>
-        ))}
-      </nav>
 
       {/* 배너 */}
       <PromoBanners machines={db.machines} now={now} />
@@ -167,7 +155,7 @@ export function MyPage() {
           ) : !data ? (
             <div className="h-48 animate-pulse rounded-[22px] bg-ivory" aria-busy="true" />
           ) : (
-            <TabContent tab={tab} data={data} machineName={machineName} />
+            <TabContent tab={tab} data={data} gacha={gacha} kuji={kuji} machineName={machineName} />
           )}
         </div>
       </section>
@@ -179,14 +167,10 @@ export function MyPage() {
           {[
             [
               { icon: Heart, label: "내 찜 목록", soon: true },
-              { icon: Package, label: "내 컬렉션", onClick: () => goTab("collection") },
-              { icon: Sparkles, label: "가챠 추첨 기록", onClick: () => goTab("draws") },
-              { icon: Receipt, label: "구매 내역", onClick: () => goTab("orders") },
-              { icon: ArrowLeftRight, label: "교환 활동 내역", onClick: () => goTab("trades") },
-            ],
-            [
               { icon: Ticket, label: "쿠폰 관리", soon: true },
               { icon: Coins, label: "포인트 내역", soon: true },
+            ],
+            [
               { icon: UserCog, label: "회원정보 수정", href: "/mypage/edit" },
               { icon: Headphones, label: "고객센터", href: "/contact" },
             ],
@@ -263,10 +247,12 @@ function Stat({ icon: Ico, label, value, note, onClick }: { icon: Icon; label: s
       {note && <dd className="mt-1 text-[11px] text-sub">{note}</dd>}
     </>
   );
+  // 버튼은 기본으로 내용을 세로 가운데에 두므로, 칸 세 개 모두 위에서부터 같은 위치에 정렬한다
+  const cls = "flex flex-col items-center justify-start px-2 py-5 text-center";
   return onClick ? (
-    <button type="button" onClick={onClick} className="rounded-[20px] px-2 py-5 text-center hover:bg-ivory">{body}</button>
+    <button type="button" onClick={onClick} className={`${cls} rounded-[20px] hover:bg-ivory`}>{body}</button>
   ) : (
-    <div className="px-2 py-5 text-center">{body}</div>
+    <div className={cls}>{body}</div>
   );
 }
 
@@ -417,75 +403,49 @@ function ProductThumb({ productId, size = "h-14 w-14" }: { productId: string; si
   );
 }
 
-function TabContent({ tab, data, machineName }: { tab: TabId; data: MemberData; machineName: (id: string) => string }) {
-  if (tab === "orders") {
-    if (!data.orders.length) return <Empty text="아직 구매 내역이 없어요." />;
-    return (
-      <ul className="divide-y divide-line rounded-[22px] ring-1 ring-line">
-        {data.orders.map((o) => (
-          <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+/** 결제 완료된 주문 한 건: 시리즈·횟수·금액 + 그때 뽑은 상품 */
+function PurchaseList({ items, machineName }: { items: Purchase[]; machineName: (id: string) => string }) {
+  return (
+    <ul className="space-y-3">
+      {items.map(({ order: o, draw }) => (
+        <li key={o.id} className="rounded-[22px] p-5 ring-1 ring-line">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="font-bold">{machineName(o.machine_id)} · {o.draw_count}회</p>
-              <p className="mt-0.5 text-xs text-sub">{dateTime(new Date(o.created_at).getTime())} · 주문번호 {o.id.slice(0, 8).toUpperCase()}</p>
+              <p className="mt-0.5 text-xs text-sub">{dateTime(new Date(o.approved_at ?? o.created_at).getTime())} · 주문번호 {o.id.slice(0, 8).toUpperCase()}</p>
             </div>
-            <div className="text-right">
-              <p className="font-bold">{krw(o.amount)}</p>
-              <p className="mt-0.5 text-xs">
-                {o.is_test && <span className="mr-1 rounded bg-butter-soft px-1.5 py-0.5 font-display font-semibold">TEST</span>}
-                {ORDER_STATUS[o.status]}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-  if (tab === "draws") {
-    if (!data.draws.length) return <Empty text="아직 가챠 기록이 없어요." />;
-    return (
-      <ul className="space-y-3">
-        {data.draws.map((d) => (
-          <li key={d.id} className="rounded-[22px] p-5 ring-1 ring-line">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="font-bold">{machineName(d.machine_id)}</p>
-              <p className="text-xs text-sub">{dateTime(new Date(d.created_at).getTime())}</p>
-            </div>
+            <p className="text-right font-bold">
+              {o.is_test && <span className="mr-1.5 rounded bg-butter-soft px-1.5 py-0.5 align-middle font-display text-xs font-semibold">TEST</span>}
+              {krw(o.amount)}
+            </p>
+          </div>
+          {!!draw?.draw_results.length && (
             <ul className="mt-3 flex flex-wrap gap-2">
-              {[...d.draw_results].sort((a, b) => a.idx - b.idx).map((r) => (
+              {[...draw.draw_results].sort((a, b) => a.idx - b.idx).map((r) => (
                 <li key={r.idx} className="flex items-center gap-2 rounded-2xl bg-ivory py-1.5 pl-1.5 pr-3">
                   <ProductThumb productId={r.product_id} size="h-10 w-10" />
-                  <span className="text-xs">
-                    <b className="block">{productById(r.product_id)?.name ?? r.product_id}</b>
-                  </span>
+                  <b className="text-xs">{productById(r.product_id)?.name ?? r.product_id}</b>
                 </li>
               ))}
             </ul>
-          </li>
-        ))}
-      </ul>
-    );
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function TabContent({ tab, data, gacha, kuji, machineName }: { tab: TabId; data: MemberData; gacha: Purchase[]; kuji: Purchase[]; machineName: (id: string) => string }) {
+  if (tab === "gacha") {
+    if (!gacha.length) return <Empty text="아직 뽑은 가챠가 없어요." />;
+    return <PurchaseList items={gacha} machineName={machineName} />;
   }
-  if (tab === "collection") {
-    if (!data.items.length) return <Empty text="컬렉션이 비어 있어요. 가챠를 뽑으면 여기에 모여요." />;
-    return (
-      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        {data.items.map((i) => (
-          <li key={i.id}>
-            <span className="grid aspect-square place-items-center rounded-[20px] bg-ivory">
-              {productById(i.product_id) && <ProductArt art={productById(i.product_id)!.art} className="h-[70%] w-[70%]" />}
-            </span>
-            <p className="mt-2 line-clamp-1 text-sm font-bold">{productById(i.product_id)?.name ?? i.product_id}</p>
-            <p className="text-xs text-sub">
-              {i.acquired_by === "trade" ? "교환으로 획득" : shortDate(new Date(i.acquired_at).getTime())}
-              {i.trade_lock && " · 교환 중"}
-            </p>
-          </li>
-        ))}
-      </ul>
-    );
+  if (tab === "kuji") {
+    if (!kuji.length) return <p className="rounded-[22px] bg-ivory px-6 py-14 text-center text-sm text-sub">쿠지는 아직 준비 중이에요.</p>;
+    return <PurchaseList items={kuji} machineName={machineName} />;
   }
   const none = !data.posts.length && !data.requests.length;
-  if (none) return <Empty text="아직 교환 활동이 없어요." />;
+  if (none) return <p className="rounded-[22px] bg-ivory px-6 py-14 text-center text-sm text-sub">교환마켓은 아직 준비 중이에요.</p>;
   return (
     <div className="grid gap-6 md:grid-cols-2">
       {([["내가 쓴 교환글", data.posts], ["내가 보낸 교환 신청", data.requests]] as const).map(([title, rows]) => (

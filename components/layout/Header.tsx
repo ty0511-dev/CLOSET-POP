@@ -111,10 +111,10 @@ export function Header() {
                         <b>{user.nickname}</b>님
                         <span className="block truncate text-xs text-sub">{user.email}</span>
                       </p>
-                      <Link href="/mypage" onClick={() => setUserMenu(false)} className="block rounded-xl px-3 py-2.5 text-sm hover:bg-ivory">
-                        마이페이지
+                      <Link href="/mypage" onClick={() => setUserMenu(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm hover:bg-ivory">
+                        <User size={15} /> 마이페이지
                       </Link>
-                      <button onClick={handleLogout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-sub hover:bg-ivory hover:text-ink">
+                      <button onClick={handleLogout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm hover:bg-ivory">
                         <LogOut size={15} /> 로그아웃
                       </button>
                     </div>
