@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { CONTACT_EMAIL, OPERATOR_NAME } from "@/app/site";
+import { CONTACT_EMAIL, OPERATOR_NAME, SITE_NAME } from "@/app/site";
 import { Logo } from "./Logo";
+import { FamilySite } from "./FamilySite";
 
 const COLUMNS = [
   { title: "쇼핑", links: [["가챠샵", "/gacha"], ["신규 가챠", "/gacha?sort=new"], ["인기 가챠", "/gacha?sort=popular"]] },
@@ -10,7 +11,8 @@ const COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="mt-24 bg-ivory">
+    // pb-20: 모바일 하단 메뉴(MobileNav)에 푸터 끝이 가리지 않도록
+    <footer className="mt-24 bg-ivory pb-20 lg:pb-0">
       <div className="mx-auto grid max-w-[1320px] gap-10 px-4 py-14 md:px-8 lg:grid-cols-[1.4fr_2fr]">
         <div>
           <Logo />
@@ -40,19 +42,25 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-line">
-        <div className="mx-auto max-w-[1320px] space-y-2.5 px-4 py-6 text-xs text-sub md:px-8">
-          <nav aria-label="사이트 정보" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
-            <Link href="/about" className="hover:text-ink">소개</Link>
-            <Link href="/contact" className="hover:text-ink">문의</Link>
-            <Link href="/terms" className="hover:text-ink">이용약관</Link>
-            <Link href="/privacy" className="font-bold text-ink hover:underline">개인정보처리방침</Link>
-          </nav>
-          <p>
-            운영자 {OPERATOR_NAME}
-            <span className="mx-2 text-line">|</span>
-            이메일 <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-ink">{CONTACT_EMAIL}</a>
-          </p>
-          <p className="font-display">© 2026 CAPSULE POP. All rights reserved.</p>
+        <div className="mx-auto flex max-w-[1320px] flex-col gap-6 px-4 py-6 text-xs text-sub sm:flex-row sm:items-end sm:justify-between md:px-8">
+          <div className="space-y-2.5">
+            <nav aria-label="사이트 정보" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+              <Link href="/about" className="hover:text-ink">소개</Link>
+              <Link href="/contact" className="hover:text-ink">문의</Link>
+              <Link href="/terms" className="hover:text-ink">이용약관</Link>
+              <Link href="/privacy" className="font-bold text-ink hover:underline">개인정보처리방침</Link>
+            </nav>
+            <p className="font-display text-sm font-semibold text-ink">{SITE_NAME}</p>
+            <p>
+              만든 사람 {OPERATOR_NAME}
+              <span className="mx-2 text-line">|</span>
+              2026 웹페이지 만들기 수업
+              <span className="mx-2 text-line">|</span>
+              이메일 <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-ink">{CONTACT_EMAIL}</a>
+            </p>
+            <p className="font-display">© 2026 {SITE_NAME}. All rights reserved.</p>
+          </div>
+          <FamilySite />
         </div>
       </div>
     </footer>
