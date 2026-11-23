@@ -2,6 +2,16 @@
 export function HeadScripts() {
   return (
     <>
+      {/* Google 태그 (GTM-MZNTMMH3) */}
+      <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MZNTMMH3" />
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+        }}
+      />
+
       {/* Google AdSense */}
       <script
         async
