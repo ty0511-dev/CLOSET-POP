@@ -42,11 +42,38 @@ export default function PrivacyPage() {
         <p>커뮤니티에 올린 게시글·사진·댓글과 닉네임, 프로필 사진은 다른 이용자에게 보입니다. 옷장 사진은 게시글에 코디로 공유하거나 중고마켓 판매글로 올린 경우에만 다른 이용자에게 보입니다. 중고마켓 판매글과 판매자 닉네임은 누구나 볼 수 있고, 채팅 메시지는 대화 당사자만 볼 수 있습니다. 착용 기록과 옷장 분석은 본인만 볼 수 있습니다.</p>
       </section>
       <section>
-        <h2>6. 이용자의 권리</h2>
+        <h2>6. 쿠키 · 방문 분석 · 광고</h2>
+        <p>사이트는 방문 통계를 위해 Google 태그 관리자(Google Tag Manager)를 사용하고, Google AdSense 광고를 게재할 수 있으며, 이 과정에서 쿠키가 사용됩니다.</p>
+        <ul className="mt-3">
+          <li>Google을 포함한 제3자 광고 사업자는 쿠키를 사용하여 이용자의 이 사이트 및 다른 웹사이트 방문 기록을 바탕으로 광고를 게재합니다.</li>
+          <li>Google은 광고 쿠키를 사용하여 이용자의 방문 기록에 기반한 맞춤 광고를 제공할 수 있습니다.</li>
+          <li>
+            이용자는{" "}
+            <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline">
+              Google 광고 설정
+            </a>
+            에서 맞춤 광고를 해제할 수 있으며,{" "}
+            <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline">
+              www.aboutads.info
+            </a>
+            에서 제3자 광고 사업자의 쿠키 사용을 거부할 수 있습니다.
+          </li>
+          <li>
+            Google의 데이터 사용 방식은{" "}
+            <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline">
+              Google 파트너 사이트 정책
+            </a>
+            에서 확인할 수 있습니다.
+          </li>
+          <li>브라우저 설정에서 쿠키 저장을 거부할 수 있으나, 로그인 등 일부 기능 이용이 제한될 수 있습니다.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>7. 이용자의 권리</h2>
         <p>언제든 자신의 정보를 조회·수정·삭제하거나 탈퇴할 수 있습니다.</p>
       </section>
       <section>
-        <h2>7. 개인정보 보호책임자</h2>
+        <h2>8. 개인정보 보호책임자</h2>
         <p>{OPERATOR_NAME} · {CONTACT_EMAIL}</p>
       </section>
     </DocPage>
