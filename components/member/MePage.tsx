@@ -2,14 +2,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Camera, Coins, LogOut, MessageCircle, PenLine, Settings, Trash2 } from "lucide-react";
-import { signOut } from "@/lib/auth";
+import { Camera, Coins, MessageCircle, PenLine, Settings } from "lucide-react";
+import { checkNicknameAvailable, validateNickname, validatePassword } from "@/lib/auth";
 import { fetchPosts, timeAgo, type Post } from "@/lib/community";
-import { changeAvatar, clearAvatar, deleteAccount, fetchLedger, ledgerPostId, REASON_LABEL, updateMarketing, updateNickname, type LedgerRow } from "@/lib/me";
+import { changeAvatar, changePassword, clearAvatar, deleteAccount, fetchLedger, ledgerPostId, REASON_LABEL, updateNickname, type LedgerRow } from "@/lib/me";
 import { useSession } from "@/lib/session";
 import { toast } from "@/lib/toast";
 import { Avatar } from "@/components/layout/Header";
-import { Banner, Button, Container, Empty, Field, LinkButton, Spinner, inputClass } from "@/components/ui";
+import { Banner, Button, Container, Empty, Field, LinkButton, SideButton, Spinner } from "@/components/ui";
 import { PostCard } from "@/components/community/PostBits";
 
 type Tab = "points" | "posts" | "settings";
@@ -190,88 +190,257 @@ function MyPosts({ userId }: { userId: string }) {
   );
 }
 
+function Card({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-3xl p-6 ring-1 ring-line md:p-8">
+      <h2 className="text-lg font-bold">{title}</h2>
+      {desc && <p className="mt-1 text-sm text-sub">{desc}</p>}
+      <div className="mt-6">{children}</div>
+    </section>
+  );
+}
+
+type PwErrors = { current?: string; next?: string; confirm?: string; form?: string };
+
+/**
+ * 계정 설정 — 프로필 사진·닉네임·비밀번호를 한 화면에서 고치고, 맨 아래 '저장' 하나로 저장한다.
+ * - 프로필 사진은 고르는 즉시 반영
+ * - 닉네임은 바뀐 경우에만 저장 (중복 확인 필요)
+ * - 비밀번호는 칸을 하나라도 채운 경우에만 변경 (이메일 회원만)
+ */
 function AccountSettings() {
-  const router = useRouter();
   const session = useSession();
   const p = session.profile!;
-  const isEmail = session.user?.provider === "email";
-  const [busy, setBusy] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
-  const [confirmText, setConfirmText] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const u = session.user!;
+  const isEmail = u.provider === "email";
+  const [nickname, setNickname] = useState(p.nickname ?? "");
+  const [checked, setChecked] = useState<string | null>(p.nickname);
+  const [nickError, setNickError] = useState<string | null>(null);
+  const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
+  const [pwErrors, setPwErrors] = useState<PwErrors>({});
+  const [busy, setBusy] = useState(false);
+  const nickChanged = nickname.trim() !== (p.nickname ?? "");
+  const nickOk = checked === nickname.trim();
+  const setPwField = (k: keyof typeof pw) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    setPw((x) => ({ ...x, [k]: e.target.value }));
+    setPwErrors({});
+  };
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const pwTouched = isEmail && Boolean(pw.current || pw.next || pw.confirm);
+    if (!nickChanged && !pwTouched) return toast("변경된 내용이 없어요");
+
+    // 1) 입력값 검사 — 하나라도 틀리면 아무것도 저장하지 않는다
+    let nickErr: string | null = null;
+    if (nickChanged) nickErr = validateNickname(nickname) ?? (nickOk ? null : "닉네임 중복 확인을 해 주세요.");
+    const pwErr: PwErrors = {};
+    if (pwTouched) {
+      if (!pw.current) pwErr.current = "현재 비밀번호를 입력해 주세요.";
+      const invalid = validatePassword(pw.next);
+      if (invalid) pwErr.next = invalid;
+      if (pw.next !== pw.confirm) pwErr.confirm = "새 비밀번호가 일치하지 않아요.";
+    }
+    setNickError(nickErr);
+    setPwErrors(pwErr);
+    if (nickErr || Object.keys(pwErr).length) return;
+
+    // 2) 저장
+    setBusy(true);
+    const done: string[] = [];
+    if (pwTouched) {
+      const r = await changePassword(u.email!, pw.current, pw.next);
+      if (!r.ok) {
+        setBusy(false);
+        return setPwErrors(r.error.includes("현재") ? { current: r.error } : { form: r.error });
+      }
+      setPw({ current: "", next: "", confirm: "" });
+      done.push("비밀번호");
+    }
+    if (nickChanged) {
+      const r = await updateNickname(nickname);
+      if (!r.ok) {
+        setBusy(false);
+        if (done.length) toast(`${done.join("·")}는 변경했어요`);
+        return setNickError(r.error);
+      }
+      done.push("닉네임");
+    }
+    setBusy(false);
+    toast(`${done.join("·")}${done[done.length - 1] === "비밀번호" ? "를" : "을"} 저장했어요`);
+  };
 
   return (
-    <div className="max-w-xl space-y-8">
-      <section>
-        <h2 className="font-bold">알림</h2>
-        <label className="mt-3 flex cursor-pointer items-center justify-between gap-4 rounded-2xl px-5 py-4 ring-1 ring-line">
-          <span>
-            <span className="block text-[15px]">이벤트·새 기능 소식 받기</span>
-            <span className="text-xs text-mute">선택 사항이에요. 언제든 바꿀 수 있어요.</span>
-          </span>
+    <div className="max-w-2xl space-y-6">
+      <form noValidate onSubmit={save} className="space-y-6">
+        <Card title="프로필" desc="커뮤니티와 중고마켓에 표시되는 정보예요.">
+          <AvatarRow />
+          <div className="mt-6">
+            <Field
+              label="닉네임"
+              maxLength={12}
+              value={nickname}
+              onChange={(e) => { setNickname(e.target.value); setNickError(null); }}
+              error={nickError}
+              success={nickOk && nickChanged ? "사용할 수 있는 닉네임이에요." : null}
+              hint="2~12자 (한글·영문·숫자·_)"
+              action={
+                <SideButton
+                  disabled={!nickChanged}
+                  onClick={async () => {
+                    const invalid = validateNickname(nickname);
+                    if (invalid) return setNickError(invalid);
+                    const r = await checkNicknameAvailable(nickname);
+                    if (!r.ok) return setNickError(r.error);
+                    if (!r.value) return setNickError("이미 사용 중인 닉네임이에요.");
+                    setNickError(null);
+                    setChecked(nickname.trim());
+                  }}
+                >
+                  중복 확인
+                </SideButton>
+              }
+            />
+          </div>
+          <dl className="mt-6 grid grid-cols-[88px_1fr] gap-y-2 text-sm">
+            <dt className="text-sub">로그인</dt>
+            <dd>{PROVIDER_LABEL[u.provider] ?? u.provider} 계정</dd>
+            {u.email && (
+              <>
+                <dt className="text-sub">이메일</dt>
+                <dd className="break-all">{u.email}</dd>
+              </>
+            )}
+            <dt className="text-sub">가입일</dt>
+            <dd>{new Date(p.created_at).toLocaleDateString("ko-KR")}</dd>
+          </dl>
+        </Card>
+
+        {isEmail ? (
+          <Card title="비밀번호 변경" desc="바꾸지 않으려면 비워 두세요.">
+            <div className="space-y-4">
+              <Field label="현재 비밀번호" type="password" autoComplete="current-password" value={pw.current} onChange={setPwField("current")} error={pwErrors.current} />
+              <Field label="새 비밀번호" type="password" autoComplete="new-password" placeholder="영문+숫자 포함 8자 이상" value={pw.next} onChange={setPwField("next")} error={pwErrors.next} />
+              <Field label="새 비밀번호 확인" type="password" autoComplete="new-password" value={pw.confirm} onChange={setPwField("confirm")} error={pwErrors.confirm} />
+              {pwErrors.form && <Banner tone="error">{pwErrors.form}</Banner>}
+            </div>
+          </Card>
+        ) : (
+          <Card title="비밀번호" desc={`${PROVIDER_LABEL[u.provider] ?? u.provider}로 로그인한 계정이라 비밀번호가 따로 없어요. ${PROVIDER_LABEL[u.provider] ?? ""} 계정 설정에서 관리해 주세요.`}>
+            <p className="text-sm text-sub">로그인할 때는 로그인 화면의 ‘{PROVIDER_LABEL[u.provider] ?? u.provider}로 계속하기’를 눌러 주세요.</p>
+          </Card>
+        )}
+
+        <Button type="submit" busy={busy} className="w-full">
+          저장
+        </Button>
+      </form>
+
+      <WithdrawCard isEmail={isEmail} />
+    </div>
+  );
+}
+
+function AvatarRow() {
+  const session = useSession();
+  const p = session.profile!;
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="flex items-center gap-5">
+      <Avatar url={p.avatar_url} size={80} />
+      <div className="flex flex-wrap gap-2">
+        <label className={`inline-flex h-9 cursor-pointer items-center rounded-full bg-mist px-4 text-[13px] font-bold hover:bg-line ${busy ? "pointer-events-none opacity-60" : ""}`}>
+          {busy ? "올리는 중…" : "이미지 변경"}
           <input
-            type="checkbox"
-            checked={p.marketing_opt_in}
-            disabled={busy === "mkt"}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="sr-only"
             onChange={async (e) => {
-              setBusy("mkt");
-              const r = await updateMarketing(e.target.checked);
-              setBusy(null);
-              toast(r.ok ? "설정을 저장했어요" : r.error, r.ok ? "info" : "error");
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              setBusy(true);
+              const r = await changeAvatar(file, p.avatar_url);
+              setBusy(false);
+              toast(r.ok ? "프로필 이미지를 변경했어요" : r.error, r.ok ? "info" : "error");
             }}
-            className="h-5 w-5 accent-black"
           />
         </label>
-      </section>
-
-      <section>
-        <h2 className="font-bold">로그인</h2>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {isEmail && <LinkButton href="/forgot-password" variant="line" size="sm">비밀번호 재설정 메일 받기</LinkButton>}
+        {p.avatar_url && (
           <Button
-            variant="line"
             size="sm"
+            variant="line"
+            disabled={busy}
             onClick={async () => {
-              await signOut();
-              toast("로그아웃했어요");
-              router.replace("/");
+              setBusy(true);
+              const r = await clearAvatar(p.avatar_url);
+              setBusy(false);
+              toast(r.ok ? "프로필 이미지를 삭제했어요" : r.error, r.ok ? "info" : "error");
             }}
           >
-            <LogOut size={14} /> 로그아웃
+            삭제
           </Button>
-        </div>
-      </section>
-
-      <section className="border-t border-line pt-8">
-        <h2 className="font-bold">회원 탈퇴</h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-sub">탈퇴하면 옷장·코디·게시글·댓글·포인트가 모두 바로 삭제되고 되돌릴 수 없어요.</p>
-        {!open ? (
-          <Button variant="ghost" size="sm" className="mt-3" onClick={() => setOpen(true)}><Trash2 size={14} /> 탈퇴하기</Button>
-        ) : (
-          <form
-            className="mt-4 space-y-3 rounded-2xl p-5 ring-1 ring-ink"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setBusy("delete");
-              const r = await deleteAccount(isEmail ? { password: confirmText } : { confirm: confirmText.trim() });
-              setBusy(null);
-              if (!r.ok) return setError(r.error);
-              toast("탈퇴가 완료됐어요. 그동안 고마웠어요");
-              router.replace("/");
-            }}
-          >
-            <label className="block">
-              <span className="text-[13px] font-bold">{isEmail ? "확인을 위해 비밀번호를 입력해 주세요" : "확인을 위해 '탈퇴'라고 입력해 주세요"}</span>
-              <input type={isEmail ? "password" : "text"} autoComplete={isEmail ? "current-password" : "off"} value={confirmText} onChange={(e) => { setConfirmText(e.target.value); setError(null); }} placeholder={isEmail ? "비밀번호" : "탈퇴"} className={`${inputClass} mt-2`} />
-            </label>
-            {error && <Banner tone="error">{error}</Banner>}
-            <div className="flex gap-2">
-              <Button variant="ghost" size="sm" onClick={() => { setOpen(false); setConfirmText(""); setError(null); }}>취소</Button>
-              <Button type="submit" size="sm" busy={busy === "delete"} disabled={!confirmText}>영구 삭제</Button>
-            </div>
-          </form>
         )}
-      </section>
+      </div>
     </div>
+  );
+}
+
+function WithdrawCard({ isEmail }: { isEmail: boolean }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <Card title="회원 탈퇴">
+      {!open ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-sub">탈퇴하면 계정과 모든 활동 기록이 삭제되며 복구할 수 없어요.</p>
+          <Button size="sm" variant="line" onClick={() => setOpen(true)}>탈퇴하기</Button>
+        </div>
+      ) : (
+        <form
+          noValidate
+          className="space-y-4"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!agreed) return setError("안내 사항을 확인하고 동의해 주세요.");
+            if (!value.trim()) return setError(isEmail ? "비밀번호를 입력해 주세요." : "‘탈퇴’라고 입력해 주세요.");
+            setBusy(true);
+            const r = await deleteAccount(isEmail ? { password: value } : { confirm: value.trim() });
+            setBusy(false);
+            if (!r.ok) return setError(r.error);
+            toast("탈퇴가 완료되었어요. 그동안 이용해 주셔서 감사해요.");
+            router.replace("/");
+          }}
+        >
+          <ul className="space-y-1.5 rounded-2xl bg-mist p-5 text-sm leading-relaxed">
+            <li>· 이메일, 닉네임, 프로필 이미지, 동의 기록이 즉시 삭제돼요.</li>
+            <li>· 옷장의 옷·사진, 착용 기록, 저장한 코디, 여행 계획이 모두 삭제돼요.</li>
+            <li>· 게시글·댓글·투표·포인트, 중고마켓 판매글·찜·채팅도 모두 삭제돼요.</li>
+            <li>· 같은 이메일로 다시 가입할 수 있지만 이전 기록은 복구되지 않아요.</li>
+          </ul>
+          <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+            <input type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); setError(null); }} className="mt-0.5 h-4 w-4 accent-black" />
+            위 내용을 확인했으며 탈퇴에 동의해요.
+          </label>
+          <Field
+            label={isEmail ? "비밀번호 확인" : "확인 문구"}
+            type={isEmail ? "password" : "text"}
+            autoComplete={isEmail ? "current-password" : "off"}
+            placeholder={isEmail ? "현재 비밀번호" : "‘탈퇴’라고 입력"}
+            value={value}
+            onChange={(e) => { setValue(e.target.value); setError(null); }}
+          />
+          {error && <Banner tone="error">{error}</Banner>}
+          <div className="flex gap-2">
+            <Button variant="ghost" onClick={() => { setOpen(false); setValue(""); setAgreed(false); setError(null); }}>취소</Button>
+            <Button type="submit" busy={busy}>탈퇴하기</Button>
+          </div>
+        </form>
+      )}
+    </Card>
   );
 }

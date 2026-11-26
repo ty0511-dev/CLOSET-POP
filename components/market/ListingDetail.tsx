@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, MessageCircle, Pencil, Shirt, Trash2 } from "lucide-react";
+import { ArrowLeft, CreditCard, MessageCircle, Pencil, Shirt, Trash2 } from "lucide-react";
 import { categoryLabel } from "@/lib/closet-meta";
 import { timeAgo } from "@/lib/community";
-import { deleteListing, fetchListing, openChat, setListingStatus, type ListingDetailData } from "@/lib/market";
+import { cancelPayment, deleteListing, fetchListing, openChat, setListingStatus, startPayment, type ListingDetailData } from "@/lib/market";
 import { conditionLabel, STATUS, statusLabel, won, type ListingStatus } from "@/lib/market-meta";
 import { useSession } from "@/lib/session";
 import { toast } from "@/lib/toast";
@@ -14,7 +14,14 @@ import { Banner, Button, Container, Empty, LinkButton, Spinner } from "@/compone
 import { EditListing } from "./ListingForm";
 import { LikeButton, ListingCard, ListingImage, StatusPill } from "./MarketBits";
 
-export function ListingDetail({ id }: { id: string }) {
+const PAY_MESSAGE: Record<string, { tone: "info" | "error"; text: string }> = {
+  done: { tone: "info", text: "결제가 완료됐어요. 판매자에게 채팅으로 배송·직거래 방법을 물어보세요." },
+  fail: { tone: "error", text: "결제가 승인되지 않았어요. 돈은 나가지 않았어요. 다시 시도해 주세요." },
+  sold: { tone: "error", text: "그사이 다른 사람이 먼저 구매했어요. 결제는 승인되지 않았어요." },
+  canceled: { tone: "info", text: "결제를 취소했어요." },
+};
+
+export function ListingDetail({ id, payReady, testMode, pay }: { id: string; payReady: boolean; testMode: boolean; pay: string | null }) {
   const router = useRouter();
   const session = useSession();
   const [data, setData] = useState<ListingDetailData | null | undefined>(undefined);
@@ -34,8 +41,32 @@ export function ListingDetail({ id }: { id: string }) {
   if (data === undefined) return <Spinner />;
   if (data === null) return <Empty title="상품을 찾을 수 없어요" desc="삭제되었거나 주소가 잘못되었어요." action={<LinkButton href="/market">중고마켓으로</LinkButton>} />;
 
-  const { listing: l, seller, chatters, others } = data;
+  const { listing: l, seller, chatters, others, order } = data;
   const mine = data.me === l.seller_id;
+  const iBought = Boolean(order && order.buyer_id === data.me);
+  const canBuy = !mine && payReady && l.status === "selling" && l.price > 0;
+
+  const buy = async () => {
+    if (!session.user) {
+      toast("로그인하면 구매할 수 있어요");
+      return router.push(`/login?next=/market/${l.id}`);
+    }
+    setBusy("buy");
+    const r = await startPayment(l.id);
+    setBusy(null);
+    if (!r.ok) toast(r.error, "error");
+  };
+
+  const refund = async () => {
+    if (!order || !confirm(`${won(order.amount)} 결제를 취소(환불)할까요?
+상품은 다시 판매 중으로 돌아가요.`)) return;
+    setBusy("refund");
+    const r = await cancelPayment(order.id);
+    setBusy(null);
+    if (!r.ok) return toast(r.error, "error");
+    toast("결제를 취소했어요");
+    load();
+  };
 
   if (editing) {
     return (
@@ -81,6 +112,7 @@ export function ListingDetail({ id }: { id: string }) {
   return (
     <Container className="pt-8 md:pt-12">
       <Link href="/market" className="inline-flex items-center gap-1.5 text-sm text-sub hover:text-ink"><ArrowLeft size={16} /> 중고마켓</Link>
+      {pay && PAY_MESSAGE[pay] && <div className="mt-4"><Banner tone={PAY_MESSAGE[pay].tone}>{PAY_MESSAGE[pay].text}</Banner></div>}
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[480px_1fr]">
         <ListingImage l={l} className="rounded-3xl" />
@@ -120,19 +152,51 @@ export function ListingDetail({ id }: { id: string }) {
 
           {/* 구매자 쪽 버튼 */}
           {!mine && (
-            <div className="mt-6 flex gap-2">
-              <LikeButton key={String(data.liked)} id={l.id} liked={data.liked} count={l.like_count} loggedIn={Boolean(session.user)} />
-              <Button className="flex-1" busy={busy === "chat"} disabled={l.status === "sold" && !data.myChatId} onClick={chat}>
-                {busy !== "chat" && <MessageCircle size={18} />}
-                {data.myChatId ? "채팅 이어가기" : l.status === "sold" ? "판매 완료된 상품" : "판매자와 채팅하기"}
-              </Button>
-            </div>
+            <>
+              {iBought && order && (
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mist px-5 py-4 text-sm">
+                  <span>
+                    <b>{won(order.amount)} 결제 완료</b>
+                    {order.approved_at && <span className="ml-1 text-sub">({new Date(order.approved_at).toLocaleString("ko-KR")})</span>}
+                    {testMode && <span className="mt-0.5 block text-xs text-sub">토스페이먼츠 테스트 결제라 실제로 돈이 나가지 않았어요.</span>}
+                  </span>
+                  <Button size="sm" variant="line" busy={busy === "refund"} onClick={refund}>결제 취소</Button>
+                </div>
+              )}
+              {canBuy && (
+                <div className="mt-6">
+                  <Button className="w-full" busy={busy === "buy"} onClick={buy}>
+                    {busy !== "buy" && <CreditCard size={18} />} {won(l.price)} 구매하기
+                  </Button>
+                  <p className="mt-2 text-center text-xs text-sub">
+                    {testMode ? "토스페이먼츠 테스트 결제 · 실제로 돈이 나가지 않아요" : "토스페이먼츠로 안전하게 결제해요"}
+                  </p>
+                </div>
+              )}
+              <div className={`${canBuy || iBought ? "mt-3" : "mt-6"} flex gap-2`}>
+                <LikeButton key={String(data.liked)} id={l.id} liked={data.liked} count={l.like_count} loggedIn={Boolean(session.user)} />
+                <Button className="flex-1" variant={canBuy ? "line" : "solid"} busy={busy === "chat"} disabled={l.status === "sold" && !data.myChatId} onClick={chat}>
+                  {busy !== "chat" && <MessageCircle size={18} />}
+                  {data.myChatId ? "채팅 이어가기" : l.status === "sold" ? "판매 완료된 상품" : "판매자와 채팅하기"}
+                </Button>
+              </div>
+            </>
           )}
 
           {/* 판매자 관리 */}
           {mine && (
             <div className="mt-6 rounded-2xl bg-mist p-5">
+              {order && (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 text-sm">
+                  <span>
+                    <b>{data.buyer?.nickname ?? "구매자"}님이 {won(order.amount)} 결제했어요</b>
+                    {testMode && <span className="mt-0.5 block text-xs text-sub">토스페이먼츠 테스트 결제 · 실제 돈은 오가지 않아요</span>}
+                  </span>
+                  <Button size="sm" variant="line" busy={busy === "refund"} onClick={refund}>결제 취소(환불)</Button>
+                </div>
+              )}
               <p className="text-sm font-bold">판매 상태</p>
+              {order && <p className="mt-1 text-xs text-sub">결제로 판매된 상품은 결제를 취소해야 상태를 바꿀 수 있어요.</p>}
               <div className="mt-3 grid grid-cols-3 gap-2">
                 {STATUS.map((s) => (
                   <Button
@@ -140,7 +204,7 @@ export function ListingDetail({ id }: { id: string }) {
                     size="sm"
                     variant={l.status === s.key ? "solid" : "line"}
                     busy={busy === s.key}
-                    disabled={l.status === s.key && s.key !== "sold"}
+                    disabled={Boolean(order) || (l.status === s.key && s.key !== "sold")}
                     onClick={() => (s.key === "sold" ? setSoldPick(true) : changeStatus(s.key))}
                   >
                     {s.label}

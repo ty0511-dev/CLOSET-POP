@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
+import { privateMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { LoginForm } from "@/components/auth/LoginForm";
 
-export const metadata: Metadata = {
-  title: "로그인 — AI CLOSET",
-  robots: { index: false },
-};
+export const metadata: Metadata = privateMetadata("로그인");
 
 export default function LoginPage() {
   return (

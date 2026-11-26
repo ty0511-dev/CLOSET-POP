@@ -1,6 +1,21 @@
 import Link from "next/link";
 import { ArrowUpRight, BarChart3, Luggage, MessageCircle, Shirt, Sparkles, Store, Vote } from "lucide-react";
+import type { Metadata } from "next";
 import { Container, LinkButton } from "@/components/ui";
+import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({ title: SITE_NAME, description: SITE_DESCRIPTION, path: "/", home: true });
+
+// 구조화 데이터 — 검색엔진이 사이트 이름·로고·설명을 정확히 알도록
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, alternateName: "에이아이 클로젯", url: SITE_URL, description: SITE_DESCRIPTION, inLanguage: "ko-KR", publisher: { "@id": `${SITE_URL}/#org` } },
+    { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icons/icon-512.png`, email: CONTACT_EMAIL },
+    { "@type": "WebApplication", name: SITE_NAME, url: SITE_URL, applicationCategory: "LifestyleApplication", operatingSystem: "Web", description: SITE_DESCRIPTION, offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" } },
+  ],
+};
 
 const FEATURES = [
   { href: "/closet", icon: Shirt, en: "MY CLOSET", title: "사진 한 장으로 옷장 정리", desc: "옷 사진을 올리면 종류·색·계절을 정리해 두고, 필터로 바로 찾아요." },
@@ -21,6 +36,7 @@ const STEPS = [
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
       {/* 히어로 */}
       <section className="border-b border-ink">
         <Container className="grid gap-10 py-16 md:py-24 lg:grid-cols-[1.2fr_1fr] lg:items-end">

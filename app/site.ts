@@ -6,9 +6,10 @@ export const SITE_NAME = "AI CLOSET";
 export const OPERATOR_NAME = "김태연";
 export const CONTACT_EMAIL = "kty020511@naver.com";
 
-export const SITE_TITLE = "AI CLOSET | 내 옷으로 코디하는 AI 옷장";
+export const SITE_TITLE = "AI CLOSET | AI 기반 디지털 옷장 & 스타일링";
 export const SITE_DESCRIPTION =
-  "가진 옷을 사진으로 정리하고, AI 스타일리스트에게 내 옷장 속 옷으로 오늘의 코디를 추천받으세요. 살까 말까 고민되는 옷은 커뮤니티 투표로, 여행 짐은 날씨에 맞춰 챙겨 드려요.";
+  "AI CLOSET은 나만의 옷장을 관리하고 AI에게 맞춤형 코디를 추천받을 수 있는 패션 플랫폼입니다. 디지털 옷장, AI 스타일리스트, 옷장 분석 리포트, 패션 커뮤니티와 중고거래까지 한곳에서 경험해 보세요.";
+export const SITE_KEYWORDS = ["AI CLOSET", "AI 옷장", "디지털 옷장", "AI 코디", "AI 스타일리스트", "코디 추천", "옷장 정리", "옷장 분석", "패션 커뮤니티", "OOTD", "중고 옷 거래", "의류 중고거래"];
 
 /** 메인 메뉴 — 헤더와 모바일 하단 탭이 같은 목록을 쓴다 */
 export const NAV = [

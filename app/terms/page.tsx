@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL, OPERATOR_NAME } from "@/app/site";
 import { DocPage } from "@/components/layout/DocPage";
 
-export const metadata: Metadata = { title: "이용약관 — AI CLOSET", alternates: { canonical: "/terms" } };
+export const metadata: Metadata = pageMetadata({ title: "이용약관", description: "AI CLOSET 디지털 옷장·AI 스타일리스트·커뮤니티·중고마켓 서비스 이용약관입니다.", path: "/terms" });
 
 export default function TermsPage() {
   return (
@@ -41,8 +42,9 @@ export default function TermsPage() {
       <section>
         <h2>제6조 (중고마켓)</h2>
         <ul>
-          <li>운영자는 회원 간 거래를 위한 게시판과 채팅만 제공하며, 거래의 당사자가 아닙니다. 결제·배송·환불은 판매자와 구매자가 직접 정하고 책임집니다.</li>
-          <li>사이트 안에서 결제는 이루어지지 않습니다. 선입금 요구, 외부 링크 결제 유도 등 사기가 의심되면 거래하지 마세요.</li>
+          <li>운영자는 회원 간 거래를 위한 게시판·채팅·결제 연결만 제공하며, 거래의 당사자가 아닙니다. 배송·상품 상태에 관한 책임은 판매자와 구매자에게 있습니다.</li>
+          <li>‘구매하기’ 결제는 토스페이먼츠를 통해 이루어지며, 현재는 테스트 결제로 운영되어 실제 대금이 청구되지 않습니다. 결제는 상품 페이지에서 구매자·판매자가 취소할 수 있습니다.</li>
+          <li>채팅으로 외부 계좌 선입금이나 외부 링크 결제를 요구하면 사기일 수 있으니 거래하지 마세요.</li>
           <li>판매자는 상품 상태·사이즈·하자를 사실대로 적어야 하며, 직접 소유한 의류만 올릴 수 있습니다. 위조품·불법 물품은 올릴 수 없습니다.</li>
           <li>채팅 내용은 대화 당사자만 볼 수 있으며, 판매글을 삭제하면 그 글의 채팅도 함께 삭제됩니다.</li>
         </ul>

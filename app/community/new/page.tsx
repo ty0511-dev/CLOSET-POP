@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { privateMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { RequireLogin } from "@/components/auth/RequireLogin";
 import { PostForm } from "@/components/community/PostForm";
 
-export const metadata: Metadata = { title: "글쓰기 — AI CLOSET", robots: { index: false } };
+export const metadata: Metadata = privateMetadata("글쓰기");
 
 export default function NewPostPage() {
   return (

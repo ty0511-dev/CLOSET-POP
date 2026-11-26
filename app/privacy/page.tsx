@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL, OPERATOR_NAME } from "@/app/site";
 import { DocPage } from "@/components/layout/DocPage";
 
-export const metadata: Metadata = { title: "개인정보처리방침 — AI CLOSET", alternates: { canonical: "/privacy" } };
+export const metadata: Metadata = pageMetadata({ title: "개인정보처리방침", description: "AI CLOSET이 수집하는 개인정보 항목, 이용 목적, 보유 기간, 처리 위탁과 이용자의 권리를 안내합니다.", path: "/privacy" });
 
 export default function PrivacyPage() {
   return (
@@ -12,7 +13,7 @@ export default function PrivacyPage() {
         <ul>
           <li>이메일 가입: 이메일, 닉네임, 비밀번호(암호화되어 저장되며 운영자도 볼 수 없음)</li>
           <li>간편 로그인(Google·카카오): 계정 식별값, 이메일(제공 시), 프로필 사진(제공 시), 닉네임</li>
-          <li>이용 중 생성: 등록한 옷 사진과 정보, 착용 기록, 저장한 코디, 게시글·댓글, 포인트 내역, 여행 일정, 중고마켓 판매글·찜·채팅 메시지</li>
+          <li>이용 중 생성: 등록한 옷 사진과 정보, 착용 기록, 저장한 코디, 게시글·댓글, 포인트 내역, 여행 일정, 중고마켓 판매글·찜·채팅 메시지, 주문·결제 내역(금액·결제 수단·승인 시각)</li>
         </ul>
       </section>
       <section>
@@ -32,6 +33,7 @@ export default function PrivacyPage() {
         <ul>
           <li>Supabase Inc. — 회원 인증, 데이터·사진 저장 (서버 위치: 싱가포르)</li>
           <li>Google LLC (Gemini API) — AI 기능 이용 시 사진·입력 내용 분석 (미국). 무료 등급을 이용하는 동안에는 전송된 내용이 Google의 서비스 개선에 활용될 수 있습니다. AI 기능을 쓰지 않으면 전송되지 않습니다.</li>
+          <li>(주)토스페이먼츠 — 중고마켓 구매 시 결제 처리 (주문번호·금액·상품명, 결제창에 입력한 정보). 현재 테스트 결제로 운영되어 실제 결제는 일어나지 않습니다.</li>
           <li>Open-Meteo — 여행 날씨 조회 시 여행지 좌표만 전송 (개인정보 미포함)</li>
         </ul>
       </section>

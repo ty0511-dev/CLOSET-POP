@@ -109,3 +109,13 @@ export async function deleteAccount(input: { password?: string; confirm?: string
   await supabaseBrowser().auth.signOut({ scope: "local" });
   return ok(undefined);
 }
+
+/** 비밀번호 변경 (이메일 회원) — 현재 비밀번호를 먼저 확인한다 */
+export async function changePassword(email: string, current: string, next: string): Promise<Result> {
+  const supabase = supabaseBrowser();
+  const { error: e1 } = await supabase.auth.signInWithPassword({ email, password: current });
+  if (e1) return fail("현재 비밀번호가 맞지 않아요.");
+  if (current === next) return fail("새 비밀번호가 지금 비밀번호와 같아요.");
+  const { error } = await supabase.auth.updateUser({ password: next });
+  return error ? fail(authMessage(error)) : ok(undefined);
+}

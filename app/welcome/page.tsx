@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
+import { privateMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { WelcomeForm } from "@/components/auth/WelcomeForm";
 
-export const metadata: Metadata = {
-  title: "가입 마무리 — AI CLOSET",
-  robots: { index: false },
-};
+export const metadata: Metadata = privateMetadata("가입 마무리");
 
 export default function WelcomePage() {
   return (

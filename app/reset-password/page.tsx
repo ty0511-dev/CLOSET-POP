@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
+import { privateMetadata } from "@/lib/seo";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { ResetPasswordForm } from "@/components/auth/PasswordForms";
 
-export const metadata: Metadata = {
-  title: "비밀번호 재설정 — AI CLOSET",
-  robots: { index: false },
-};
+export const metadata: Metadata = privateMetadata("비밀번호 재설정");
 
 export default function ResetPasswordPage() {
   return (

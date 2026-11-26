@@ -67,6 +67,8 @@ export interface ListingDetailData {
   /** 판매자에게만: 이 글로 대화한 사람 (판매 완료 시 구매자로 고를 수 있다) */
   chatters: { chatId: string; user: Author }[];
   others: Listing[];
+  /** 결제로 판매된 경우의 주문 (구매자·판매자에게만 보인다) */
+  order: PaidOrder | null;
 }
 
 export async function fetchListing(id: string): Promise<Result<ListingDetailData | null>> {
@@ -76,10 +78,11 @@ export async function fetchListing(id: string): Promise<Result<ListingDetailData
   if (!data) return ok(null);
   const l = data as Listing;
   const me = await myId();
-  const [chatsRes, othersRes, liked] = await Promise.all([
+  const [chatsRes, othersRes, liked, orderRes] = await Promise.all([
     me ? supabase.from("chats").select("id, buyer_id").eq("listing_id", id) : Promise.resolve({ data: [] as { id: string; buyer_id: string }[] }),
     supabase.from("listings").select(LISTING_COLS).eq("seller_id", l.seller_id).neq("id", id).neq("status", "sold").order("created_at", { ascending: false }).limit(4),
     likedSet([id]),
+    me ? supabase.from("market_orders").select("id, buyer_id, amount, method, approved_at").eq("listing_id", id).eq("status", "paid").maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const chats = (chatsRes.data ?? []) as { id: string; buyer_id: string }[];
   const people = await profilesOf([l.seller_id, l.buyer_id, ...chats.map((c) => c.buyer_id)]);
@@ -93,6 +96,7 @@ export async function fetchListing(id: string): Promise<Result<ListingDetailData
     myChatId: !isSeller ? chats.find((c) => c.buyer_id === me)?.id ?? null : null,
     chatters: isSeller ? chats.flatMap((c) => (people.get(c.buyer_id) ? [{ chatId: c.id, user: people.get(c.buyer_id)! }] : [])) : [],
     others: (othersRes.data ?? []) as Listing[],
+    order: (orderRes.data as PaidOrder | null) ?? null,
   });
 }
 
@@ -301,4 +305,80 @@ export function subscribeMessages(chatId: string, onMessage: (m: ChatMessage) =>
   return () => {
     supabase.removeChannel(channel);
   };
+}
+
+// ---------------------------------------------------------------------------
+// 구매하기 — 토스페이먼츠 결제창 (테스트 키면 실제 돈이 나가지 않는다)
+// ---------------------------------------------------------------------------
+
+export interface PaidOrder {
+  id: string;
+  buyer_id: string;
+  amount: number;
+  method: string | null;
+  approved_at: string | null;
+}
+
+type TossWindow = {
+  TossPayments?: (clientKey: string) => {
+    payment: (o: { customerKey: string }) => {
+      requestPayment: (o: Record<string, unknown>) => Promise<void>;
+    };
+  };
+};
+
+function loadTossSdk(): Promise<NonNullable<TossWindow["TossPayments"]>> {
+  const w = window as unknown as TossWindow;
+  if (w.TossPayments) return Promise.resolve(w.TossPayments);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://js.tosspayments.com/v2/standard";
+    s.onload = () => (w.TossPayments ? resolve(w.TossPayments) : reject(new Error("sdk")));
+    s.onerror = () => reject(new Error("sdk"));
+    document.head.appendChild(s);
+  });
+}
+
+/** 주문을 만들고 토스 결제창을 연다. 결제를 마치면 서버(/api/market/pay/confirm)가 승인 후 상품 페이지로 돌려보낸다 */
+export async function startPayment(listingId: string): Promise<Result> {
+  const clientKey = process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY;
+  if (!clientKey) return fail("결제 기능이 아직 연결되지 않았어요.");
+  let ready: { orderId: string; amount: number; orderName: string; customerKey: string; customerEmail?: string };
+  try {
+    const res = await fetch("/api/market/pay/ready", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ listingId }) });
+    const body = (await res.json().catch(() => ({}))) as typeof ready & { error?: string };
+    if (!res.ok) return fail(body.error ?? "결제를 준비하지 못했어요.");
+    ready = body;
+  } catch {
+    return fail("서버에 연결하지 못했어요.");
+  }
+  try {
+    const TossPayments = await loadTossSdk();
+    const payment = TossPayments(clientKey).payment({ customerKey: ready.customerKey });
+    const origin = window.location.origin;
+    await payment.requestPayment({
+      method: "CARD",
+      amount: { currency: "KRW", value: ready.amount },
+      orderId: ready.orderId,
+      orderName: ready.orderName,
+      successUrl: `${origin}/api/market/pay/confirm`,
+      failUrl: `${origin}/api/market/pay/fail?order=${ready.orderId}`,
+      ...(ready.customerEmail ? { customerEmail: ready.customerEmail } : {}),
+    });
+    return ok(undefined); // 보통 여기 오기 전에 결제창으로 이동한다
+  } catch (e) {
+    const code = (e as { code?: string }).code;
+    if (code === "USER_CANCEL" || code === "PAY_PROCESS_CANCELED") return fail("결제를 취소했어요.");
+    return fail("결제창을 열지 못했어요. 잠시 후 다시 시도해 주세요.");
+  }
+}
+
+export async function cancelPayment(orderId: string): Promise<Result> {
+  try {
+    const res = await fetch("/api/market/pay/cancel", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ orderId }) });
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    return res.ok ? ok(undefined) : fail(body.error ?? "결제를 취소하지 못했어요.");
+  } catch {
+    return fail("서버에 연결하지 못했어요.");
+  }
 }
