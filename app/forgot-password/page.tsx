@@ -3,7 +3,7 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { ForgotPasswordForm } from "@/components/auth/PasswordForms";
 
 export const metadata: Metadata = {
-  title: "비밀번호 찾기 — CAPSULE POP",
+  title: "비밀번호 찾기 — AI CLOSET",
   robots: { index: false },
 };
 

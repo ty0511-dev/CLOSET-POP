@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { TradeDetail } from "@/components/market/TradeDetail";
+import { ListingDetail } from "@/components/market/ListingDetail";
 
-export const metadata: Metadata = {
-  title: "교환글 — CAPSULE POP 교환마켓",
-  robots: { index: false },
-};
+export const metadata: Metadata = { title: "상품 — AI CLOSET 중고마켓" };
 
-export default async function MarketDetailPage({ params }: PageProps<"/market/[id]">) {
+export default async function ListingPage({ params }: PageProps<"/market/[id]">) {
   const { id } = await params;
-  return <TradeDetail id={id} />;
+  return <ListingDetail id={id} />;
 }

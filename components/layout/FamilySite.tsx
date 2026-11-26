@@ -41,7 +41,7 @@ export function FamilySite() {
                 href={s.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block px-4 py-2.5 text-[13px] text-ink hover:bg-ivory"
+                className="block px-4 py-2.5 text-[13px] text-ink hover:bg-mist"
                 onClick={() => setOpen(false)}
               >
                 {s.name}
@@ -55,7 +55,7 @@ export function FamilySite() {
         aria-expanded={open}
         aria-controls="family-site-list"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between rounded-lg border border-line bg-white px-4 py-2.5 font-display text-[13px] font-semibold tracking-wide text-ink hover:border-sub"
+        className="flex w-full items-center justify-between rounded-lg border border-line bg-white px-4 py-2.5 font-display text-[13px] font-semibold tracking-wide text-ink hover:border-ink"
       >
         FAMILY SITE
         <svg

@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // 로그인한 회원만 접근할 수 있는 경로
-const PROTECTED = ["/mypage", "/collection", "/shipping", "/points", "/notifications", "/wishlist", "/market/new", "/draw"];
+const PROTECTED = ["/closet", "/stylist", "/me", "/community/new", "/welcome", "/market/new", "/market/me", "/market/chats"];
 
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -27,10 +27,9 @@ export async function proxy(request: NextRequest) {
   const user = data?.claims?.sub ?? null;
 
   const { pathname, search } = request.nextUrl;
-  // 로그인한 회원이 로그인·회원가입 페이지로 오면 홈으로
   if (user && (pathname === "/login" || pathname === "/signup")) {
     const home = request.nextUrl.clone();
-    home.pathname = "/";
+    home.pathname = "/closet";
     home.search = "";
     return NextResponse.redirect(home);
   }
@@ -44,5 +43,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|icon.svg|favicon.ico|robots.txt|sitemap.xml|rss.xml|ads.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|txt|xml)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|icon.svg|favicon.ico|robots.txt|sitemap.xml|.*\.(?:svg|png|jpg|jpeg|gif|webp|txt|xml)$).*)"],
 };

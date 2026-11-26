@@ -1,18 +1,15 @@
 @import "tailwindcss";
 
-/* CAPSULE POP 디자인 토큰 — 버터 옐로가 유일한 포인트 컬러 */
+/* AI CLOSET 디자인 토큰 — 흑백 미니멀. 색은 옷 사진이 담당하고, 화면은 검정·흰색·회색만 쓴다. */
 @theme {
   --color-white: #ffffff;
-  --color-ivory: #faf8f3;
-  --color-butter: #ffd76a;
-  --color-butter-deep: #f5c84c;
-  --color-butter-soft: #fff4d1;
-  --color-ink: #292b30;
-  --color-sub: #858585;
-  --color-line: #eeeeee;
+  --color-ink: #111111;
+  --color-sub: #6f6f6f;
+  --color-mute: #a3a3a3;
+  --color-line: #e6e6e6;
+  --color-mist: #f5f5f5;
   --font-sans: var(--font-noto), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-display: var(--font-fredoka), var(--font-noto), sans-serif;
-  --radius-card: 1.25rem;
+  --font-display: var(--font-inter-tight), var(--font-noto), sans-serif;
 }
 
 html {
@@ -29,11 +26,10 @@ body {
 }
 
 ::selection {
-  background: var(--color-butter);
-  color: var(--color-ink);
+  background: var(--color-ink);
+  color: #ffffff;
 }
 
-/* 가로 스크롤 목록의 스크롤바 숨김 */
 .no-scrollbar {
   scrollbar-width: none;
 }
@@ -42,6 +38,6 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-butter-deep);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }

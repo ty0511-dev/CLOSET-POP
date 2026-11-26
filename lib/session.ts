@@ -1,31 +1,28 @@
 "use client";
-// Supabase 로그인 세션을 화면 전체에 공유한다.
+// Supabase 로그인 세션과 내 프로필을 화면 전체에 공유한다.
 import { useSyncExternalStore } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { attachUser, detachUser } from "./engine";
-import { commit } from "./store";
 import { supabaseBrowser } from "./supabase/client";
 import { isSupabaseConfigured } from "./supabase/env";
 
 export interface Profile {
   id: string;
-  nickname: string;
+  nickname: string | null;
   avatar_url: string | null;
-  interests: string[];
+  onboarded: boolean;
+  points: number;
   marketing_opt_in: boolean;
-  marketing_opt_in_at: string | null;
   created_at: string;
-  updated_at: string;
 }
 
 export interface SessionState {
   status: "loading" | "ready" | "disabled";
-  user: { id: string; email: string; emailConfirmed: boolean; createdAt: string } | null;
+  user: { id: string; email: string; provider: string; createdAt: string } | null;
   profile: Profile | null;
 }
 
-const KEEP_KEY = "cp-keep-login"; // "0"이면 브라우저를 닫을 때 로그아웃
-const ALIVE_KEY = "cp-session-alive";
+const KEEP_KEY = "ac-keep-login"; // "0"이면 브라우저를 닫을 때 로그아웃
+const ALIVE_KEY = "ac-session-alive";
 
 const LOADING: SessionState = { status: "loading", user: null, profile: null };
 let state: SessionState = isSupabaseConfigured ? LOADING : { status: "disabled", user: null, profile: null };
@@ -35,24 +32,15 @@ let started = false;
 function set(next: SessionState) {
   state = next;
   listeners.forEach((l) => l());
-  // 브라우저 데이터(찜·알림 등)를 회원별로 분리
-  if (next.status !== "ready") return;
-  if (next.user && next.profile) {
-    const { id, email } = next.user;
-    const nickname = next.profile.nickname;
-    commit((db) => ({ db: attachUser(db, { id, email, nickname }), value: undefined }));
-  } else if (!next.user) {
-    commit((db) => ({ db: detachUser(db), value: undefined }));
-  }
 }
 
 async function load(session: Session | null) {
   if (!session) return set({ status: "ready", user: null, profile: null });
   const u = session.user;
-  const { data } = await supabaseBrowser().from("profiles").select("*").eq("id", u.id).maybeSingle<Profile>();
+  const { data } = await supabaseBrowser().from("profiles").select("id, nickname, avatar_url, onboarded, points, marketing_opt_in, created_at").eq("id", u.id).maybeSingle<Profile>();
   set({
     status: "ready",
-    user: { id: u.id, email: u.email ?? "", emailConfirmed: Boolean(u.email_confirmed_at), createdAt: u.created_at },
+    user: { id: u.id, email: u.email ?? "", provider: String(u.app_metadata?.provider ?? "email"), createdAt: u.created_at },
     profile: data ?? null,
   });
 }
@@ -62,7 +50,6 @@ function start() {
   started = true;
   const supabase = supabaseBrowser();
   supabase.auth.getSession().then(async ({ data }) => {
-    // '로그인 상태 유지'를 끈 경우: 새 브라우저 세션이면 로그아웃
     try {
       if (data.session && localStorage.getItem(KEEP_KEY) === "0" && !sessionStorage.getItem(ALIVE_KEY)) {
         await supabase.auth.signOut();
@@ -89,13 +76,18 @@ export function setKeepLogin(keep: boolean) {
   }
 }
 
-/** 프로필을 수정한 뒤 다시 불러온다 */
+/** 프로필·포인트가 바뀐 뒤 다시 불러온다 */
 export async function refreshSession() {
   const { data } = await supabaseBrowser().auth.getSession();
   await load(data.session);
 }
 
-const SERVER: SessionState = LOADING;
+/** 활동 후 포인트를 다시 읽고, 실제로 적립된 만큼을 돌려준다 (한도·중복이면 0) */
+export async function refreshPoints(): Promise<number> {
+  const before = state.profile?.points ?? 0;
+  await refreshSession();
+  return Math.max(0, (state.profile?.points ?? 0) - before);
+}
 
 export function useSession(): SessionState {
   return useSyncExternalStore(
@@ -105,6 +97,6 @@ export function useSession(): SessionState {
       return () => listeners.delete(l);
     },
     () => state,
-    () => SERVER,
+    () => LOADING,
   );
 }

@@ -3,7 +3,7 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { ResetPasswordForm } from "@/components/auth/PasswordForms";
 
 export const metadata: Metadata = {
-  title: "비밀번호 재설정 — CAPSULE POP",
+  title: "비밀번호 재설정 — AI CLOSET",
   robots: { index: false },
 };
 

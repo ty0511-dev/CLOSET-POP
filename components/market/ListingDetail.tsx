@@ -1,0 +1,211 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { ArrowLeft, MessageCircle, Pencil, Shirt, Trash2 } from "lucide-react";
+import { categoryLabel } from "@/lib/closet-meta";
+import { timeAgo } from "@/lib/community";
+import { deleteListing, fetchListing, openChat, setListingStatus, type ListingDetailData } from "@/lib/market";
+import { conditionLabel, STATUS, statusLabel, won, type ListingStatus } from "@/lib/market-meta";
+import { useSession } from "@/lib/session";
+import { toast } from "@/lib/toast";
+import { Avatar } from "@/components/layout/Header";
+import { Banner, Button, Container, Empty, LinkButton, Spinner } from "@/components/ui";
+import { EditListing } from "./ListingForm";
+import { LikeButton, ListingCard, ListingImage, StatusPill } from "./MarketBits";
+
+export function ListingDetail({ id }: { id: string }) {
+  const router = useRouter();
+  const session = useSession();
+  const [data, setData] = useState<ListingDetailData | null | undefined>(undefined);
+  const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [soldPick, setSoldPick] = useState(false);
+  const [buyer, setBuyer] = useState<string>("");
+
+  const load = useCallback(() => fetchListing(id).then((r) => (r.ok ? setData(r.value) : setError(r.error))), [id]);
+  const ready = session.status !== "loading";
+  useEffect(() => {
+    if (ready) load();
+  }, [ready, load]);
+
+  if (error) return <Container className="pt-10"><Banner tone="error">{error}</Banner></Container>;
+  if (data === undefined) return <Spinner />;
+  if (data === null) return <Empty title="상품을 찾을 수 없어요" desc="삭제되었거나 주소가 잘못되었어요." action={<LinkButton href="/market">중고마켓으로</LinkButton>} />;
+
+  const { listing: l, seller, chatters, others } = data;
+  const mine = data.me === l.seller_id;
+
+  if (editing) {
+    return (
+      <EditListing
+        listing={l}
+        onDone={(u) => {
+          setEditing(false);
+          if (u) setData({ ...data, listing: u });
+        }}
+      />
+    );
+  }
+
+  const changeStatus = async (s: ListingStatus, buyerId: string | null = null) => {
+    setBusy(s);
+    const r = await setListingStatus(l.id, s, buyerId);
+    setBusy(null);
+    if (!r.ok) return toast(r.error, "error");
+    setSoldPick(false);
+    toast(`${statusLabel(s)}(으)로 바꿨어요${l.cloth_id ? " · 옷장에도 반영됐어요" : ""}`);
+    load();
+  };
+
+  const chat = async () => {
+    if (!session.user) {
+      toast("로그인하면 판매자와 채팅할 수 있어요");
+      return router.push(`/login?next=/market/${l.id}`);
+    }
+    if (data.myChatId) return router.push(`/market/chats/${data.myChatId}`);
+    setBusy("chat");
+    const r = await openChat(l.id);
+    setBusy(null);
+    if (!r.ok) return toast(r.error, "error");
+    router.push(`/market/chats/${r.value}`);
+  };
+
+  const info: [string, string][] = [
+    ["상품 상태", conditionLabel(l.condition)],
+    ["사이즈", l.size || "—"],
+    ["카테고리", categoryLabel(l.category)],
+  ];
+
+  return (
+    <Container className="pt-8 md:pt-12">
+      <Link href="/market" className="inline-flex items-center gap-1.5 text-sm text-sub hover:text-ink"><ArrowLeft size={16} /> 중고마켓</Link>
+
+      <div className="mt-6 grid gap-10 lg:grid-cols-[480px_1fr]">
+        <ListingImage l={l} className="rounded-3xl" />
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusPill status={l.status} />
+            <span className="text-sm text-sub">{categoryLabel(l.category)} · {timeAgo(l.created_at)}</span>
+          </div>
+          <h1 className="mt-2 text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">{l.title}</h1>
+          <p className="mt-2 font-display text-[28px] font-bold">{won(l.price)}</p>
+          <p className="mt-1 text-sm text-sub">찜 {l.like_count} · 채팅 {l.chat_count}</p>
+
+          <dl className="mt-6 divide-y divide-line border-y border-line">
+            {info.map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[88px_1fr] gap-4 py-3.5 text-[15px]">
+                <dt className="text-sub">{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+
+          {/* 판매자 */}
+          <Link href={`/market/seller/${l.seller_id}`} className="mt-6 flex items-center gap-3 rounded-2xl p-3 ring-1 ring-line hover:ring-ink">
+            <Avatar url={seller?.avatar_url ?? null} size={40} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-bold">{seller?.nickname ?? "알 수 없음"}</span>
+              <span className="block text-xs text-sub">판매자 상품 모두 보기</span>
+            </span>
+          </Link>
+
+          {l.status === "sold" && (data.buyer || data.me === l.buyer_id) && (mine || data.me === l.buyer_id) && (
+            <p className="mt-4 rounded-xl bg-mist px-4 py-3 text-sm">
+              {data.me === l.buyer_id ? "내가 구매한 상품이에요." : `${data.buyer?.nickname ?? "구매자"}님에게 판매했어요.`}
+              {l.sold_at && <span className="ml-1 text-sub">({new Date(l.sold_at).toLocaleDateString("ko-KR")})</span>}
+            </p>
+          )}
+
+          {/* 구매자 쪽 버튼 */}
+          {!mine && (
+            <div className="mt-6 flex gap-2">
+              <LikeButton key={String(data.liked)} id={l.id} liked={data.liked} count={l.like_count} loggedIn={Boolean(session.user)} />
+              <Button className="flex-1" busy={busy === "chat"} disabled={l.status === "sold" && !data.myChatId} onClick={chat}>
+                {busy !== "chat" && <MessageCircle size={18} />}
+                {data.myChatId ? "채팅 이어가기" : l.status === "sold" ? "판매 완료된 상품" : "판매자와 채팅하기"}
+              </Button>
+            </div>
+          )}
+
+          {/* 판매자 관리 */}
+          {mine && (
+            <div className="mt-6 rounded-2xl bg-mist p-5">
+              <p className="text-sm font-bold">판매 상태</p>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {STATUS.map((s) => (
+                  <Button
+                    key={s.key}
+                    size="sm"
+                    variant={l.status === s.key ? "solid" : "line"}
+                    busy={busy === s.key}
+                    disabled={l.status === s.key && s.key !== "sold"}
+                    onClick={() => (s.key === "sold" ? setSoldPick(true) : changeStatus(s.key))}
+                  >
+                    {s.label}
+                  </Button>
+                ))}
+              </div>
+              {soldPick && (
+                <div className="mt-4 rounded-xl bg-white p-4">
+                  <p className="text-sm font-bold">누구에게 팔았나요?</p>
+                  <p className="mt-0.5 text-xs text-sub">고른 사람의 ‘구매 내역’에 이 상품이 표시돼요.</p>
+                  <select value={buyer} onChange={(e) => setBuyer(e.target.value)} aria-label="구매자" className="mt-3 h-11 w-full rounded-xl bg-white px-3 text-sm ring-1 ring-line">
+                    <option value="">채팅 밖에서 거래했어요 (구매자 선택 안 함)</option>
+                    {chatters.map((c) => <option key={c.user.id} value={c.user.id}>{c.user.nickname ?? "알 수 없음"}</option>)}
+                  </select>
+                  <div className="mt-3 flex gap-2">
+                    <Button size="sm" busy={busy === "sold"} onClick={() => changeStatus("sold", buyer || null)}>판매 완료로 바꾸기</Button>
+                    <Button size="sm" variant="ghost" onClick={() => setSoldPick(false)}>취소</Button>
+                  </div>
+                </div>
+              )}
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button size="sm" variant="line" onClick={() => setEditing(true)}><Pencil size={14} /> 수정</Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="bg-white"
+                  busy={busy === "delete"}
+                  onClick={async () => {
+                    if (!confirm(`'${l.title}' 판매글을 삭제할까요?${l.chat_count ? "\n채팅 내용도 함께 지워져요." : ""}${l.cloth_id ? "\n옷장의 옷은 그대로 남고 판매 표시만 사라져요." : ""}`)) return;
+                    setBusy("delete");
+                    const r = await deleteListing(l);
+                    setBusy(null);
+                    if (!r.ok) return toast(r.error, "error");
+                    toast("판매글을 삭제했어요");
+                    router.push("/market/me");
+                  }}
+                >
+                  {busy !== "delete" && <Trash2 size={14} />} 삭제
+                </Button>
+                {l.chat_count > 0 && <LinkButton href="/market/chats" size="sm" variant="ghost" className="bg-white"><MessageCircle size={14} /> 채팅 {l.chat_count}개</LinkButton>}
+                {l.cloth_id && <LinkButton href={`/closet/${l.cloth_id}`} size="sm" variant="ghost" className="bg-white"><Shirt size={14} /> 옷장의 옷</LinkButton>}
+              </div>
+            </div>
+          )}
+
+          {l.description && (
+            <div className="mt-8">
+              <p className="text-sm font-bold">상품 설명</p>
+              <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed">{l.description}</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {others.length > 0 && (
+        <section className="mt-14 border-t border-line pt-8">
+          <div className="flex items-end justify-between">
+            <h2 className="text-lg font-bold">{seller?.nickname ?? "판매자"}님의 다른 상품</h2>
+            <Link href={`/market/seller/${l.seller_id}`} className="text-sm font-bold underline-offset-4 hover:underline">전체 보기</Link>
+          </div>
+          <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
+            {others.map((o) => <li key={o.id}><ListingCard l={o} /></li>)}
+          </ul>
+        </section>
+      )}
+    </Container>
+  );
+}

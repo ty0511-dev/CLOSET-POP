@@ -3,13 +3,13 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { MailCheck } from "lucide-react";
-import {
-  checkEmailAvailable, checkNicknameAvailable, EMAIL_RE, resendConfirmation, safeNext, signUp,
-  validateNickname, validatePassword,
-} from "@/lib/auth";
+import { checkEmailAvailable, checkNicknameAvailable, EMAIL_RE, resendConfirmation, safeNext, signUp, validateNickname, validatePassword } from "@/lib/auth";
 import { useSession } from "@/lib/session";
 import { toast } from "@/lib/toast";
-import { Banner, Field, NotConfigured, PrimaryButton, SideButton } from "./AuthShell";
+import { Banner, Button, Field, SideButton } from "@/components/ui";
+import { NotConfigured } from "./AuthShell";
+import { Consents, NO_AGREE } from "./Consents";
+import { SocialButtons } from "./SocialButtons";
 
 type Key = "email" | "nickname" | "password" | "confirm" | "terms" | "privacy" | "form";
 type Check = { value: string; ok: boolean } | null;
@@ -19,7 +19,7 @@ export function SignupForm() {
   const next = safeNext(useSearchParams().get("next"));
   const session = useSession();
   const [f, setF] = useState({ email: "", nickname: "", password: "", confirm: "" });
-  const [agree, setAgree] = useState({ terms: false, privacy: false, marketing: false });
+  const [agree, setAgree] = useState(NO_AGREE);
   const [errors, setErrors] = useState<Partial<Record<Key, string>>>({});
   const [emailCheck, setEmailCheck] = useState<Check>(null);
   const [nickCheck, setNickCheck] = useState<Check>(null);
@@ -30,36 +30,33 @@ export function SignupForm() {
   if (session.user) {
     return (
       <Banner>
-        이미 {session.profile?.nickname ?? session.user.email}님으로 로그인되어 있어요.{" "}
-        <Link href="/mypage" className="font-bold underline">마이페이지로 가기</Link>
+        이미 로그인되어 있어요. <Link href="/closet" className="font-bold underline">내 옷장으로 가기</Link>
       </Banner>
     );
   }
 
-  // 인증 메일 발송 완료 화면
   if (sentTo) {
     return (
       <div className="space-y-5">
-        <div className="rounded-[22px] bg-butter-soft p-6 text-center">
+        <div className="rounded-2xl bg-mist p-6 text-center">
           <MailCheck className="mx-auto" size={36} />
-          <p className="mt-3 text-lg font-bold">가입 신청이 완료되었어요!</p>
-          <p className="mt-2 text-sm leading-relaxed text-ink/70">
-            <b className="text-ink">{sentTo}</b>로 인증 메일을 보냈어요.
+          <p className="mt-3 text-lg font-bold">인증 메일을 보냈어요</p>
+          <p className="mt-2 text-sm leading-relaxed text-sub">
+            <b className="text-ink">{sentTo}</b>로 보낸 메일의 링크를 누르면
             <br />
-            메일의 링크를 누르면 가입이 완료되고 바로 로그인돼요.
+            가입이 완료되고 바로 로그인돼요.
           </p>
         </div>
-        <p className="text-center text-xs text-sub">메일이 오지 않았다면 스팸함을 확인하거나 다시 보내 주세요.</p>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          className="w-full"
           onClick={async () => {
             const r = await resendConfirmation(sentTo);
             toast(r.ok ? "인증 메일을 다시 보냈어요" : r.error, r.ok ? "info" : "error");
           }}
-          className="h-12 w-full rounded-full bg-ivory text-[15px] font-medium hover:bg-butter-soft"
         >
           인증 메일 다시 보내기
-        </button>
+        </Button>
       </div>
     );
   }
@@ -68,7 +65,8 @@ export function SignupForm() {
     setF((p) => ({ ...p, [k]: e.target.value }));
     setErrors((p) => ({ ...p, [k]: undefined }));
   };
-  const allAgreed = agree.terms && agree.privacy && agree.marketing;
+  const emailOk = emailCheck?.ok && emailCheck.value === f.email.trim().toLowerCase();
+  const nickOk = nickCheck?.ok && nickCheck.value === f.nickname.trim();
 
   const doEmailCheck = async () => {
     if (!EMAIL_RE.test(f.email.trim())) return setErrors((p) => ({ ...p, email: "올바른 이메일 주소를 입력해 주세요." }));
@@ -85,8 +83,6 @@ export function SignupForm() {
     setNickCheck({ value: f.nickname.trim(), ok: r.value });
     if (!r.value) setErrors((p) => ({ ...p, nickname: "이미 사용 중인 닉네임이에요." }));
   };
-  const emailOk = emailCheck?.ok && emailCheck.value === f.email.trim().toLowerCase();
-  const nickOk = nickCheck?.ok && nickCheck.value === f.nickname.trim();
 
   const validate = () => {
     const e: Partial<Record<Key, string>> = {};
@@ -105,94 +101,57 @@ export function SignupForm() {
   };
 
   return (
-    <form
-      noValidate
-      className="space-y-5"
-      onSubmit={async (ev) => {
-        ev.preventDefault();
-        const e = validate();
-        setErrors(e);
-        if (Object.keys(e).length) return;
-        setBusy(true);
-        const r = await signUp({ email: f.email, password: f.password, nickname: f.nickname, interests: [], marketing: agree.marketing, avatar: null });
-        setBusy(false);
-        if (!r.ok) {
-          const key: Key = r.error.includes("이메일") ? "email" : r.error.includes("닉네임") ? "nickname" : r.error.includes("비밀번호") ? "password" : "form";
-          return setErrors({ [key]: r.error });
-        }
-        if (r.value.signedIn) {
-          toast("가입이 완료되었어요. 환영해요!");
-          router.replace("/");
-        } else {
-          setSentTo(f.email.trim());
-        }
-      }}
-    >
-      <Field
-        label="이메일" required type="email" autoComplete="email" placeholder="example@email.com" value={f.email}
-        onChange={(e) => { set("email")(e); setEmailCheck(null); }}
-        error={errors.email} success={emailOk ? "사용할 수 있는 이메일이에요." : null} hint="로그인 아이디로 사용돼요."
-        action={<SideButton onClick={doEmailCheck}>중복 확인</SideButton>}
-      />
-      <Field
-        label="닉네임" required autoComplete="nickname" placeholder="2~12자 (한글·영문·숫자·_)" maxLength={12} value={f.nickname}
-        onChange={(e) => { set("nickname")(e); setNickCheck(null); }}
-        error={errors.nickname} success={nickOk ? "사용할 수 있는 닉네임이에요." : null} hint="교환마켓과 마이페이지에 표시돼요."
-        action={<SideButton onClick={doNickCheck}>중복 확인</SideButton>}
-      />
-      <Field label="비밀번호" required type="password" autoComplete="new-password" placeholder="영문+숫자 포함 8자 이상" value={f.password} onChange={set("password")} error={errors.password} />
-      <Field label="비밀번호 확인" required type="password" autoComplete="new-password" placeholder="비밀번호를 한 번 더 입력" value={f.confirm} onChange={set("confirm")} error={errors.confirm} success={f.confirm && f.confirm === f.password ? "비밀번호가 일치해요." : null} />
-
-      {/* 약관 동의 */}
-      <fieldset className="rounded-[20px] ring-1 ring-line">
-        <legend className="sr-only">약관 동의</legend>
-        <label className="flex cursor-pointer items-center gap-3 border-b border-line px-5 py-4">
-          <input type="checkbox" checked={allAgreed} onChange={(e) => {
-            const v = e.target.checked;
-            setAgree({ terms: v, privacy: v, marketing: v });
-            setErrors((p) => ({ ...p, terms: undefined, privacy: undefined }));
-          }} className="h-5 w-5 accent-[#F5C84C]" />
-          <span className="text-[15px] font-bold">전체 동의</span>
-        </label>
-        <div className="space-y-3 px-5 py-4 text-sm">
-          {([
-            ["terms", "[필수] 이용약관 동의", "/terms"],
-            ["privacy", "[필수] 개인정보 수집 및 이용 동의", "/privacy"],
-            ["marketing", "[선택] 마케팅 정보 수신 동의", null],
-          ] as const).map(([k, label, href]) => (
-            <div key={k}>
-              <div className="flex items-center justify-between gap-3">
-                <label className="flex cursor-pointer items-center gap-3">
-                  <input type="checkbox" checked={agree[k]} onChange={(e) => {
-                    setAgree((p) => ({ ...p, [k]: e.target.checked }));
-                    setErrors((p) => ({ ...p, [k]: undefined }));
-                  }} className="h-4.5 w-4.5 accent-[#F5C84C]" />
-                  <span className={k === "marketing" ? "text-ink/80" : ""}>{label}</span>
-                </label>
-                {href && (
-                  <Link href={href} target="_blank" className="shrink-0 text-xs text-sub underline underline-offset-2 hover:text-ink">
-                    전문 보기
-                  </Link>
-                )}
-              </div>
-              {k === "privacy" && (
-                <p className="ml-7.5 mt-1 text-xs leading-relaxed text-sub">수집 항목: 이메일, 닉네임, 비밀번호(암호화) · 선택(마이페이지에서 등록 시): 프로필 이미지 · 보유 기간: 회원 탈퇴 시까지</p>
-              )}
-              {k === "marketing" && <p className="ml-7.5 mt-1 text-xs text-sub">신규 가챠 오픈·이벤트 소식을 이메일로 받아요. 동의하지 않아도 가입할 수 있어요.</p>}
-              {k !== "marketing" && errors[k] && <p className="ml-7.5 mt-1 text-xs font-medium">⚠ {errors[k]}</p>}
-            </div>
-          ))}
-        </div>
-      </fieldset>
-
-      {errors.form && <Banner tone="error">{errors.form}</Banner>}
-      <PrimaryButton busy={busy}>{busy ? "가입 중…" : "회원가입"}</PrimaryButton>
+    <div className="space-y-5">
+      <form
+        noValidate
+        className="space-y-5"
+        onSubmit={async (ev) => {
+          ev.preventDefault();
+          const e = validate();
+          setErrors(e);
+          if (Object.keys(e).length) return;
+          setBusy(true);
+          const r = await signUp({ email: f.email, password: f.password, nickname: f.nickname, marketing: agree.marketing });
+          setBusy(false);
+          if (!r.ok) {
+            const key: Key = r.error.includes("이메일") ? "email" : r.error.includes("닉네임") ? "nickname" : r.error.includes("비밀번호") ? "password" : "form";
+            return setErrors({ [key]: r.error });
+          }
+          if (r.value.signedIn) {
+            toast("가입을 환영해요! 가입 포인트 100P가 적립됐어요");
+            router.replace(next === "/" ? "/closet" : next);
+          } else {
+            setSentTo(f.email.trim());
+          }
+        }}
+      >
+        <Field
+          label="이메일" required type="email" autoComplete="email" placeholder="example@email.com" value={f.email}
+          onChange={(e) => { set("email")(e); setEmailCheck(null); }}
+          error={errors.email} success={emailOk ? "사용할 수 있는 이메일이에요." : null}
+          action={<SideButton onClick={doEmailCheck}>중복 확인</SideButton>}
+        />
+        <Field
+          label="닉네임" required autoComplete="nickname" placeholder="2~12자 (한글·영문·숫자·_)" maxLength={12} value={f.nickname}
+          onChange={(e) => { set("nickname")(e); setNickCheck(null); }}
+          error={errors.nickname} success={nickOk ? "사용할 수 있는 닉네임이에요." : null} hint="커뮤니티에 표시돼요."
+          action={<SideButton onClick={doNickCheck}>중복 확인</SideButton>}
+        />
+        <Field label="비밀번호" required type="password" autoComplete="new-password" placeholder="영문+숫자 포함 8자 이상" value={f.password} onChange={set("password")} error={errors.password} />
+        <Field label="비밀번호 확인" required type="password" autoComplete="new-password" placeholder="비밀번호를 한 번 더 입력" value={f.confirm} onChange={set("confirm")} error={errors.confirm} success={f.confirm && f.confirm === f.password ? "비밀번호가 일치해요." : null} />
+        <Consents agree={agree} onChange={(a) => { setAgree(a); setErrors((p) => ({ ...p, terms: undefined, privacy: undefined })); }} errors={errors} />
+        {errors.form && <Banner tone="error">{errors.form}</Banner>}
+        <Button type="submit" busy={busy} className="w-full">
+          {busy ? "가입 중…" : "가입하기"}
+        </Button>
+      </form>
+      <SocialButtons next={next} />
       <p className="text-center text-sm text-sub">
         이미 계정이 있나요?{" "}
         <Link href={`/login${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-bold text-ink underline underline-offset-4">
           로그인
         </Link>
       </p>
-    </form>
+    </div>
   );
 }

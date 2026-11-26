@@ -1,27 +1,23 @@
 import Link from "next/link";
 import { CONTACT_EMAIL, OPERATOR_NAME, SITE_NAME } from "@/app/site";
-import { Logo } from "./Logo";
 import { FamilySite } from "./FamilySite";
 
 const COLUMNS = [
-  { title: "쇼핑", links: [["가챠샵", "/gacha"], ["신규 가챠", "/gacha?sort=new"], ["인기 가챠", "/gacha?sort=popular"]] },
-  { title: "내 정보", links: [["마이페이지", "/mypage"]] },
-  { title: "고객 지원", links: [["이용 가이드", "/guide"], ["자주 묻는 질문", "/faq"], ["서비스 소개", "/about"], ["문의하기", "/contact"]] },
+  { title: "서비스", links: [["내 옷장", "/closet"], ["중고마켓", "/market"], ["커뮤니티", "/community"]] },
+  { title: "AI 기능", links: [["코디 추천", "/stylist"], ["옷장 분석", "/closet/report"], ["살까 말까", "/stylist/buy"], ["여행 코디", "/stylist/travel"]] },
+  { title: "고객 지원", links: [["이용약관", "/terms"], ["개인정보처리방침", "/privacy"], ["문의하기", `mailto:${CONTACT_EMAIL}`]] },
 ];
 
 export function Footer() {
   return (
     // pb-20: 모바일 하단 메뉴(MobileNav)에 푸터 끝이 가리지 않도록
-    <footer className="mt-24 bg-ivory pb-20 lg:pb-0">
-      <div className="mx-auto grid max-w-[1320px] gap-10 px-4 py-14 md:px-8 lg:grid-cols-[1.4fr_2fr]">
+    <footer className="mt-24 bg-mist pb-20 md:pb-0">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 md:px-8 lg:grid-cols-[1.4fr_2fr]">
         <div>
-          <Logo />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-sub">
-            온라인으로 가챠를 뽑고, 나온 굿즈를 모아 보세요.
-          </p>
+          <Link href="/" className="font-display text-[19px] font-bold tracking-[0.18em]">AI CLOSET</Link>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-sub">가진 옷을 정리하고, 내 옷장 속 옷으로 오늘의 코디를 찾아보세요.</p>
           <p className="mt-4 text-xs leading-relaxed text-sub">
-            결제는 카카오페이 테스트 결제로 진행되어 실제 금액이 청구되지 않으며, 실물 상품 배송은 제공하지 않습니다.
-            등장하는 브랜드와 캐릭터는 CAPSULE POP이 직접 만든 가상의 IP입니다.
+            AI 분류·코디 추천은 참고용이며 정확하지 않을 수 있어요. AI 기능을 쓰면 올린 사진과 입력 내용이 답변 생성을 위해 AI 제공사(Google Gemini)로 전송돼요.
           </p>
         </div>
         <div className="grid grid-cols-3 gap-6">
@@ -30,10 +26,12 @@ export function Footer() {
               <h2 className="text-sm font-bold">{c.title}</h2>
               <ul className="mt-3 space-y-2">
                 {c.links.map(([label, href]) => (
-                  <li key={href}>
-                    <Link href={href} className="text-sm text-sub hover:text-ink">
-                      {label}
-                    </Link>
+                  <li key={label}>
+                    {href.startsWith("mailto:") ? (
+                      <a href={href} className="text-sm text-sub hover:text-ink">{label}</a>
+                    ) : (
+                      <Link href={href} className="text-sm text-sub hover:text-ink">{label}</Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -42,20 +40,16 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-[1320px] flex-col gap-6 px-4 py-6 text-xs text-sub sm:flex-row sm:items-end sm:justify-between md:px-8">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 text-xs text-sub sm:flex-row sm:items-end sm:justify-between md:px-8">
           <div className="space-y-2.5">
             <nav aria-label="사이트 정보" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
-              <Link href="/about" className="hover:text-ink">소개</Link>
-              <Link href="/contact" className="hover:text-ink">문의</Link>
               <Link href="/terms" className="hover:text-ink">이용약관</Link>
               <Link href="/privacy" className="font-bold text-ink hover:underline">개인정보처리방침</Link>
             </nav>
-            <p className="font-display text-sm font-semibold text-ink">{SITE_NAME}</p>
+            <p className="font-display text-sm font-semibold tracking-[0.12em] text-ink">{SITE_NAME}</p>
             <p>
               만든 사람 {OPERATOR_NAME}
-              <span className="mx-2 text-line">|</span>
-              2026 웹페이지 만들기 수업
-              <span className="mx-2 text-line">|</span>
+              <span className="mx-2 text-mute">|</span>
               이메일 <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-ink">{CONTACT_EMAIL}</a>
             </p>
             <p className="font-display">© 2026 {SITE_NAME}. All rights reserved.</p>
@@ -66,4 +60,3 @@ export function Footer() {
     </footer>
   );
 }
-//

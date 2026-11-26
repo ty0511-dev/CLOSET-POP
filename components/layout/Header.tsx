@@ -1,187 +1,131 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu, Search, User, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { BarChart3, Bookmark, LogOut, MessageCircle, Store, User } from "lucide-react";
+import { NAV } from "@/app/site";
 import { signOut } from "@/lib/auth";
 import { useSession } from "@/lib/session";
-import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
-import { won } from "@/lib/format";
-import { Logo } from "./Logo";
 
-// 아직 페이지가 없는 메뉴(브랜드·이벤트·찜·알림 등)는 페이지를 만든 뒤 다시 추가한다
-export const NAV = [
-  { href: "/gacha", label: "가챠" },
-  { href: "/kuji", label: "쿠지" },
-  { href: "/market", label: "교환마켓" },
-  { href: "/guide", label: "이용 가이드" },
-  { href: "/faq", label: "FAQ" },
-];
-
-function SearchForm({ className = "", autoFocus = false, onDone }: { className?: string; autoFocus?: boolean; onDone?: () => void }) {
-  const router = useRouter();
-  const [q, setQ] = useState("");
+export function Logo() {
   return (
-    <form
-      role="search"
-      className={`relative ${className}`}
-      onSubmit={(e) => {
-        e.preventDefault();
-        router.push(q.trim() ? `/gacha?q=${encodeURIComponent(q.trim())}` : "/gacha");
-        onDone?.();
-      }}
-    >
-      <input
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        autoFocus={autoFocus}
-        placeholder="원하는 가챠를 검색해 보세요"
-        aria-label="가챠 검색"
-        className="h-10 w-full rounded-full bg-ivory pl-4 pr-10 text-sm outline-none ring-butter-deep placeholder:text-sub focus:ring-2"
-      />
-      <button type="submit" aria-label="검색" className="absolute right-1 top-1 grid h-8 w-8 place-items-center rounded-full text-ink hover:bg-butter">
-        <Search size={17} />
-      </button>
-    </form>
+    <Link href="/" className="font-display text-[19px] font-bold tracking-[0.18em]" aria-label="AI CLOSET 홈">
+      AI CLOSET
+    </Link>
   );
+}
+
+export function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function Header() {
   const pathname = usePathname();
-  const { user: local } = useStore();
-  const session = useSession();
-  // 로그인 여부는 Supabase 세션, 포인트·알림은 회원별 브라우저 데이터
-  const user = session.user
-    ? { id: session.user.id, email: session.user.email, nickname: session.profile?.nickname ?? session.user.email.split("@")[0], points: local?.id === session.user.id ? local.points : 0 }
-    : null;
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [userMenu, setUserMenu] = useState(false);
-  const router = useRouter();
-  const handleLogout = async () => {
-    await signOut();
-    setUserMenu(false);
-    setMenuOpen(false);
-    toast("로그아웃했어요");
-    router.push("/");
-  };
-  const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const iconBtn = "relative grid h-10 w-10 place-items-center rounded-full text-ink transition-colors hover:bg-ivory";
-
   return (
-    <>
-      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-4 px-4 md:px-8 lg:gap-8">
-          <Logo />
-          <nav aria-label="주요 메뉴" className="hidden items-center gap-1 lg:flex">
-            {NAV.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                className={`rounded-full px-3.5 py-2 text-[15px] font-medium transition-colors ${active(n.href) ? "bg-butter text-ink" : "text-ink hover:bg-ivory"}`}
-              >
-                {n.label}
-              </Link>
-            ))}
-          </nav>
-          <SearchForm className="ml-auto hidden w-full max-w-[280px] lg:block" />
-          <div className="ml-auto flex items-center gap-0.5 lg:ml-0">
-            <button className={`${iconBtn} lg:hidden`} aria-label="검색 열기" onClick={() => setSearchOpen((v) => !v)}>
-              <Search size={20} />
-            </button>
-            {user ? (
-              <Link href="/mypage" className="mr-1 hidden h-9 items-center gap-1.5 rounded-full bg-butter-soft px-3.5 text-sm font-bold sm:flex" aria-label="보유 포인트">
-                <span className="grid h-4.5 w-4.5 place-items-center rounded-full bg-butter-deep font-display text-[10px] text-white">P</span>
-                {won(user.points)}
-              </Link>
-            ) : (
-              <Link href="/login" className="mr-1 hidden h-9 items-center rounded-full bg-butter px-4 text-sm font-bold sm:flex">
-                로그인
-              </Link>
-            )}
-            {user ? (
-              <div className="relative hidden sm:block">
-                <button className={iconBtn} aria-label="내 계정 메뉴" aria-expanded={userMenu} onClick={() => setUserMenu((v) => !v)}>
-                  <User size={20} />
-                </button>
-                {userMenu && (
-                  <>
-                    <button className="fixed inset-0 z-40 cursor-default" aria-label="메뉴 닫기" onClick={() => setUserMenu(false)} />
-                    <div className="absolute right-0 top-12 z-50 w-56 rounded-2xl bg-white p-2 shadow-[0_12px_32px_rgba(41,43,48,0.12)] ring-1 ring-line">
-                      <p className="px-3 pb-2 pt-1.5 text-sm">
-                        <b>{user.nickname}</b>님
-                        <span className="block truncate text-xs text-sub">{user.email}</span>
-                      </p>
-                      <Link href="/mypage" onClick={() => setUserMenu(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm hover:bg-ivory">
-                        <User size={15} /> 마이페이지
-                      </Link>
-                      <button onClick={handleLogout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm hover:bg-ivory">
-                        <LogOut size={15} /> 로그아웃
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            ) : (
-              <Link href="/login" className={`${iconBtn} hidden sm:grid`} aria-label="로그인">
-                <User size={20} />
-              </Link>
-            )}
-            <button className={`${iconBtn} lg:hidden`} aria-label="메뉴 열기" onClick={() => setMenuOpen(true)}>
-              <Menu size={21} />
-            </button>
-          </div>
-        </div>
-        {searchOpen && (
-          <div className="border-t border-line px-4 py-3 lg:hidden">
-            <SearchForm autoFocus onDone={() => setSearchOpen(false)} />
-          </div>
-        )}
-      </header>
+    <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-4 md:px-8">
+        <Logo />
+        <nav className="hidden items-center gap-6 md:flex lg:gap-8" aria-label="메인 메뉴">
+          {NAV.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              aria-current={isActive(pathname, n.href) ? "page" : undefined}
+              className={`font-display text-[13px] font-semibold tracking-[0.14em] transition-colors ${isActive(pathname, n.href) ? "text-ink underline decoration-2 underline-offset-[10px]" : "text-sub hover:text-ink"}`}
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <UserMenu />
+      </div>
+    </header>
+  );
+}
 
-      {menuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="전체 메뉴">
-          <button className="absolute inset-0 bg-ink/30" aria-label="메뉴 닫기" onClick={() => setMenuOpen(false)} />
-          <div className="absolute right-0 top-0 flex h-full w-[82%] max-w-sm flex-col bg-white p-6">
-            <div className="flex items-center justify-between">
-              <Logo />
-              <button className={iconBtn} aria-label="메뉴 닫기" onClick={() => setMenuOpen(false)}>
-                <X size={22} />
-              </button>
-            </div>
-            <div className="mt-6 rounded-2xl bg-ivory p-4">
-              {user ? (
-                <Link href="/mypage" onClick={() => setMenuOpen(false)} className="flex items-center justify-between">
-                  <span className="text-sm text-sub">{user.nickname}님의 포인트</span>
-                  <span className="font-bold">{won(user.points)}</span>
-                </Link>
-              ) : (
-                <Link href="/login" onClick={() => setMenuOpen(false)} className="block rounded-full bg-butter py-2.5 text-center text-sm font-bold">
-                  로그인 / 회원가입
-                </Link>
-              )}
-            </div>
-            <nav className="mt-4 flex flex-col" aria-label="모바일 메뉴">
-              {[...NAV, { href: "/mypage?tab=collection", label: "내 컬렉션" }, { href: "/mypage", label: "마이페이지" }, { href: "/contact", label: "문의하기" }].map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  onClick={() => setMenuOpen(false)}
-                  className={`border-b border-line py-3.5 text-[15px] font-medium ${active(n.href) ? "text-butter-deep" : ""}`}
-                >
-                  {n.label}
-                </Link>
-              ))}
-            </nav>
-            {user && (
-              <button onClick={handleLogout} className="mt-auto flex items-center gap-2 py-3 text-sm text-sub">
-                <LogOut size={16} /> 로그아웃
-              </button>
-            )}
+function UserMenu() {
+  const session = useSession();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, [open]);
+
+  if (session.status === "loading") return <span className="h-9 w-20" />;
+  if (!session.user) {
+    if (session.status === "disabled") return <span className="w-20" />;
+    return (
+      <Link href="/login" className="rounded-full bg-ink px-4 py-2 text-[13px] font-bold text-white hover:bg-black/80">
+        로그인
+      </Link>
+    );
+  }
+  const p = session.profile;
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 ring-1 ring-line hover:ring-ink">
+        <Avatar url={p?.avatar_url ?? null} size={28} />
+        <span className="max-w-[90px] truncate text-[13px] font-bold">{p?.nickname ?? "가입 마무리"}</span>
+      </button>
+      {open && (
+        <div className="absolute right-0 top-12 w-56 overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_rgba(0,0,0,0.12)] ring-1 ring-line">
+          <div className="border-b border-line px-4 py-3">
+            <p className="truncate text-sm font-bold">{p?.nickname ?? "닉네임 미설정"}</p>
+            <p className="mt-0.5 text-xs text-sub">{(p?.points ?? 0).toLocaleString()} P</p>
           </div>
+          {!p?.onboarded ? (
+            <Link href="/welcome" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-3 text-sm font-bold hover:bg-mist">
+              <User size={16} /> 가입 마무리하기
+            </Link>
+          ) : (
+            <>
+              <Link href="/me" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-mist">
+                <User size={16} /> 내 정보
+              </Link>
+              <Link href="/stylist" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-mist">
+                <Bookmark size={16} /> 저장한 코디
+              </Link>
+              <Link href="/closet/report" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-mist">
+                <BarChart3 size={16} /> 옷장 분석
+              </Link>
+              <Link href="/market/me" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-mist">
+                <Store size={16} /> 내 거래
+              </Link>
+              <Link href="/market/chats" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-mist">
+                <MessageCircle size={16} /> 채팅
+              </Link>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={async () => {
+              setOpen(false);
+              await signOut();
+              toast("로그아웃했어요");
+              router.replace("/");
+            }}
+            className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm hover:bg-mist"
+          >
+            <LogOut size={16} /> 로그아웃
+          </button>
         </div>
       )}
-    </>
+    </div>
+  );
+}
+
+export function Avatar({ url, size = 32 }: { url: string | null; size?: number }) {
+  return url ? (
+    // eslint-disable-next-line @next/next/no-img-element -- 외부(Supabase·Google·카카오) 프로필 이미지
+    <img src={url} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} referrerPolicy="no-referrer" />
+  ) : (
+    <span className="grid shrink-0 place-items-center rounded-full bg-mist" style={{ width: size, height: size }}>
+      <User size={size * 0.55} className="text-mute" />
+    </span>
   );
 }
