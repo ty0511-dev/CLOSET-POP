@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: PageProps<"/market/seller/[id
   if (!s?.nickname) return { title: "판매자를 찾을 수 없어요", robots: { index: false } };
   return pageMetadata({
     title: `${s.nickname}님의 판매 상품`,
-    description: `AI CLOSET 중고마켓 판매자 ${s.nickname}님이 올린 옷과 거래 완료 상품을 확인하세요.`,
+    description: `CLOSET POP 중고마켓 판매자 ${s.nickname}님이 올린 옷과 거래 완료 상품을 확인하세요.`,
     path: `/market/seller/${id}`,
   });
 }

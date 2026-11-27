@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/market/[id]">): P
   const info = [statusLabel(l.status), conditionLabel(l.condition), categoryLabel(l.category), l.size ? `사이즈 ${l.size}` : ""].filter(Boolean).join(" · ");
   return pageMetadata({
     title: `${l.title} ${won(l.price)}`,
-    description: snippet(`${info}. ${l.description || "AI CLOSET 중고마켓에서 채팅으로 거래하세요."}`),
+    description: snippet(`${info}. ${l.description || "CLOSET POP 중고마켓에서 채팅으로 거래하세요."}`),
     path: `/market/${id}`,
     image: publicImageUrl("community", l.image_path),
   });

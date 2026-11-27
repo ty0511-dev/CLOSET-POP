@@ -5,7 +5,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
   return (
     <div className="mx-auto grid max-w-[1080px] gap-10 px-4 pt-10 md:px-8 md:pt-16 lg:grid-cols-2">
       <aside className="hidden flex-col justify-between rounded-[28px] bg-ink p-10 text-white lg:flex lg:min-h-[560px]" aria-hidden>
-        <p className="font-display text-sm font-bold tracking-[0.25em]">AI CLOSET</p>
+        <p className="font-display text-sm font-bold tracking-[0.25em]">CLOSET POP</p>
         <div>
           <p className="text-[30px] font-bold leading-snug tracking-tight">
             옷은 많은데

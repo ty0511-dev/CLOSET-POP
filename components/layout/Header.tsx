@@ -10,8 +10,8 @@ import { toast } from "@/lib/toast";
 
 export function Logo() {
   return (
-    <Link href="/" className="font-display text-[19px] font-bold tracking-[0.18em]" aria-label="AI CLOSET 홈">
-      AI CLOSET
+    <Link href="/" className="font-display text-[19px] font-bold tracking-[0.18em]" aria-label="CLOSET POP 홈">
+      CLOSET POP
     </Link>
   );
 }

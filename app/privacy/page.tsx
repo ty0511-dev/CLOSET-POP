@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL, OPERATOR_NAME } from "@/app/site";
 import { DocPage } from "@/components/layout/DocPage";
 
-export const metadata: Metadata = pageMetadata({ title: "개인정보처리방침", description: "AI CLOSET이 수집하는 개인정보 항목, 이용 목적, 보유 기간, 처리 위탁과 이용자의 권리를 안내합니다.", path: "/privacy" });
+export const metadata: Metadata = pageMetadata({ title: "개인정보처리방침", description: "CLOSET POP이 수집하는 개인정보 항목, 이용 목적, 보유 기간, 처리 위탁과 이용자의 권리를 안내합니다.", path: "/privacy" });
 
 export default function PrivacyPage() {
   return (

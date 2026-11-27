@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({ title: SITE_NAME, description: 
 const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, alternateName: "에이아이 클로젯", url: SITE_URL, description: SITE_DESCRIPTION, inLanguage: "ko-KR", publisher: { "@id": `${SITE_URL}/#org` } },
+    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, alternateName: ["클로젯팝", "클로젯 팝"], url: SITE_URL, description: SITE_DESCRIPTION, inLanguage: "ko-KR", publisher: { "@id": `${SITE_URL}/#org` } },
     { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icons/icon-512.png`, email: CONTACT_EMAIL },
     { "@type": "WebApplication", name: SITE_NAME, url: SITE_URL, applicationCategory: "LifestyleApplication", operatingSystem: "Web", description: SITE_DESCRIPTION, offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" } },
   ],
@@ -48,7 +48,7 @@ export default function Home() {
               입을 옷이 없다면.
             </h1>
             <p className="mt-6 max-w-md text-[15px] leading-relaxed text-sub md:text-base">
-              새 옷을 사기 전에, 이미 가진 옷부터 다시 보세요. AI CLOSET이 내 옷장 속 옷으로 오늘의 코디를 찾아 드려요.
+              새 옷을 사기 전에, 이미 가진 옷부터 다시 보세요. CLOSET POP이 내 옷장 속 옷으로 오늘의 코디를 찾아 드려요.
             </p>
             <div className="mt-8 flex flex-wrap gap-2">
               <LinkButton href="/closet/new">옷 등록하고 시작하기</LinkButton>

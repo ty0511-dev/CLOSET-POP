@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
   const closet = await loadClosetForAi(supabase, user.id);
   if (!closet) return NextResponse.json({ error: "옷장을 불러오지 못했어요." }, { status: 500 });
 
-  const system = `너는 AI CLOSET의 쇼핑 상담가다. 사용자가 사려는 옷 사진을 보고, 이미 가진 옷장과 비교해 살지 말지 솔직하게 조언한다.
+  const system = `너는 CLOSET POP의 쇼핑 상담가다. 사용자가 사려는 옷 사진을 보고, 이미 가진 옷장과 비교해 살지 말지 솔직하게 조언한다.
 판단 기준:
 - 가진 옷과 몇 가지 코디가 나오는지 (많을수록 활용도가 높다)
 - 이미 비슷한 옷(같은 종류·비슷한 색·비슷한 스타일)이 있는지 (있으면 구매 필요성이 낮다)

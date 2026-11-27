@@ -14,7 +14,7 @@ export function Footer() {
     <footer className="mt-24 bg-mist pb-20 md:pb-0">
       <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 md:px-8 lg:grid-cols-[1.4fr_2fr]">
         <div>
-          <Link href="/" className="font-display text-[19px] font-bold tracking-[0.18em]">AI CLOSET</Link>
+          <Link href="/" className="font-display text-[19px] font-bold tracking-[0.18em]">CLOSET POP</Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-sub">가진 옷을 정리하고, 내 옷장 속 옷으로 오늘의 코디를 찾아보세요.</p>
           <p className="mt-4 text-xs leading-relaxed text-sub">
             AI 분류·코디 추천은 참고용이며 정확하지 않을 수 있어요. AI 기능을 쓰면 올린 사진과 입력 내용이 답변 생성을 위해 AI 제공사(Google Gemini)로 전송돼요.

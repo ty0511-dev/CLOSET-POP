@@ -3,14 +3,14 @@ import { pageMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL, OPERATOR_NAME } from "@/app/site";
 import { DocPage } from "@/components/layout/DocPage";
 
-export const metadata: Metadata = pageMetadata({ title: "이용약관", description: "AI CLOSET 디지털 옷장·AI 스타일리스트·커뮤니티·중고마켓 서비스 이용약관입니다.", path: "/terms" });
+export const metadata: Metadata = pageMetadata({ title: "이용약관", description: "CLOSET POP 디지털 옷장·AI 스타일리스트·커뮤니티·중고마켓 서비스 이용약관입니다.", path: "/terms" });
 
 export default function TermsPage() {
   return (
     <DocPage eyebrow="TERMS" title="이용약관" intro="시행일 2026년 11월 26일">
       <section>
         <h2>제1조 (목적)</h2>
-        <p>이 약관은 {OPERATOR_NAME}(이하 &quot;운영자&quot;)가 제공하는 AI CLOSET 서비스(이하 &quot;서비스&quot;)의 이용 조건과 절차, 운영자와 회원의 권리·의무를 정합니다.</p>
+        <p>이 약관은 {OPERATOR_NAME}(이하 &quot;운영자&quot;)가 제공하는 CLOSET POP 서비스(이하 &quot;서비스&quot;)의 이용 조건과 절차, 운영자와 회원의 권리·의무를 정합니다.</p>
       </section>
       <section>
         <h2>제2조 (서비스 내용)</h2>

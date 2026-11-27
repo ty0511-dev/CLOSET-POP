@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
   if (clothes.length < 2) return NextResponse.json({ error: "코디를 추천하려면 옷장에 옷이 2벌 이상 있어야 해요." }, { status: 400 });
   const focus = body.focusId ? clothes.findIndex((c) => c.id === body.focusId) : -1;
 
-  const system = `너는 AI CLOSET의 퍼스널 스타일리스트다. 사용자가 이미 가진 옷만으로 코디를 짠다.
+  const system = `너는 CLOSET POP의 퍼스널 스타일리스트다. 사용자가 이미 가진 옷만으로 코디를 짠다.
 규칙:
 - 코디에는 아래 옷장 목록의 번호(c1, c2 …)만 쓴다. 목록에 없는 옷을 지어내지 않는다.
 - 한 코디에 같은 카테고리를 겹치지 않는다(아우터·액세서리는 상의와 함께 가능). 원피스는 상의·하의를 대신한다.

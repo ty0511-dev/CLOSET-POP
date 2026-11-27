@@ -72,7 +72,7 @@ export async function POST() {
   const list = items.map((i, n) => line(`c${n + 1}`, i)).join("\n");
   const share = (s: { key: string; count: number; pct: number }[]) => s.slice(0, 6).map((x) => `${colorLabel(x.key)} ${x.pct}%`).join(", ") || "없음";
 
-  const system = `너는 AI CLOSET의 옷장 관리 코치다. 아래 실제 통계와 옷 목록만 근거로 사용자의 착용·소비 습관을 분석한다.
+  const system = `너는 CLOSET POP의 옷장 관리 코치다. 아래 실제 통계와 옷 목록만 근거로 사용자의 착용·소비 습관을 분석한다.
 규칙:
 - 숫자는 주어진 통계만 인용하고, 없는 수치(가격, 구매 횟수 등)를 지어내지 않는다.
 - 옷은 목록의 번호(c1 …)로만 가리킨다.

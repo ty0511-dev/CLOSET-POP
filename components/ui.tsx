@@ -1,4 +1,4 @@
-// AI CLOSET 공통 UI — 흑백 미니멀
+// CLOSET POP 공통 UI — 흑백 미니멀
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 

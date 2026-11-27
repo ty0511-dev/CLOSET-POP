@@ -271,7 +271,7 @@ function ListingFields({ initial, cloth, wearCount, initialImage, onChangeCloth,
           <Button type="submit" busy={saving}>{submitLabel}</Button>
           <Button variant="ghost" onClick={() => { if (uploaded) removeImage("community", uploaded); onCancel(); }}>취소</Button>
         </div>
-        <p className="text-xs leading-relaxed text-mute">AI CLOSET은 거래 당사자가 아니에요. 결제·배송은 판매자와 구매자가 채팅으로 직접 정해요.</p>
+        <p className="text-xs leading-relaxed text-mute">CLOSET POP은 거래 당사자가 아니에요. 결제·배송은 판매자와 구매자가 채팅으로 직접 정해요.</p>
       </div>
     </form>
   );

@@ -190,7 +190,7 @@ export function ChatRoom({ id }: { id: string }) {
           <Send size={18} />
         </button>
       </form>
-      <p className="mt-2 text-xs text-mute">계좌·연락처를 주고받을 땐 주의하세요. AI CLOSET은 거래 당사자가 아니에요.</p>
+      <p className="mt-2 text-xs text-mute">계좌·연락처를 주고받을 땐 주의하세요. CLOSET POP은 거래 당사자가 아니에요.</p>
     </Container>
   );
 }
