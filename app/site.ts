@@ -19,3 +19,11 @@ export const NAV = [
   { href: "/market", label: "MARKET", ko: "마켓" },
   { href: "/community", label: "COMMUNITY", ko: "커뮤니티" },
 ] as const;
+
+/** 운영자 계정 메뉴 — 옷장·스타일리스트 대신 문의 관리 */
+export const ADMIN_NAV = [
+  { href: "/", label: "HOME", ko: "홈" },
+  { href: "/market", label: "MARKET", ko: "마켓" },
+  { href: "/community", label: "COMMUNITY", ko: "커뮤니티" },
+  { href: "/admin", label: "ADMIN", ko: "관리" },
+] as const;

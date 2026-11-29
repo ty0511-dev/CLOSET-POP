@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, ImagePlus, Shirt } from "lucide-react";
+import { ArrowLeft, Check, ImagePlus, Shirt, Sparkles } from "lucide-react";
 import { fetchClothes, removeImage, uploadImage } from "@/lib/closet";
 import { CATEGORIES, colorLabel, publicImageUrl, type Category, type Cloth } from "@/lib/closet-meta";
 import { createListing, updateListing, type ListingInput } from "@/lib/market";
@@ -20,7 +20,7 @@ function draftFromCloth(c: Cloth): ListingInput {
   return { ...EMPTY, title: [c.brand, c.name].filter(Boolean).join(" ").slice(0, 40), category: c.category, description: info };
 }
 
-export function NewListing({ clothId }: { clothId: string | null }) {
+export function NewListing({ clothId, aiReady = false }: { clothId: string | null; aiReady?: boolean }) {
   const router = useRouter();
   const [clothes, setClothes] = useState<Cloth[] | null>(null);
   const [wear, setWear] = useState<Map<string, number>>(new Map());
@@ -104,6 +104,7 @@ export function NewListing({ clothId }: { clothId: string | null }) {
               cloth={cloth}
               wearCount={cloth ? wear.get(cloth.id) ?? 0 : null}
               initialImage={null}
+              aiReady={aiReady}
               onChangeCloth={cloth ? () => setCloth(null) : undefined}
               submitLabel="판매글 올리기"
               onCancel={() => router.push("/market")}
@@ -154,13 +155,18 @@ type FieldsProps = {
   cloth: Cloth | null;
   wearCount: number | null;
   initialImage: string | null; // 수정 시 현재 사진 (community)
+  aiReady?: boolean; // 새 판매글에서만 AI 추천 사용
   onChangeCloth?: () => void;
   submitLabel: string;
   onCancel: () => void;
   onSubmit: (input: ListingInput, uploadedPath: string | null) => Promise<{ ok: boolean; error?: string }>;
 };
 
-function ListingFields({ initial, cloth, wearCount, initialImage, onChangeCloth, submitLabel, onCancel, onSubmit }: FieldsProps) {
+type Suggestion = { priceLow: number; priceHigh: number; price: number; priceReason: string; market: { count: number; avg: number } | null };
+
+function ListingFields({ initial, cloth, wearCount, initialImage, aiReady = false, onChangeCloth, submitLabel, onCancel, onSubmit }: FieldsProps) {
+  const [suggesting, setSuggesting] = useState(false);
+  const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [d, setD] = useState<ListingInput>(initial);
   const [priceText, setPriceText] = useState(initialImage ? String(initial.price) : ""); // 수정할 때만 기존 가격
   const [uploaded, setUploaded] = useState<string | null>(null);
@@ -186,6 +192,27 @@ function ListingFields({ initial, cloth, wearCount, initialImage, onChangeCloth,
     if (!r.ok) return toast(r.error, "error");
     if (uploaded) removeImage("community", uploaded);
     setUploaded(r.value);
+  };
+
+  /** AI 판매글 추천 — 제목·설명을 채우고 추천 가격을 넣는다 (모두 고칠 수 있음) */
+  const suggest = async () => {
+    if (!cloth && !uploaded) return toast("상품 사진을 먼저 올려 주세요.", "error");
+    if ((d.title.trim() && d.title !== initial.title) || (d.description.trim() && d.description !== initial.description)) {
+      if (!confirm("직접 쓴 제목·설명을 AI 추천으로 바꿀까요?")) return;
+    }
+    setSuggesting(true);
+    const res = await fetch("/api/market/suggest", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ clothId: cloth?.id, imagePath: uploaded, title: d.title, category: d.category, condition: d.condition, size: d.size }),
+    }).catch(() => null);
+    const j = res ? await res.json().catch(() => ({})) : {};
+    setSuggesting(false);
+    if (!res?.ok) return toast(j.error ?? "AI 추천에 실패했어요. 잠시 후 다시 시도해 주세요.", "error");
+    setD((p) => ({ ...p, title: j.title || p.title, description: j.description || p.description }));
+    setPriceText(String(j.price));
+    setSuggestion({ priceLow: j.priceLow, priceHigh: j.priceHigh, price: j.price, priceReason: j.priceReason, market: j.market ?? null });
+    toast("AI가 판매글을 채웠어요. 확인하고 고쳐 주세요");
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -233,6 +260,30 @@ function ListingFields({ initial, cloth, wearCount, initialImage, onChangeCloth,
       </div>
 
       <div className="space-y-6">
+        {aiReady && (
+          <div className="rounded-2xl bg-mist p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="inline-flex items-center gap-1.5 text-sm font-bold"><Sparkles size={15} /> AI 판매글 추천</p>
+                <p className="mt-0.5 text-xs text-sub">사진과 옷장 정보를 보고 제목·설명·예상 가격을 채워 드려요. <b>상품 상태</b>를 먼저 고르면 가격이 더 정확해요.</p>
+              </div>
+              <Button size="sm" busy={suggesting} disabled={uploading || (!cloth && !uploaded)} onClick={suggest}>
+                {!suggesting && <Sparkles size={14} />} {suggestion ? "다시 추천받기" : "AI로 판매글 채우기"}
+              </Button>
+            </div>
+            {suggestion && (
+              <div className="mt-3 rounded-xl bg-white p-3 text-sm">
+                <p>
+                  예상 판매가 <b>{won(suggestion.priceLow)} ~ {won(suggestion.priceHigh)}</b> · 추천 <b>{won(suggestion.price)}</b>
+                  <span className="ml-1 rounded-full bg-mist px-2 py-0.5 text-[11px] font-bold text-sub">AI 추정</span>
+                </p>
+                {suggestion.priceReason && <p className="mt-1 text-xs leading-relaxed text-sub">{suggestion.priceReason}</p>}
+                {suggestion.market && <p className="mt-1 text-xs text-sub">CLOSET POP 마켓에서 같은 종류가 최근 {suggestion.market.count}건 평균 {won(suggestion.market.avg)}에 팔렸어요.</p>}
+                <p className="mt-1 text-[11px] text-mute">AI가 추정한 값이라 실제 시세와 다를 수 있어요. 가격은 판매자가 최종으로 정해요.</p>
+              </div>
+            )}
+          </div>
+        )}
         <Field label="상품명" required value={d.title} maxLength={40} onChange={(e) => set("title", e.target.value)} placeholder="예: 유니클로 울 블렌드 코트" />
         <Field
           label="판매 가격 (원)"

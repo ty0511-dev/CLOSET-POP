@@ -2,10 +2,20 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BarChart3, Bookmark, LogOut, MessageCircle, Store, User } from "lucide-react";
-import { NAV } from "@/app/site";
+import { BarChart3, Bookmark, Headphones, LogOut, MessageCircle, Shield, Store, User } from "lucide-react";
+import { ADMIN_NAV, NAV } from "@/app/site";
 import { signOut } from "@/lib/auth";
 import { useSession } from "@/lib/session";
+import { useIsAdmin } from "@/lib/support";
+import { useMyEarned } from "@/lib/grade";
+import { GradeBadge } from "@/components/community/GradeBadge";
+
+/** 로그인한 계정에 맞는 메인 메뉴 (운영자는 문의 관리 메뉴) */
+export function useNav() {
+  const session = useSession();
+  const admin = useIsAdmin(session.user?.id ?? null);
+  return admin ? ADMIN_NAV : NAV;
+}
 import { toast } from "@/lib/toast";
 
 export function Logo() {
@@ -22,12 +32,13 @@ export function isActive(pathname: string, href: string) {
 
 export function Header() {
   const pathname = usePathname();
+  const nav = useNav();
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-4 md:px-8">
         <Logo />
         <nav className="hidden items-center gap-6 md:flex lg:gap-8" aria-label="메인 메뉴">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <Link
               key={n.href}
               href={n.href}
@@ -46,6 +57,8 @@ export function Header() {
 
 function UserMenu() {
   const session = useSession();
+  const admin = useIsAdmin(session.user?.id ?? null);
+  const earned = useMyEarned(session.user?.id ?? null);
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -76,12 +89,28 @@ function UserMenu() {
         <div className="absolute right-0 top-12 w-56 overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_rgba(0,0,0,0.12)] ring-1 ring-line">
           <div className="border-b border-line px-4 py-3">
             <p className="truncate text-sm font-bold">{p?.nickname ?? "닉네임 미설정"}</p>
-            <p className="mt-0.5 text-xs text-sub">{(p?.points ?? 0).toLocaleString()} P</p>
+            {admin ? (
+              <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-white"><Shield size={11} /> 운영자</p>
+            ) : (
+              <p className="mt-0.5 flex items-center gap-1.5 text-xs text-sub">{(p?.points ?? 0).toLocaleString()} P <GradeBadge points={earned} /></p>
+            )}
           </div>
           {!p?.onboarded ? (
             <Link href="/welcome" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-3 text-sm font-bold hover:bg-mist">
               <User size={16} /> 가입 마무리하기
             </Link>
+          ) : admin ? (
+            <>
+              <Link href="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-3 text-sm font-bold hover:bg-mist">
+                <Shield size={16} /> 관리자 콘솔
+              </Link>
+              <Link href="/admin/support" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-mist">
+                <Headphones size={16} /> 문의 관리
+              </Link>
+              <Link href="/me" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-mist">
+                <User size={16} /> 내 정보
+              </Link>
+            </>
           ) : (
             <>
               <Link href="/me" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-mist">

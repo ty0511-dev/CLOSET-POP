@@ -47,8 +47,12 @@ export default function Home() {
               <br />
               안 입는 옷은 팔고.
             </h1>
-            <p className="mt-6 max-w-md text-[15px] leading-relaxed text-sub md:text-base">
-              CLOSET POP은 내 옷장 속 옷으로 AI 코디를 만들고, 착용 기록으로 오래 안 입은 옷을 찾아 바로 중고마켓에 올려 드려요. 팔린 옷은 옷장과 코디 추천에서 알아서 빠져요.
+            <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-sub md:text-base">
+              CLOSET POP은 내 옷장 속 옷으로 AI 코디를 만들고,
+              <br />
+              착용 기록으로 오래 안 입은 옷을 찾아 바로 중고마켓에 올려 드려요.
+              <br />
+              팔린 옷은 옷장과 코디 추천에서 알아서 빠져요.
             </p>
             <div className="mt-8 flex flex-wrap gap-2">
               <LinkButton href="/closet/new">옷 등록하고 시작하기</LinkButton>

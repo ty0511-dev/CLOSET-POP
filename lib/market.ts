@@ -4,6 +4,7 @@ import type { Result } from "./auth";
 import type { Cloth } from "./closet-meta";
 import type { Author } from "./community";
 import { LISTING_COLS, MAX_PRICE, type ChatMessage, type ChatSummary, type Condition, type Listing, type ListingStatus } from "./market-meta";
+import { fetchPublicProfiles } from "./grade";
 import { supabaseBrowser } from "./supabase/client";
 
 const ok = <T,>(value: T): Result<T> => ({ ok: true, value });
@@ -14,11 +15,8 @@ async function myId() {
   return data.session?.user.id ?? null;
 }
 
-async function profilesOf(ids: (string | null)[]): Promise<Map<string, Author>> {
-  const uniq = [...new Set(ids.filter((x): x is string => Boolean(x)))];
-  if (!uniq.length) return new Map();
-  const { data } = await supabaseBrowser().from("public_profiles").select("id, nickname, avatar_url").in("id", uniq);
-  return new Map(((data ?? []) as Author[]).map((a) => [a.id, a]));
+function profilesOf(ids: (string | null)[]): Promise<Map<string, Author>> {
+  return fetchPublicProfiles(ids);
 }
 
 async function likedSet(ids: string[]) {

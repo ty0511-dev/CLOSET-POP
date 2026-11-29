@@ -2,19 +2,19 @@
 // 모바일 하단 탭 · 토스트
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, MessageCircle, Shirt, Sparkles, Store } from "lucide-react";
-import { NAV } from "@/app/site";
+import { Headphones, Home, MessageCircle, Shirt, Sparkles, Store } from "lucide-react";
 import { useToasts } from "@/lib/toast";
-import { isActive } from "./Header";
+import { isActive, useNav } from "./Header";
 
-const ICONS = { "/": Home, "/closet": Shirt, "/stylist": Sparkles, "/market": Store, "/community": MessageCircle } as const;
+const ICONS = { "/": Home, "/closet": Shirt, "/stylist": Sparkles, "/market": Store, "/community": MessageCircle, "/admin": Headphones } as const;
 
 export function MobileNav() {
   const pathname = usePathname();
+  const nav = useNav();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="하단 메뉴">
-      <ul className="grid grid-cols-5">
-        {NAV.map((n) => {
+      <ul className={`grid ${nav.length === 4 ? "grid-cols-4" : "grid-cols-5"}`}>
+        {nav.map((n) => {
           const Icon = ICONS[n.href];
           const on = isActive(pathname, n.href);
           return (

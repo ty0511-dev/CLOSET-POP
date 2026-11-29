@@ -2,6 +2,7 @@
 // 커뮤니티 — 게시글·좋아요·댓글·투표. 포인트는 DB 트리거가 적립한다 (중복·자기 글·하루 한도 방지).
 import type { Result } from "./auth";
 import { OUTFIT_SELECT, toOutfit, type Outfit } from "./outfits";
+import { fetchPublicProfiles } from "./grade";
 import { supabaseBrowser } from "./supabase/client";
 
 export type PostKind = "ootd" | "question" | "vote";
@@ -16,6 +17,8 @@ export interface Author {
   id: string;
   nickname: string | null;
   avatar_url: string | null;
+  earned_points?: number; // 지금까지 번 포인트 — 등급 배지 (등급 SQL 실행 전엔 없음)
+  is_admin?: boolean;
 }
 
 export interface Post {
@@ -53,11 +56,8 @@ async function myId() {
   return data.session?.user.id ?? null;
 }
 
-async function authorsOf(ids: string[]): Promise<Map<string, Author>> {
-  const uniq = [...new Set(ids)];
-  if (!uniq.length) return new Map();
-  const { data } = await supabaseBrowser().from("public_profiles").select("id, nickname, avatar_url").in("id", uniq);
-  return new Map(((data ?? []) as Author[]).map((a) => [a.id, a]));
+function authorsOf(ids: string[]): Promise<Map<string, Author>> {
+  return fetchPublicProfiles(ids);
 }
 
 async function votesOf(postIds: string[], me: string | null) {
@@ -93,7 +93,12 @@ export async function fetchPosts(opts: { kind: PostKind | "all"; sort: "new" | "
   if (error) return fail("게시글을 불러오지 못했어요.");
   const rows = (data ?? []) as Omit<Post, "author">[];
   const more = rows.length > PAGE;
-  const list = rows.slice(0, PAGE);
+  return ok({ more, posts: await hydrate(rows.slice(0, PAGE)) });
+}
+
+/** 글 목록에 작성자·좋아요 여부·투표·코디 미리보기를 붙인다 */
+async function hydrate(list: Omit<Post, "author">[]): Promise<Post[]> {
+  const supabase = supabaseBrowser();
   const me = await myId();
   const [authors, votes, outfits, liked] = await Promise.all([
     authorsOf(list.map((p) => p.author_id)),
@@ -103,16 +108,33 @@ export async function fetchPosts(opts: { kind: PostKind | "all"; sort: "new" | "
       ? supabase.from("post_likes").select("post_id").eq("user_id", me).in("post_id", list.map((p) => p.id)).then((r) => new Set((r.data ?? []).map((x: { post_id: string }) => x.post_id)))
       : Promise.resolve(new Set<string>()),
   ]);
-  return ok({
-    more,
-    posts: list.map((p) => ({
-      ...p,
-      author: authors.get(p.author_id) ?? null,
-      liked: liked.has(p.id),
-      votes: p.kind === "vote" ? votes.get(p.id) : undefined,
-      outfitPreview: p.outfit_id ? outfits.get(p.outfit_id) ?? null : null,
-    })),
-  });
+  return list.map((p) => ({
+    ...p,
+    author: authors.get(p.author_id) ?? null,
+    liked: liked.has(p.id),
+    votes: p.kind === "vote" ? votes.get(p.id) : undefined,
+    outfitPreview: p.outfit_id ? outfits.get(p.outfit_id) ?? null : null,
+  }));
+}
+
+/**
+ * 이달의 베스트 — 그달(한국 시간)에 올라온 글 중 좋아요가 많은 순 (같으면 댓글 많은 순, 먼저 올린 순).
+ * 좋아요 0개인 글과 운영자 글은 빼고, 상위 limit개.
+ */
+export async function fetchBestPosts(range: { start: string; end: string }, limit = 3): Promise<Result<Post[]>> {
+  const { data, error } = await supabaseBrowser()
+    .from("posts")
+    .select(POST_COLS)
+    .gte("created_at", range.start)
+    .lt("created_at", range.end)
+    .gt("like_count", 0)
+    .order("like_count", { ascending: false })
+    .order("comment_count", { ascending: false })
+    .order("created_at", { ascending: true })
+    .limit(limit + 5);
+  if (error) return fail("베스트 글을 불러오지 못했어요.");
+  const posts = await hydrate((data ?? []) as Omit<Post, "author">[]);
+  return ok(posts.filter((p) => !p.author?.is_admin).slice(0, limit));
 }
 
 export async function fetchPost(id: string): Promise<Result<{ post: Post; outfit: Outfit | null; comments: Comment[] } | null>> {

@@ -2,11 +2,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Camera, Coins, MessageCircle, PenLine, Settings } from "lucide-react";
+import { Camera, Coins, Headphones, MessageCircle, PenLine, Settings, Shield } from "lucide-react";
 import { checkNicknameAvailable, validateNickname, validatePassword } from "@/lib/auth";
 import { fetchPosts, timeAgo, type Post } from "@/lib/community";
 import { changeAvatar, changePassword, clearAvatar, deleteAccount, fetchLedger, ledgerPostId, REASON_LABEL, updateNickname, type LedgerRow } from "@/lib/me";
 import { useSession } from "@/lib/session";
+import { useIsAdmin } from "@/lib/support";
+import { GRADES, nextGrade, useMyEarned } from "@/lib/grade";
+import { GradeBadge } from "@/components/community/GradeBadge";
 import { toast } from "@/lib/toast";
 import { Avatar } from "@/components/layout/Header";
 import { Banner, Button, Container, Empty, Field, LinkButton, SideButton, Spinner } from "@/components/ui";
@@ -26,6 +29,10 @@ export function MePage() {
   const [tab, setTab] = useState<Tab>("points");
   const p = session.profile;
   const u = session.user;
+  // 운영자 계정에는 포인트 내역이 필요 없다 — 계정 설정부터 보여 준다
+  const admin = useIsAdmin(u?.id ?? null);
+  const tabs = admin ? TABS.filter((t) => t.key !== "points") : TABS;
+  const shown: Tab = admin && tab === "points" ? "settings" : tab;
   if (!p || !u) return <Spinner />;
 
   return (
@@ -34,13 +41,13 @@ export function MePage() {
       <ProfileCard />
 
       <div className="mt-8 flex gap-1 border-b border-line" role="tablist">
-        {TABS.map(({ key, label, icon: Icon }) => (
+        {tabs.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
             role="tab"
-            aria-selected={tab === key}
+            aria-selected={shown === key}
             onClick={() => setTab(key)}
-            className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-4 py-3 text-sm font-bold transition-colors ${tab === key ? "border-ink text-ink" : "border-transparent text-sub hover:text-ink"}`}
+            className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-4 py-3 text-sm font-bold transition-colors ${shown === key ? "border-ink text-ink" : "border-transparent text-sub hover:text-ink"}`}
           >
             <Icon size={16} /> {label}
           </button>
@@ -48,9 +55,9 @@ export function MePage() {
       </div>
 
       <div className="mt-6">
-        {tab === "points" && <PointHistory />}
-        {tab === "posts" && <MyPosts userId={u.id} />}
-        {tab === "settings" && <AccountSettings />}
+        {shown === "points" && <PointHistory />}
+        {shown === "posts" && <MyPosts userId={u.id} />}
+        {shown === "settings" && <AccountSettings />}
       </div>
     </Container>
   );
@@ -58,6 +65,9 @@ export function MePage() {
 
 function ProfileCard() {
   const session = useSession();
+  const admin = useIsAdmin(session.user?.id ?? null);
+  const earned = useMyEarned(session.user?.id ?? null);
+  const next = earned !== null ? nextGrade(earned) : null;
   const p = session.profile!;
   const u = session.user!;
   const [editing, setEditing] = useState(false);
@@ -127,11 +137,35 @@ function ProfileCard() {
           )}
         </div>
       </div>
+      {admin ? (
+        <Link href="/admin/support" className="rounded-2xl bg-white px-6 py-5 hover:ring-1 hover:ring-ink md:min-w-56">
+          <p className="inline-flex items-center gap-1 text-xs font-bold text-sub"><Shield size={13} /> 운영자 계정</p>
+          <p className="mt-2 inline-flex items-center gap-1.5 text-lg font-bold"><Headphones size={18} /> 문의 관리 →</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-mute">회원 1:1 문의를 확인하고 답장해요.</p>
+        </Link>
+      ) : (
       <div className="rounded-2xl bg-white px-6 py-5 md:min-w-56">
         <p className="text-xs font-bold text-sub">보유 포인트</p>
         <p className="mt-1 font-display text-[34px] font-bold tracking-tight">{p.points.toLocaleString()} <span className="text-lg">P</span></p>
-        <p className="mt-1 text-[11px] leading-relaxed text-mute">글 10P(하루 3회) · 댓글 2P(하루 10회) · 받은 좋아요 1P · 투표 1P</p>
+        <p className="mt-1 text-[11px] leading-relaxed text-mute">글 10P(하루 3회) · 댓글 2P(하루 10회) · 받은 좋아요 1P · 투표 참여 1P</p>
+        {earned !== null && (
+          <div className="mt-3 border-t border-line pt-3">
+            <p className="flex items-center gap-1.5 text-xs font-bold">내 등급 <GradeBadge points={earned} className="text-[11px]" /></p>
+            {next ? (
+              <>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-mist" role="meter" aria-valuenow={next.pct} aria-valuemin={0} aria-valuemax={100} aria-label="다음 등급까지">
+                  <div className="h-full rounded-full bg-ink" style={{ width: `${next.pct}%` }} />
+                </div>
+                <p className="mt-1 text-[11px] text-sub">{next.grade.label}까지 {next.left.toLocaleString()}P (누적 {earned.toLocaleString()}P)</p>
+              </>
+            ) : (
+              <p className="mt-1 text-[11px] text-sub">최고 등급이에요! (누적 {earned.toLocaleString()}P)</p>
+            )}
+            <p className="mt-1 text-[10px] text-mute">{GRADES.map((g) => `${g.label} ${g.min.toLocaleString()}P`).join(" · ")}</p>
+          </div>
+        )}
       </div>
+      )}
     </section>
   );
 }

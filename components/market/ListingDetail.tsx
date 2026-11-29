@@ -13,6 +13,7 @@ import { Avatar } from "@/components/layout/Header";
 import { Banner, Button, Container, Empty, LinkButton, Spinner } from "@/components/ui";
 import { EditListing } from "./ListingForm";
 import { LikeButton, ListingCard, ListingImage, StatusPill } from "./MarketBits";
+import { GradeBadge } from "@/components/community/GradeBadge";
 
 const PAY_MESSAGE: Record<string, { tone: "info" | "error"; text: string }> = {
   done: { tone: "info", text: "결제가 완료됐어요. 판매자에게 채팅으로 배송·직거래 방법을 물어보세요." },
@@ -138,7 +139,10 @@ export function ListingDetail({ id, payReady, testMode, pay }: { id: string; pay
           <Link href={`/market/seller/${l.seller_id}`} className="mt-6 flex items-center gap-3 rounded-2xl p-3 ring-1 ring-line hover:ring-ink">
             <Avatar url={seller?.avatar_url ?? null} size={40} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-bold">{seller?.nickname ?? "알 수 없음"}</span>
+              <span className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate font-bold">{seller?.nickname ?? "알 수 없음"}</span>
+                <GradeBadge points={seller?.earned_points} admin={seller?.is_admin} />
+              </span>
               <span className="block text-xs text-sub">판매자 상품 모두 보기</span>
             </span>
           </Link>

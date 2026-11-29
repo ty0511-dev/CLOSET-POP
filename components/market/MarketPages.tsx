@@ -1,4 +1,5 @@
 "use client";
+import { GradeBadge } from "@/components/community/GradeBadge";
 // 판매자 프로필 · 내 거래(판매 상품 / 구매 내역 / 찜)
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -44,7 +45,7 @@ export function SellerPage({ id }: { id: string }) {
         <Avatar url={data.seller?.avatar_url ?? null} size={72} />
         <div className="flex-1">
           <p className="font-display text-xs font-semibold tracking-[0.25em] text-sub">SELLER</p>
-          <h1 className="mt-1 text-[26px] font-bold tracking-tight">{data.seller?.nickname ?? "알 수 없는 회원"}</h1>
+          <h1 className="mt-1 flex items-center gap-2 text-[26px] font-bold tracking-tight">{data.seller?.nickname ?? "알 수 없는 회원"} <GradeBadge points={data.seller?.earned_points} admin={data.seller?.is_admin} className="text-[12px]" /></h1>
           <p className="mt-1 text-sm text-sub">판매 중 {on.length} · 거래 완료 {sold.length}</p>
         </div>
         {mine && <LinkButton href="/market/me" variant="line">내 거래 관리</LinkButton>}

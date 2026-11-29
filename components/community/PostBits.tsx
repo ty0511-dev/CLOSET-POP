@@ -5,12 +5,14 @@ import { kindLabel, timeAgo, type Author, type Post } from "@/lib/community";
 import { publicImageUrl } from "@/lib/closet-meta";
 import { Avatar } from "@/components/layout/Header";
 import { ClothImage } from "@/components/closet/ClothBits";
+import { GradeBadge } from "./GradeBadge";
 
 export function AuthorLine({ author, at, size = 28 }: { author: Author | null; at: string; size?: number }) {
   return (
     <span className="flex min-w-0 items-center gap-2">
       <Avatar url={author?.avatar_url ?? null} size={size} />
       <span className="truncate text-[13px] font-bold">{author?.nickname ?? "알 수 없음"}</span>
+      <GradeBadge points={author?.earned_points} admin={author?.is_admin} />
       <span className="shrink-0 text-xs text-mute">{timeAgo(at)}</span>
     </span>
   );

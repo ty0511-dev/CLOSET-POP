@@ -5,6 +5,7 @@ import { fetchPosts, KINDS, type Post, type PostKind } from "@/lib/community";
 import { useSession } from "@/lib/session";
 import { Banner, Button, Chip, Container, Empty, LinkButton, PageHead, Spinner } from "@/components/ui";
 import { PostCard } from "./PostBits";
+import { BestStrip } from "./BestPosts";
 
 export function CommunityFeed() {
   const session = useSession();
@@ -46,9 +47,11 @@ export function CommunityFeed() {
       <PageHead
         eyebrow="COMMUNITY"
         title="커뮤니티"
-        desc="코디를 자랑하고, 고민을 묻고, 살까 말까 투표해요. 활동하면 포인트가 쌓여요."
+        desc="코디를 자랑하고, 고민을 묻고, 살까 말까 투표해요. 활동하면 포인트와 등급이 올라가요."
         action={<LinkButton href="/community/new"><PenLine size={17} /> 글쓰기</LinkButton>}
       />
+
+      <BestStrip />
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">

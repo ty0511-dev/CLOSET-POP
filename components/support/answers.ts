@@ -1,4 +1,4 @@
-// 상담 채팅의 자동 안내 내용 — 실제로 동작하는 기능만 안내한다 (CAPSULE POP 상담 채팅을 CLOSET POP에 맞게 옮김)
+// 고객센터 채팅의 '자주 묻는 질문' 자동 안내 내용 — 실제로 동작하는 기능만 안내한다 (CAPSULE POP 상담 채팅을 CLOSET POP에 맞게 옮김)
 
 export interface SupportTopic {
   id: string;
@@ -7,8 +7,6 @@ export interface SupportTopic {
   answer: string[]; // 말풍선 문단
   link?: { href: string; label: string };
 }
-
-export const RESPONSE_TIME = "영업일 기준 2~3일 안에 답변드려요.";
 
 export const TOPICS: SupportTopic[] = [
   {
@@ -82,13 +80,13 @@ export const TOPICS: SupportTopic[] = [
   },
   {
     id: "points",
-    label: "포인트",
-    keywords: ["포인트", "적립", "p ", "점수"],
+    label: "포인트 · 등급",
+    keywords: ["포인트", "적립", "p ", "점수", "등급", "배지", "베스트", "상품", "이벤트"],
     answer: [
-      "가입하면 100P를 드리고, 커뮤니티에 글을 쓰거나 남의 글에 댓글을 달면 포인트가 쌓여요. 받은 내역은 내 정보 → 포인트 내역에서 볼 수 있어요.",
-      "포인트는 현금이나 상품으로 바꿀 수 없는 활동 기록이에요.",
+      "가입하면 100P를 드리고, 커뮤니티에 글을 쓰거나 남의 글에 댓글을 달면 포인트가 쌓여요. 지금까지 번 포인트에 따라 새싹 → 루키(200P) → 스타일러(600P) → 패피(1,500P) 등급 배지가 붙어요.",
+      "매달 좋아요를 가장 많이 받은 글 1~3위에게는 상품을 드려요. 포인트 자체는 현금이나 상품으로 바꿀 수 없어요.",
     ],
-    link: { href: "/me", label: "포인트 내역 보기" },
+    link: { href: "/community/best", label: "이달의 베스트 보기" },
   },
   {
     id: "account",
