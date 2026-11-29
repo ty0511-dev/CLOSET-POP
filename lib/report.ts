@@ -105,6 +105,30 @@ export function computeReport(allClothes: Cloth[], allLogs: Log[], period: Perio
   };
 }
 
+/** 정리 추천 기준 — 마지막으로 입은 지(안 입었으면 등록한 지) 이 날수 이상 */
+export const IDLE_DAYS = 90;
+
+export interface IdleItem {
+  cloth: Cloth;
+  idle: number; // 안 입은 날수
+  last: string | null; // 마지막 착용일 (없으면 한 번도 안 입음)
+}
+
+/** 오래 안 입은 옷 — 기간 필터와 상관없이 전체 기록으로 계산, 판매 중·완료인 옷은 뺀다 */
+export function idleClothes(allClothes: Cloth[], allLogs: Log[]): IdleItem[] {
+  const today = todayYmd();
+  const last = new Map<string, string>();
+  for (const l of allLogs) if ((last.get(l.cloth_id) ?? "") < l.worn_on) last.set(l.cloth_id, l.worn_on);
+  return allClothes
+    .filter((c) => c.sale_status === "none")
+    .map((c) => {
+      const l = last.get(c.id) ?? null;
+      return { cloth: c, last: l, idle: daysBetween(l ?? c.created_at, today) };
+    })
+    .filter((i) => i.idle >= IDLE_DAYS)
+    .sort((a, b) => b.idle - a.idle);
+}
+
 /** AI 소비 습관 분석 결과 (closet_insights.result) */
 export interface ClosetInsight {
   summary: string;

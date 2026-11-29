@@ -22,6 +22,8 @@ export const isAiConfigured = () => aiProvider() !== null;
 // 무료 등급에서는 Flash가 자주 혼잡해서, 빠르고 안정적인 Flash-Lite를 먼저 쓴다 (2026-11-26 측정: Lite 2~3초, Flash 혼잡 시 20초+)
 const GEMINI_MODELS = () => [...new Set([process.env.GEMINI_MODEL || "gemini-flash-lite-latest", "gemini-flash-latest"])];
 const CLAUDE_MODEL = "claude-opus-5-5";
+/** Gemini 재시도·대체 모델까지 포함한 최대 대기 시간 (API 라우트 maxDuration 60초보다 짧게) */
+const GEMINI_BUDGET_MS = 52000;
 
 /** 개발 중에만 AI 호출 경과를 .next/ai-debug.log에 남긴다 (키·사진 내용은 기록하지 않음) */
 function debug(...parts: unknown[]) {
@@ -93,25 +95,37 @@ async function askGemini({ system, turns, imageUrl, schema, maxTokens = 8192 }: 
     generationConfig: { responseMimeType: "application/json", responseSchema: toGeminiSchema(schema), maxOutputTokens: maxTokens },
   });
   const models = GEMINI_MODELS();
+  // 서버 함수 제한(60초) 안에서 끝나도록 전체 마감 시간을 둔다
+  const deadline = Date.now() + GEMINI_BUDGET_MS;
   let res: Response | null = null;
   for (const [i, model] of models.entries()) {
     const last = i === models.length - 1;
-    try {
-      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
-        body,
-        signal: AbortSignal.timeout(last ? 30000 : 22000),
-      });
-    } catch {
-      debug("gemini", model, "timeout");
-      if (last) throw new AiError("AI 서버가 바빠요. 잠시 후 다시 시도해 주세요.", 502);
-      continue;
+    // 첫 모델이 잠깐 혼잡(빠른 429·500·503)하면 1.5초 쉬고 같은 모델로 한 번 더 — 시간 초과면 바로 다음 모델로
+    for (let attempt = 0; attempt < (i === 0 ? 2 : 1); attempt++) {
+      const left = deadline - Date.now();
+      if (left < 5000) break;
+      try {
+        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
+          body,
+          signal: AbortSignal.timeout(Math.min(last ? 30000 : 22000, left)),
+        });
+      } catch {
+        debug("gemini", model, "timeout");
+        res = null;
+        break;
+      }
+      if (res.ok || ![429, 500, 503].includes(res.status)) break;
+      if (attempt === 0 && i === 0) {
+        debug("gemini", model, res.status, "→ 잠시 후 다시 시도");
+        await new Promise((r) => setTimeout(r, 1500));
+      }
     }
-    if (res.ok || last || ![429, 500, 503].includes(res.status)) break;
-    debug("gemini", model, res.status, "→ 다음 모델로");
+    if (res && (res.ok || ![429, 500, 503].includes(res.status))) break;
+    if (!last) debug("gemini", model, res?.status ?? "timeout", "→ 다음 모델로");
   }
-  if (!res) throw new AiError("AI 서버에 연결하지 못했어요.", 502);
+  if (!res) throw new AiError("AI 서버가 바빠요. 잠시 후 다시 시도해 주세요.", 502);
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { error?: { message?: string; status?: string } };
     const msg = body.error?.message ?? "";

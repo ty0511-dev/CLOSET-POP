@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, BarChart3, Footprints, RefreshCw, Sparkles, Store } from "lucide-react";
 import { fetchClothes } from "@/lib/closet";
 import { categoryLabel, colorLabel, type Cloth } from "@/lib/closet-meta";
-import { ACTION_LABEL, computeReport, INSIGHT_MIN, PERIODS, WELL_USED_MIN, type ClosetInsight, type Period, type ReportItem, type Share } from "@/lib/report";
+import { ACTION_LABEL, computeReport, IDLE_DAYS, idleClothes, INSIGHT_MIN, PERIODS, WELL_USED_MIN, type ClosetInsight, type Period, type ReportItem, type Share } from "@/lib/report";
 import { toast } from "@/lib/toast";
 import { fetchInsight, fetchWearLogs, requestInsight, type WearLog } from "@/lib/wear";
 import { Banner, Button, Chip, Container, Empty, LinkButton, PageHead, Spinner } from "@/components/ui";
@@ -79,6 +79,8 @@ export function ClosetReport({ aiReady }: { aiReady: boolean }) {
             <Stat label="판매 완료" value={`${r.soldExcluded}벌`} note="분석에서 제외" />
           </section>
 
+          <IdleCard clothes={clothes!} logs={logs!} />
+
           {/* 많이 입은 옷 */}
           <Section title="가장 많이 입은 옷" desc={`${periodLabel} 착용 횟수 순위`}>
             {r.ranking.length === 0 ? (
@@ -143,6 +145,60 @@ export function ClosetReport({ aiReady }: { aiReady: boolean }) {
         </>
       )}
     </Container>
+  );
+}
+
+/** 오래 안 입은 옷 → 바로 판매글로 */
+function IdleCard({ clothes, logs }: { clothes: Cloth[]; logs: WearLog[] }) {
+  const items = useMemo(() => idleClothes(clothes, logs), [clothes, logs]);
+  const [all, setAll] = useState(false);
+  const shown = all ? items : items.slice(0, 4);
+  return (
+    <section className="mt-6 rounded-3xl p-6 ring-2 ring-ink md:p-8">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="inline-flex items-center gap-1.5 font-display text-xs font-bold tracking-[0.2em]"><Store size={14} /> WEAR IT OR SELL IT</p>
+          <h2 className="mt-1 text-xl font-bold">
+            {items.length ? <>{IDLE_DAYS}일 넘게 안 입은 옷이 <span className="underline decoration-2 underline-offset-4">{items.length}벌</span> 있어요</> : "정리할 옷이 없어요"}
+          </h2>
+          <p className="mt-1 text-sm text-sub">
+            {items.length
+              ? "다시 입어 볼 게 아니라면 옷장 사진 그대로 중고마켓에 올려 보세요. 팔리면 옷장과 코디 추천에서 알아서 빠져요."
+              : `마지막으로 입은 지(안 입었다면 등록한 지) ${IDLE_DAYS}일이 지난 옷이 생기면 여기에 알려 드려요.`}
+          </p>
+        </div>
+      </div>
+      {items.length > 0 && (
+        <>
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {shown.map((i) => (
+              <li key={i.cloth.id} className="flex flex-col rounded-2xl bg-mist p-3">
+                <Link href={`/closet/${i.cloth.id}`} className="flex items-center gap-3">
+                  <ClothImage path={i.cloth.image_path} alt={i.cloth.name} className="w-14 shrink-0 rounded-xl" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-bold">{i.cloth.name}</span>
+                    <span className="block text-[11px] text-sub">{i.last ? `마지막 ${md(i.last)} · ${i.idle}일 전` : `등록 후 ${i.idle}일 · 안 입음`}</span>
+                  </span>
+                </Link>
+                <div className="mt-3 flex gap-2">
+                  <Link href={`/market/new?cloth=${i.cloth.id}`} className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-full bg-ink text-xs font-bold text-white hover:opacity-90">
+                    <Store size={13} /> 판매하기
+                  </Link>
+                  <Link href={`/stylist?item=${i.cloth.id}`} className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-full bg-white text-xs font-bold ring-1 ring-line hover:ring-ink">
+                    <Sparkles size={13} /> 코디로 살리기
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {items.length > 4 && (
+            <button type="button" onClick={() => setAll((v) => !v)} className="mt-3 text-sm font-bold underline-offset-4 hover:underline">
+              {all ? "접기" : `${items.length - 4}벌 더 보기`}
+            </button>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 
