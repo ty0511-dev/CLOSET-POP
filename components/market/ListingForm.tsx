@@ -10,6 +10,8 @@ import { createListing, updateListing, type ListingInput } from "@/lib/market";
 import { CONDITIONS, MAX_PRICE, won, type Listing } from "@/lib/market-meta";
 import { toast } from "@/lib/toast";
 import { fetchWearLogs } from "@/lib/wear";
+import { useSession } from "@/lib/session";
+import { useIsAdmin } from "@/lib/support";
 import { Banner, Button, Chip, Container, Empty, Field, LinkButton, Spinner, inputClass } from "@/components/ui";
 import { ClothImage } from "@/components/closet/ClothBits";
 
@@ -22,6 +24,8 @@ function draftFromCloth(c: Cloth): ListingInput {
 
 export function NewListing({ clothId, aiReady = false }: { clothId: string | null; aiReady?: boolean }) {
   const router = useRouter();
+  const session = useSession();
+  const admin = useIsAdmin(session.user?.id ?? null);
   const [clothes, setClothes] = useState<Cloth[] | null>(null);
   const [wear, setWear] = useState<Map<string, number>>(new Map());
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +53,8 @@ export function NewListing({ clothId, aiReady = false }: { clothId: string | nul
     () => (clothes ?? []).filter((c) => c.sale_status === "none").sort((a, b) => (wear.get(a.id) ?? 0) - (wear.get(b.id) ?? 0) || a.created_at.localeCompare(b.created_at)),
     [clothes, wear],
   );
+
+  if (admin) return <Empty icon={<Shirt size={22} />} title="운영자 계정은 판매글을 올리지 않아요" desc="판매·구매는 회원 기능이에요. 거래 현황은 관리자 콘솔에서 볼 수 있어요." action={<LinkButton href="/admin/trades">거래 내역 보기</LinkButton>} />;
 
   return (
     <Container className="pt-8 md:pt-12">

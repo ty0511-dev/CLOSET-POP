@@ -4,6 +4,7 @@ import { MessageCircle, Plus, Search, Store, User } from "lucide-react";
 import { CATEGORIES } from "@/lib/closet-meta";
 import { fetchListings, SORTS, unreadTotal, type ListingCardData, type Sort } from "@/lib/market";
 import { useSession } from "@/lib/session";
+import { useIsAdmin } from "@/lib/support";
 import { Banner, Button, Chip, Container, Empty, LinkButton, PageHead, Spinner, btnClass } from "@/components/ui";
 import Link from "next/link";
 import { ListingCard } from "./MarketBits";
@@ -35,6 +36,7 @@ export function MarketHome() {
   // 로그인 상태가 정해진 뒤 불러와야 '내가 찜한 상품'이 맞게 표시된다
   const ready = session.status !== "loading";
   const loggedIn = Boolean(session.user);
+  const admin = useIsAdmin(session.user?.id ?? null); // 운영자: 판매·채팅·내 거래 대신 관리자 거래 내역
   useEffect(() => {
     if (!ready) return;
     load(f, 0);
@@ -56,6 +58,9 @@ export function MarketHome() {
         title="중고마켓"
         desc="옷장에서 잠자는 옷을 팔고, 다른 사람의 옷을 득템하세요."
         action={
+          admin ? (
+            <LinkButton href="/admin/trades" variant="line"><Store size={17} /> 거래 내역 (관리자 콘솔)</LinkButton>
+          ) : (
           <div className="flex flex-wrap gap-2">
             {loggedIn && (
               <>
@@ -68,6 +73,7 @@ export function MarketHome() {
             )}
             <LinkButton href="/market/new"><Plus size={17} /> 판매하기</LinkButton>
           </div>
+          )
         }
       />
 
@@ -114,7 +120,7 @@ export function MarketHome() {
           icon={<Store size={22} />}
           title={f.q || f.category !== "all" ? "조건에 맞는 상품이 없어요" : "아직 올라온 상품이 없어요"}
           desc="옷장 분석에서 안 입는 옷을 찾아 첫 상품으로 올려 보세요."
-          action={<LinkButton href="/market/new">판매하기</LinkButton>}
+          action={admin ? undefined : <LinkButton href="/market/new">판매하기</LinkButton>}
         />
       )}
       {items && items.length > 0 && (

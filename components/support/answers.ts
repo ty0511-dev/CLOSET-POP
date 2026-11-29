@@ -1,5 +1,28 @@
 // 고객센터 채팅의 '자주 묻는 질문' 자동 안내 내용 — 실제로 동작하는 기능만 안내한다 (CAPSULE POP 상담 채팅을 CLOSET POP에 맞게 옮김)
 
+/** 고객센터 운영 시간 (한국 시간) — 바꾸려면 여기만 고치면 된다 */
+export const SUPPORT_HOURS = {
+  text: "평일 10:00~18:00 (점심 12:00~13:00) · 주말·공휴일 휴무",
+  days: [1, 2, 3, 4, 5], // 월~금
+  open: 10,
+  close: 18,
+  lunch: [12, 13] as const,
+};
+
+/** 그 시각(ISO)이 운영 시간인지 — 공휴일은 따로 알 수 없어 평일로 본다 */
+export function isSupportOpenAt(iso: string) {
+  const k = new Date(new Date(iso).getTime() + 9 * 3600 * 1000);
+  const h = k.getUTCHours() + k.getUTCMinutes() / 60;
+  return SUPPORT_HOURS.days.includes(k.getUTCDay()) && h >= SUPPORT_HOURS.open && h < SUPPORT_HOURS.close && !(h >= SUPPORT_HOURS.lunch[0] && h < SUPPORT_HOURS.lunch[1]);
+}
+
+/** 문의 접수 자동 안내 문구 */
+export function receivedNotice(sentAt: string) {
+  return isSupportOpenAt(sentAt)
+    ? ["문의가 접수됐어요. 확인하는 대로 순서대로 답변드릴게요.", `운영 시간: ${SUPPORT_HOURS.text}`, "답변이 오면 이 채팅창과 오른쪽 아래 채팅 버튼에 표시돼요."]
+    : ["문의가 접수됐어요. 지금은 운영 시간이 아니라 다음 영업일에 순서대로 답변드릴게요.", `운영 시간: ${SUPPORT_HOURS.text}`, "답변이 오면 이 채팅창과 오른쪽 아래 채팅 버튼에 표시돼요."];
+}
+
 export interface SupportTopic {
   id: string;
   label: string; // 빠른 질문 버튼 문구
@@ -87,6 +110,15 @@ export const TOPICS: SupportTopic[] = [
       "매달 좋아요를 가장 많이 받은 글 1~3위에게는 상품을 드려요. 포인트 자체는 현금이나 상품으로 바꿀 수 없어요.",
     ],
     link: { href: "/community/best", label: "이달의 베스트 보기" },
+  },
+  {
+    id: "hours",
+    label: "운영 시간",
+    keywords: ["운영 시간", "운영시간", "영업", "언제", "답변", "답장", "상담 시간", "주말"],
+    answer: [
+      "고객센터 운영 시간은 평일 10:00~18:00 (점심 12:00~13:00)이고, 주말·공휴일은 쉬어요.",
+      "‘운영자에게 문의’로 남겨 주신 문의는 운영 시간에 순서대로 답변드려요. 운영 시간 밖에 남기셔도 접수는 바로 돼요.",
+    ],
   },
   {
     id: "account",

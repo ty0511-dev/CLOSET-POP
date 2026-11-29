@@ -8,6 +8,7 @@ import { timeAgo } from "@/lib/community";
 import { cancelPayment, deleteListing, fetchListing, openChat, setListingStatus, startPayment, type ListingDetailData } from "@/lib/market";
 import { conditionLabel, STATUS, statusLabel, won, type ListingStatus } from "@/lib/market-meta";
 import { useSession } from "@/lib/session";
+import { useIsAdmin } from "@/lib/support";
 import { toast } from "@/lib/toast";
 import { Avatar } from "@/components/layout/Header";
 import { Banner, Button, Container, Empty, LinkButton, Spinner } from "@/components/ui";
@@ -25,6 +26,7 @@ const PAY_MESSAGE: Record<string, { tone: "info" | "error"; text: string }> = {
 export function ListingDetail({ id, payReady, testMode, pay }: { id: string; payReady: boolean; testMode: boolean; pay: string | null }) {
   const router = useRouter();
   const session = useSession();
+  const admin = useIsAdmin(session.user?.id ?? null);
   const [data, setData] = useState<ListingDetailData | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -154,8 +156,16 @@ export function ListingDetail({ id, payReady, testMode, pay }: { id: string; pay
             </p>
           )}
 
+          {/* 운영자: 구매·찜·채팅 대신 관리 안내 */}
+          {admin && !mine && (
+            <Link href="/admin/trades" className="mt-6 flex items-center justify-between rounded-2xl bg-mist px-5 py-4 text-sm hover:ring-1 hover:ring-ink">
+              <span><b>운영자 계정</b><span className="ml-1 text-sub">· 구매·찜·채팅은 회원 기능이라 숨겼어요.</span></span>
+              <span className="shrink-0 font-bold">거래 내역 보기 →</span>
+            </Link>
+          )}
+
           {/* 구매자 쪽 버튼 */}
-          {!mine && (
+          {!mine && !admin && (
             <>
               {iBought && order && (
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mist px-5 py-4 text-sm">

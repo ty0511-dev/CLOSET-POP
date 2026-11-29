@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight, BarChart3, Luggage, MessageCircle, Shirt, Sparkles, Store, Vote } from "lucide-react";
 import type { Metadata } from "next";
-import { Container, LinkButton } from "@/components/ui";
+import { Container } from "@/components/ui";
+import { HeroActions } from "@/components/layout/HeroActions";
 import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
 import { pageMetadata } from "@/lib/seo";
 
@@ -54,10 +55,7 @@ export default function Home() {
               <br />
               팔린 옷은 옷장과 코디 추천에서 알아서 빠져요.
             </p>
-            <div className="mt-8 flex flex-wrap gap-2">
-              <LinkButton href="/closet/new">옷 등록하고 시작하기</LinkButton>
-              <LinkButton href="/market" variant="line">중고마켓 둘러보기</LinkButton>
-            </div>
+            <HeroActions />
           </div>
           <ol className="grid gap-px overflow-hidden rounded-3xl bg-line ring-1 ring-line">
             {STEPS.map(([no, t, d]) => (

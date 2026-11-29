@@ -7,6 +7,7 @@ import { publicImageUrl } from "@/lib/closet-meta";
 import { addComment, castVote, deleteComment, deletePost, fetchPost, kindLabel, setLike, type Comment, type Post } from "@/lib/community";
 import type { Outfit } from "@/lib/outfits";
 import { refreshPoints, useSession } from "@/lib/session";
+import { useIsAdmin } from "@/lib/support";
 import { toast } from "@/lib/toast";
 import { Banner, Button, Container, Empty, LinkButton, Spinner } from "@/components/ui";
 import { OutfitCard } from "@/components/stylist/OutfitCard";
@@ -15,6 +16,7 @@ import { AuthorLine, VoteBar } from "./PostBits";
 export function PostDetail({ id }: { id: string }) {
   const router = useRouter();
   const session = useSession();
+  const admin = useIsAdmin(session.user?.id ?? null); // 운영자는 좋아요·투표를 하지 않는다 (베스트 순위 공정성)
   const me = session.user?.id ?? null;
   const onboarded = Boolean(session.profile?.onboarded);
   const [data, setData] = useState<{ post: Post; outfit: Outfit | null; comments: Comment[] } | null | undefined>(undefined);
@@ -126,7 +128,9 @@ export function PostDetail({ id }: { id: string }) {
           <section className="mt-8 rounded-3xl bg-mist p-6">
             <p className="font-bold">살까요, 말까요?</p>
             <div className="mt-4"><VoteBar {...post.votes} /></div>
-            {mine ? (
+            {admin ? (
+              <p className="mt-4 text-sm text-sub">운영자 계정은 투표하지 않아요. 투표 결과만 볼 수 있어요.</p>
+            ) : mine ? (
               <p className="mt-4 text-sm text-sub">내 글에는 투표할 수 없어요. 다른 사람들의 의견을 기다려 보세요.</p>
             ) : (
               <div className="mt-4 grid grid-cols-2 gap-2">
@@ -134,13 +138,13 @@ export function PostDetail({ id }: { id: string }) {
                 <Button variant={post.votes.mine === "skip" ? "solid" : "line"} busy={busy === "skip"} onClick={() => vote("skip")}><ThumbsDown size={16} /> 말아</Button>
               </div>
             )}
-            {!mine && <p className="mt-3 text-xs text-sub">처음 투표하면 1P · 투표는 바꿀 수 있어요</p>}
+            {!mine && !admin && <p className="mt-3 text-xs text-sub">처음 투표하면 1P · 투표는 바꿀 수 있어요</p>}
           </section>
         )}
 
         {/* 반응 */}
         <div className="mt-8 flex items-center gap-3 border-y border-line py-4">
-          {mine ? (
+          {mine || admin ? (
             <span className="inline-flex items-center gap-1.5 text-sm text-sub"><Heart size={18} /> 좋아요 {post.like_count}</span>
           ) : (
             <button type="button" onClick={like} aria-pressed={post.liked} className={`inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-bold ring-1 transition-colors ${post.liked ? "bg-ink text-white ring-ink" : "ring-line hover:ring-ink"}`}>

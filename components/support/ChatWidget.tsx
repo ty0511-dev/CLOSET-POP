@@ -11,7 +11,7 @@ import { SITE_NAME } from "@/app/site";
 import { useSession } from "@/lib/session";
 import { fetchSupport, markSupportRead, mySupportUnread, sendSupport, subscribeSupport, useAdminPending, useIsAdmin, type SupportMessage } from "@/lib/support";
 import { toast } from "@/lib/toast";
-import { TOPICS, type SupportTopic } from "./answers";
+import { receivedNotice, SUPPORT_HOURS, TOPICS, type SupportTopic } from "./answers";
 
 export const OPEN_CHAT_EVENT = "cp:open-support-chat";
 
@@ -24,7 +24,7 @@ type BotMsg = { id: number; from: "bot"; at: number; paragraphs: string[]; link?
 type NewBotMsg = BotMsg extends infer M ? (M extends BotMsg ? Omit<M, "id" | "at"> : never) : never;
 
 const GREETING = [`안녕하세요, ${SITE_NAME} 고객센터예요.`, "자주 묻는 질문을 아래에서 골라 주세요. 직접 물어보고 싶으면 ‘운영자에게 문의’를 눌러 주세요."];
-const OPERATOR_INTRO = ["운영자에게 바로 전달되는 1:1 문의예요.", "궁금한 점을 남겨 주시면 확인 후 이 채팅창으로 답변드려요. 답변이 오면 오른쪽 아래 채팅 버튼에 표시돼요."];
+const OPERATOR_INTRO = ["운영자에게 바로 전달되는 1:1 문의예요.", "궁금한 점을 남겨 주시면 확인 후 이 채팅창으로 답변드려요.", `운영 시간: ${SUPPORT_HOURS.text}`];
 
 const time = (at: number | string) => new Intl.DateTimeFormat("ko-KR", { hour: "numeric", minute: "2-digit" }).format(new Date(at));
 const day = (iso: string) => new Date(iso).toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short" });
@@ -304,6 +304,10 @@ export function ChatWidget() {
                         </li>
                       );
                     })}
+                    {/* 마지막 메시지가 회원 문의면(아직 운영자 답장 전) 접수 안내를 보여 준다 — 저장하지 않는 자동 안내 */}
+                    {uid && thread && thread.length > 0 && !thread[thread.length - 1].from_admin && (
+                      <BotBubble paragraphs={receivedNotice(thread[thread.length - 1].created_at)} at={thread[thread.length - 1].created_at} />
+                    )}
                   </ul>
                 )}
               </div>

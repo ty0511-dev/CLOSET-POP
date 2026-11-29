@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { DocPage } from "@/components/layout/DocPage";
 import { OpenChatButton } from "@/components/support/OpenChatButton";
+import { SUPPORT_HOURS } from "@/components/support/answers";
 import { pageMetadata } from "@/lib/seo";
 import { SITE_NAME } from "../site";
 
@@ -20,6 +21,7 @@ export default function ContactPage() {
         <p className="mt-2 max-w-xl text-[15px] text-white/75">
           자주 묻는 질문은 바로 자동 안내해 드리고, 해결되지 않으면 운영자에게 1:1로 문의할 수 있어요. 운영자가 확인한 뒤 같은 채팅창으로 답변드려요. 1:1 문의는 로그인 후 이용할 수 있어요.
         </p>
+        <p className="mt-3 text-sm font-bold text-white">운영 시간 · {SUPPORT_HOURS.text}</p>
         <OpenChatButton className="mt-5 h-12 rounded-full bg-white px-6 text-[15px] font-bold text-ink hover:opacity-90" />
       </section>
 
