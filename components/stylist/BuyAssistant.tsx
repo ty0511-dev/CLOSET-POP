@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ImagePlus, Repeat2, Share2, Sparkles, Trash2, Vote, X } from "lucide-react";
+import { ImagePlus, Repeat2, Share2, Sparkles, Trash2, Vote, X } from "lucide-react";
 import { analyzeBuy, deleteCheck, fetchChecks, shareCheck } from "@/lib/buy";
 import { VERDICT, type BuyResult, type PurchaseCheck } from "@/lib/buy-meta";
 import { fetchClothes, removeImage, uploadImage } from "@/lib/closet";
@@ -10,7 +10,8 @@ import { publicImageUrl, type Cloth } from "@/lib/closet-meta";
 import { timeAgo } from "@/lib/community";
 import { refreshPoints } from "@/lib/session";
 import { toast } from "@/lib/toast";
-import { Banner, Button, Container, Field, FieldNote, LinkButton, PageHead, Spinner, inputClass } from "@/components/ui";
+import { Banner, Button, Container, Field, FieldNote, LinkButton, Spinner, inputClass } from "@/components/ui";
+import { StylistHeader } from "./StylistHeader";
 import { ClothImage } from "@/components/closet/ClothBits";
 import { OutfitCard } from "./OutfitCard";
 
@@ -27,11 +28,8 @@ export function BuyAssistant({ aiReady }: { aiReady: boolean }) {
   }, []);
 
   return (
-    <Container className="pt-8 md:pt-12">
-      <Link href="/stylist" className="inline-flex items-center gap-1.5 text-sm text-sub hover:text-ink"><ArrowLeft size={16} /> AI 스타일리스트</Link>
-      <div className="mt-4">
-        <PageHead eyebrow="BUY OR NOT" title="살까 말까" desc="사려는 옷을 내 옷장과 비교해 보고, 고민되면 커뮤니티 투표에 물어보세요." />
-      </div>
+    <Container className="pt-10 md:pt-14">
+      <StylistHeader active="buy" />
 
       {!aiReady && (
         <div className="mt-6">

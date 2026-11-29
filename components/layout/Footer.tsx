@@ -5,7 +5,7 @@ import { FamilySite } from "./FamilySite";
 const COLUMNS = [
   { title: "서비스", links: [["내 옷장", "/closet"], ["중고마켓", "/market"], ["커뮤니티", "/community"]] },
   { title: "AI 기능", links: [["코디 추천", "/stylist"], ["옷장 분석", "/closet/report"], ["살까 말까", "/stylist/buy"], ["여행 코디", "/stylist/travel"]] },
-  { title: "고객 지원", links: [["이용약관", "/terms"], ["개인정보처리방침", "/privacy"], ["문의하기", `mailto:${CONTACT_EMAIL}`]] },
+  { title: "고객 지원", links: [["이용약관", "/terms"], ["개인정보처리방침", "/privacy"], ["문의하기", "/contact"]] },
 ];
 
 export function Footer() {

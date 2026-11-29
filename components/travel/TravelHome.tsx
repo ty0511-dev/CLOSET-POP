@@ -2,12 +2,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Check, Luggage, MapPin, Search } from "lucide-react";
+import { Check, Luggage, MapPin, Search } from "lucide-react";
 import { createTrip, fetchTrips } from "@/lib/travel";
 import { MAX_TRIP_DAYS, prettyDate, type Trip } from "@/lib/travel-meta";
 import { addDays, FORECAST_DAYS, searchPlaces, todayYmd, type Place } from "@/lib/weather";
 import { toast } from "@/lib/toast";
-import { Banner, Button, Container, Field, PageHead, Spinner, inputClass } from "@/components/ui";
+import { Banner, Button, Container, Field, Spinner, inputClass } from "@/components/ui";
+import { StylistHeader } from "@/components/stylist/StylistHeader";
 
 function dday(start: string, end: string) {
   const today = todayYmd();
@@ -25,11 +26,8 @@ export function TravelHome({ aiReady }: { aiReady: boolean }) {
   }, []);
 
   return (
-    <Container className="pt-8 md:pt-12">
-      <Link href="/stylist" className="inline-flex items-center gap-1.5 text-sm text-sub hover:text-ink"><ArrowLeft size={16} /> AI 스타일리스트</Link>
-      <div className="mt-4">
-        <PageHead eyebrow="TRAVEL" title="여행 코디" desc="여행지 날씨에 맞춰 내 옷으로 날짜별 코디와 짐 목록을 만들어요." />
-      </div>
+    <Container className="pt-10 md:pt-14">
+      <StylistHeader active="travel" />
       <div className="mt-8 grid gap-10 lg:grid-cols-[420px_1fr]">
         <NewTrip aiReady={aiReady} />
         <section>

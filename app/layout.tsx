@@ -6,6 +6,7 @@ import { OG_IMAGE } from "@/lib/seo";
 import { Header } from "@/components/layout/Header";
 import { MobileNav, Toaster } from "@/components/layout/Chrome";
 import { Footer } from "@/components/layout/Footer";
+import { ChatWidget } from "@/components/support/ChatWidget";
 import { HeadScripts } from "@/components/layout/HeadScripts";
 
 const noto = Noto_Sans_KR({ variable: "--font-noto", weight: ["400", "500", "700"], subsets: ["latin"], display: "swap" });
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <Footer />
         <MobileNav />
+        <ChatWidget />
         <Toaster />
       </body>
     </html>
