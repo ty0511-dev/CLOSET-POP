@@ -9,6 +9,7 @@ import { useSession } from "@/lib/session";
 import { useIsAdmin } from "@/lib/support";
 import { useMyEarned } from "@/lib/grade";
 import { GradeBadge } from "@/components/community/GradeBadge";
+import { NotificationBell } from "./NotificationBell";
 
 /** 로그인한 계정에 맞는 메인 메뉴 (운영자는 문의 관리 메뉴) */
 export function useNav() {
@@ -80,6 +81,8 @@ function UserMenu() {
   }
   const p = session.profile;
   return (
+    <div className="flex items-center gap-2">
+    {p?.onboarded && <NotificationBell userId={session.user.id} />}
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 ring-1 ring-line hover:ring-ink">
         <Avatar url={p?.avatar_url ?? null} size={28} />
@@ -144,6 +147,7 @@ function UserMenu() {
           </button>
         </div>
       )}
+    </div>
     </div>
   );
 }

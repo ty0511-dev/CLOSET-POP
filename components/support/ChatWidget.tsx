@@ -10,6 +10,7 @@ import { ChevronLeft, ChevronRight, Headphones, Home, Lock, MessageCircle, Messa
 import { SITE_NAME } from "@/app/site";
 import { useSession } from "@/lib/session";
 import { fetchSupport, markSupportRead, mySupportUnread, sendSupport, subscribeSupport, useAdminPending, useIsAdmin, type SupportMessage } from "@/lib/support";
+import { markNotificationsRead } from "@/lib/notifications";
 import { toast } from "@/lib/toast";
 import { receivedNotice, SUPPORT_HOURS, TOPICS, type SupportTopic } from "./answers";
 
@@ -115,11 +116,20 @@ export function ChatWidget() {
   useEffect(() => {
     const onOpen = () => startFaq();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    // 알림의 '운영자 답장' 링크(#support)로 들어오면 운영자 문의 창을 바로 연다
+    const onHash = () => {
+      if (window.location.hash !== "#support") return;
+      startOperator();
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    };
+    onHash();
     window.addEventListener(OPEN_CHAT_EVENT, onOpen);
     window.addEventListener("keydown", onKey);
+    window.addEventListener("hashchange", onHash);
     return () => {
       window.removeEventListener(OPEN_CHAT_EVENT, onOpen);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("hashchange", onHash);
     };
   }, []);
 
@@ -148,6 +158,7 @@ export function ChatWidget() {
       if (!r.ok) return setThreadError(r.error);
       setThread(r.value);
       markSupportRead();
+      markNotificationsRead({ link: "/contact#support" });
       setUnread(0);
     });
   }, [open, view, uid]);

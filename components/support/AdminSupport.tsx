@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Headphones, Send } from "lucide-react";
 import { timeAgo } from "@/lib/community";
 import { fetchSupport, fetchSupportThreads, markSupportRead, sendSupport, subscribeSupport, type SupportMessage, type SupportThread } from "@/lib/support";
+import { markNotificationsRead } from "@/lib/notifications";
 import { toast } from "@/lib/toast";
 import { Avatar } from "@/components/layout/Header";
 import { Banner, Empty, Spinner } from "@/components/ui";
@@ -24,6 +25,7 @@ export function AdminSupport() {
 
   useEffect(() => {
     loadThreads();
+    markNotificationsRead({ link: "/admin/support" });
   }, [loadThreads]);
 
   // 모든 대화의 새 메시지를 실시간으로 받는다 (RLS로 운영자만 전체가 보인다)

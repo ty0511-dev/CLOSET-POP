@@ -6,6 +6,7 @@ import { ArrowLeft, MessageCircle, Send } from "lucide-react";
 import { timeAgo } from "@/lib/community";
 import { fetchChatRoom, fetchChats, fetchMessagesAfter, markChatRead, sendMessage, subscribeMessages, type ChatRoomData } from "@/lib/market";
 import { won, type ChatMessage, type ChatSummary } from "@/lib/market-meta";
+import { markNotificationsRead } from "@/lib/notifications";
 import { toast } from "@/lib/toast";
 import { Avatar } from "@/components/layout/Header";
 import { Banner, Container, Empty, LinkButton, PageHead, Spinner } from "@/components/ui";
@@ -80,6 +81,7 @@ export function ChatRoom({ id }: { id: string }) {
     fetchChatRoom(id).then((r) => {
       if (!r.ok) return setError(r.error);
       setRoom(r.value);
+      markNotificationsRead({ link: `/market/chats/${id}` });
       if (r.value) {
         const ms = r.value.messages;
         if (ms.length) lastAt.current = ms[ms.length - 1].created_at;

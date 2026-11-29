@@ -8,6 +8,7 @@ import { addComment, castVote, deleteComment, deletePost, fetchPost, kindLabel, 
 import type { Outfit } from "@/lib/outfits";
 import { refreshPoints, useSession } from "@/lib/session";
 import { useIsAdmin } from "@/lib/support";
+import { markNotificationsRead } from "@/lib/notifications";
 import { toast } from "@/lib/toast";
 import { Banner, Button, Container, Empty, LinkButton, Spinner } from "@/components/ui";
 import { OutfitCard } from "@/components/stylist/OutfitCard";
@@ -26,6 +27,10 @@ export function PostDetail({ id }: { id: string }) {
   const [shown, setShown] = useState(0);
 
   const load = useCallback(() => fetchPost(id).then((r) => (r.ok ? setData(r.value) : setError(r.error))), [id]);
+  // 이 글의 댓글 알림은 글을 열면 읽음
+  useEffect(() => {
+    if (session.user) markNotificationsRead({ link: `/community/${id}` });
+  }, [session.user, id]);
   const ready = session.status !== "loading";
   useEffect(() => {
     if (ready) load();

@@ -9,6 +9,7 @@ import { cancelPayment, deleteListing, fetchChats, fetchListing, openChat, setLi
 import { conditionLabel, STATUS, statusLabel, won, type ChatSummary, type ListingStatus } from "@/lib/market-meta";
 import { useSession } from "@/lib/session";
 import { useIsAdmin } from "@/lib/support";
+import { markNotificationsRead } from "@/lib/notifications";
 import { toast } from "@/lib/toast";
 import { Avatar } from "@/components/layout/Header";
 import { Banner, Button, Container, Empty, LinkButton, Spinner } from "@/components/ui";
@@ -41,6 +42,10 @@ export function ListingDetail({ id, payReady, testMode, pay }: { id: string; pay
   useEffect(() => {
     if (ready) load();
   }, [ready, load]);
+  // 이 상품의 결제·취소 알림은 상품을 열면 읽음
+  useEffect(() => {
+    if (session.user) markNotificationsRead({ link: `/market/${id}` });
+  }, [session.user, id]);
   const isSeller = !!data && data.me === data.listing.seller_id;
   useEffect(() => {
     if (!isSeller) return;
