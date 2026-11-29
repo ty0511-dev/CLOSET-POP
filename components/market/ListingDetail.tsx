@@ -5,8 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, CreditCard, MessageCircle, Pencil, Shirt, Trash2 } from "lucide-react";
 import { categoryLabel } from "@/lib/closet-meta";
 import { timeAgo } from "@/lib/community";
-import { cancelPayment, deleteListing, fetchListing, openChat, setListingStatus, startPayment, type ListingDetailData } from "@/lib/market";
-import { conditionLabel, STATUS, statusLabel, won, type ListingStatus } from "@/lib/market-meta";
+import { cancelPayment, deleteListing, fetchChats, fetchListing, openChat, setListingStatus, startPayment, type ListingDetailData } from "@/lib/market";
+import { conditionLabel, STATUS, statusLabel, won, type ChatSummary, type ListingStatus } from "@/lib/market-meta";
 import { useSession } from "@/lib/session";
 import { useIsAdmin } from "@/lib/support";
 import { toast } from "@/lib/toast";
@@ -33,12 +33,23 @@ export function ListingDetail({ id, payReady, testMode, pay }: { id: string; pay
   const [busy, setBusy] = useState<string | null>(null);
   const [soldPick, setSoldPick] = useState(false);
   const [buyer, setBuyer] = useState<string>("");
+  // 판매자: 이 상품으로 온 구매 문의 채팅 (마지막 메시지·안 읽은 수)
+  const [myChats, setMyChats] = useState<ChatSummary[] | null>(null);
 
   const load = useCallback(() => fetchListing(id).then((r) => (r.ok ? setData(r.value) : setError(r.error))), [id]);
   const ready = session.status !== "loading";
   useEffect(() => {
     if (ready) load();
   }, [ready, load]);
+  const isSeller = !!data && data.me === data.listing.seller_id;
+  useEffect(() => {
+    if (!isSeller) return;
+    let alive = true;
+    fetchChats().then((r) => alive && setMyChats(r.ok ? r.value.filter((c) => c.listing_id === id && c.i_am_seller) : []));
+    return () => {
+      alive = false;
+    };
+  }, [isSeller, id]);
 
   if (error) return <Container className="pt-10"><Banner tone="error">{error}</Banner></Container>;
   if (data === undefined) return <Spinner />;
@@ -197,9 +208,50 @@ export function ListingDetail({ id, payReady, testMode, pay }: { id: string; pay
             </>
           )}
 
+          {/* 판매자: 구매 문의 채팅 (잘 보이게 따로) */}
+          {mine && (
+            <section className="mt-6 rounded-2xl p-5 ring-2 ring-ink">
+              <div className="flex items-center justify-between gap-2">
+                <p className="inline-flex items-center gap-1.5 font-bold">
+                  <MessageCircle size={18} /> 구매 문의 채팅 <span className="text-sub">{data.chatters.length}</span>
+                  {(myChats ?? []).some((c) => c.unread > 0) && (
+                    <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] text-white">새 메시지 {(myChats ?? []).reduce((a, c) => a + c.unread, 0)}</span>
+                  )}
+                </p>
+                <Link href="/market/chats" className="text-xs font-bold text-sub hover:text-ink">전체 채팅 →</Link>
+              </div>
+              {data.chatters.length === 0 ? (
+                <p className="mt-3 text-sm text-sub">아직 문의가 없어요. 구매자가 채팅을 보내면 여기에 바로 표시돼요.</p>
+              ) : (
+                <ul className="mt-3 divide-y divide-line">
+                  {data.chatters.map((c) => {
+                    const sum = myChats?.find((x) => x.id === c.chatId);
+                    return (
+                      <li key={c.chatId}>
+                        <Link href={`/market/chats/${c.chatId}`} className="flex items-center gap-3 py-3 hover:opacity-80">
+                          <Avatar url={c.user.avatar_url} size={38} />
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center gap-1.5">
+                              <span className="truncate text-sm font-bold">{c.user.nickname ?? "알 수 없음"}</span>
+                              <GradeBadge points={c.user.earned_points} admin={c.user.is_admin} />
+                              {sum && <span className="shrink-0 text-[11px] text-mute">{timeAgo(sum.last_message_at)}</span>}
+                            </span>
+                            <span className="block truncate text-xs text-sub">{sum ? sum.last_message || "대화를 시작해 보세요" : "불러오는 중…"}</span>
+                          </span>
+                          {sum && sum.unread > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-ink px-1.5 text-xs font-bold text-white" aria-label={`안 읽은 메시지 ${sum.unread}개`}>{sum.unread}</span>}
+                          <span className="shrink-0 rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-white">답장하기</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          )}
+
           {/* 판매자 관리 */}
           {mine && (
-            <div className="mt-6 rounded-2xl bg-mist p-5">
+            <div className="mt-4 rounded-2xl bg-mist p-5">
               {order && (
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 text-sm">
                   <span>
@@ -258,7 +310,6 @@ export function ListingDetail({ id, payReady, testMode, pay }: { id: string; pay
                 >
                   {busy !== "delete" && <Trash2 size={14} />} 삭제
                 </Button>
-                {l.chat_count > 0 && <LinkButton href="/market/chats" size="sm" variant="ghost" className="bg-white"><MessageCircle size={14} /> 채팅 {l.chat_count}개</LinkButton>}
                 {l.cloth_id && <LinkButton href={`/closet/${l.cloth_id}`} size="sm" variant="ghost" className="bg-white"><Shirt size={14} /> 옷장의 옷</LinkButton>}
               </div>
             </div>
