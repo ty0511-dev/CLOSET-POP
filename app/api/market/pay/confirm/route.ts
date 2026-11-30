@@ -69,6 +69,6 @@ export async function GET(request: NextRequest) {
     await admin.from("listings").update({ status: l.status }).eq("id", l.id);
     return back("fail");
   }
-  if (chatId) await admin.from("chat_messages").insert({ chat_id: chatId, sender_id: user.id, body: `[결제 완료] ${won(order.amount)}을 결제했어요. 배송·직거래 방법을 알려 주세요.` });
+  if (chatId) await admin.from("chat_messages").insert({ chat_id: chatId, sender_id: user.id, body: `[테스트 결제 완료] ${won(order.amount)}을 테스트 결제했어요 (실제 청구 없음). 거래 방법을 알려 주세요.` });
   return back("done");
 }

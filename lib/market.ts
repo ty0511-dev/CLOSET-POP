@@ -366,7 +366,7 @@ export async function startPayment(listingId: string): Promise<Result> {
     return ok(undefined); // 보통 여기 오기 전에 결제창으로 이동한다
   } catch (e) {
     const code = (e as { code?: string }).code;
-    if (code === "USER_CANCEL" || code === "PAY_PROCESS_CANCELED") return fail("결제를 취소했어요.");
+    if (code === "USER_CANCEL" || code === "PAY_PROCESS_CANCELED") return fail("테스트 결제를 취소했어요.");
     return fail("결제창을 열지 못했어요. 잠시 후 다시 시도해 주세요.");
   }
 }

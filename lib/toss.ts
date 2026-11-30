@@ -3,7 +3,12 @@ import "server-only";
 
 const API = "https://api.tosspayments.com/v1/payments";
 
-export const isTossConfigured = () => Boolean(process.env.TOSS_SECRET_KEY && process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY);
+/**
+ * CLOSET POP은 체험형 서비스라 토스페이먼츠 '테스트 결제'만 쓴다.
+ * 테스트 키(test_sk / test_ck)일 때만 결제를 켜고, 실제(라이브) 키가 들어와도 결제 기능은 꺼진다.
+ */
+export const isTossConfigured = () =>
+  (process.env.TOSS_SECRET_KEY ?? "").startsWith("test_") && (process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY ?? "").startsWith("test_");
 
 const auth = () => `Basic ${Buffer.from(`${process.env.TOSS_SECRET_KEY}:`).toString("base64")}`;
 

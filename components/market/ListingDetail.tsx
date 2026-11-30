@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, CreditCard, MessageCircle, Pencil, Shirt, Trash2 } from "lucide-react";
+import { ArrowLeft, CreditCard, MessageCircle, Pencil, Shirt, Trash2, Info } from "lucide-react";
 import { categoryLabel } from "@/lib/closet-meta";
 import { timeAgo } from "@/lib/community";
 import { cancelPayment, deleteListing, fetchChats, fetchListing, openChat, setListingStatus, startPayment, type ListingDetailData } from "@/lib/market";
@@ -18,13 +18,13 @@ import { LikeButton, ListingCard, ListingImage, StatusPill } from "./MarketBits"
 import { GradeBadge } from "@/components/community/GradeBadge";
 
 const PAY_MESSAGE: Record<string, { tone: "info" | "error"; text: string }> = {
-  done: { tone: "info", text: "결제가 완료됐어요. 판매자에게 채팅으로 배송·직거래 방법을 물어보세요." },
-  fail: { tone: "error", text: "결제가 승인되지 않았어요. 돈은 나가지 않았어요. 다시 시도해 주세요." },
-  sold: { tone: "error", text: "그사이 다른 사람이 먼저 구매했어요. 결제는 승인되지 않았어요." },
-  canceled: { tone: "info", text: "결제를 취소했어요." },
+  done: { tone: "info", text: "테스트 결제가 완료됐어요. 체험용 결제라 실제로 청구된 금액은 없어요. 판매자에게 채팅으로 거래 방법을 물어보세요." },
+  fail: { tone: "error", text: "테스트 결제가 승인되지 않았어요. 실제로 청구된 금액은 없어요. 다시 시도해 주세요." },
+  sold: { tone: "error", text: "그사이 다른 사람이 먼저 구매했어요. 결제는 승인되지 않았어요. (테스트 결제 · 실제 청구 없음)" },
+  canceled: { tone: "info", text: "테스트 결제를 취소했어요. 실제로 청구된 금액은 없어요." },
 };
 
-export function ListingDetail({ id, payReady, testMode, pay }: { id: string; payReady: boolean; testMode: boolean; pay: string | null }) {
+export function ListingDetail({ id, payReady, pay }: { id: string; payReady: boolean; pay: string | null }) {
   const router = useRouter();
   const session = useSession();
   const admin = useIsAdmin(session.user?.id ?? null);
@@ -34,6 +34,7 @@ export function ListingDetail({ id, payReady, testMode, pay }: { id: string; pay
   const [busy, setBusy] = useState<string | null>(null);
   const [soldPick, setSoldPick] = useState(false);
   const [buyer, setBuyer] = useState<string>("");
+  const [payConfirm, setPayConfirm] = useState(false); // 결제 직전 '테스트 결제' 확인 단계
   // 판매자: 이 상품으로 온 구매 문의 채팅 (마지막 메시지·안 읽은 수)
   const [myChats, setMyChats] = useState<ChatSummary[] | null>(null);
 
@@ -70,6 +71,7 @@ export function ListingDetail({ id, payReady, testMode, pay }: { id: string; pay
       toast("로그인하면 구매할 수 있어요");
       return router.push(`/login?next=/market/${l.id}`);
     }
+    setPayConfirm(false);
     setBusy("buy");
     const r = await startPayment(l.id);
     setBusy(null);
@@ -77,13 +79,13 @@ export function ListingDetail({ id, payReady, testMode, pay }: { id: string; pay
   };
 
   const refund = async () => {
-    if (!order || !confirm(`${won(order.amount)} 결제를 취소(환불)할까요?
+    if (!order || !confirm(`${won(order.amount)} 테스트 결제를 취소할까요? (실제 청구된 금액은 없어요)
 상품은 다시 판매 중으로 돌아가요.`)) return;
     setBusy("refund");
     const r = await cancelPayment(order.id);
     setBusy(null);
     if (!r.ok) return toast(r.error, "error");
-    toast("결제를 취소했어요");
+    toast("테스트 결제를 취소했어요");
     load();
   };
 
@@ -141,7 +143,10 @@ export function ListingDetail({ id, payReady, testMode, pay }: { id: string; pay
             <span className="text-sm text-sub">{categoryLabel(l.category)} · {timeAgo(l.created_at)}</span>
           </div>
           <h1 className="mt-2 text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">{l.title}</h1>
-          <p className="mt-2 font-display text-[28px] font-bold">{won(l.price)}</p>
+          <p className="mt-2 flex flex-wrap items-center gap-2">
+            <span className="font-display text-[28px] font-bold">{won(l.price)}</span>
+            {l.price > 0 && <span className="rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-ink">테스트 결제 · 실제로 청구되지 않아요</span>}
+          </p>
           <p className="mt-1 text-sm text-sub">찜 {l.like_count} · 채팅 {l.chat_count}</p>
 
           <dl className="mt-6 divide-y divide-line border-y border-line">
@@ -188,19 +193,32 @@ export function ListingDetail({ id, payReady, testMode, pay }: { id: string; pay
                   <span>
                     <b>{won(order.amount)} 결제 완료</b>
                     {order.approved_at && <span className="ml-1 text-sub">({new Date(order.approved_at).toLocaleString("ko-KR")})</span>}
-                    {testMode && <span className="mt-0.5 block text-xs text-sub">토스페이먼츠 테스트 결제라 실제로 돈이 나가지 않았어요.</span>}
+                    <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-white">테스트 결제 · 실제로 청구되지 않았어요</span>
                   </span>
                   <Button size="sm" variant="line" busy={busy === "refund"} onClick={refund}>결제 취소</Button>
                 </div>
               )}
               {canBuy && (
                 <div className="mt-6">
-                  <Button className="w-full" busy={busy === "buy"} onClick={buy}>
-                    {busy !== "buy" && <CreditCard size={18} />} {won(l.price)} 구매하기
-                  </Button>
-                  <p className="mt-2 text-center text-xs text-sub">
-                    {testMode ? "토스페이먼츠 테스트 결제 · 실제로 돈이 나가지 않아요" : "토스페이먼츠로 안전하게 결제해요"}
-                  </p>
+                  {!payConfirm ? (
+                    <Button className="w-full" busy={busy === "buy"} onClick={() => (session.user ? setPayConfirm(true) : buy())}>
+                      {busy !== "buy" && <CreditCard size={18} />} {won(l.price)} 구매하기
+                    </Button>
+                  ) : (
+                    <div className="rounded-2xl p-4 ring-2 ring-ink" role="alertdialog" aria-label="테스트 결제 안내">
+                      <p className="inline-flex items-center gap-1.5 font-bold"><Info size={16} /> 테스트 결제예요</p>
+                      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-sub">
+                        <li>CLOSET POP은 체험형 서비스라 <b className="text-ink">토스페이먼츠 테스트 결제</b>로 진행돼요.</li>
+                        <li>카드 정보를 입력해도 <b className="text-ink">실제 금액 {won(l.price)}은 청구되지 않아요.</b></li>
+                        <li>결제창에도 ‘[테스트 결제]’와 ‘실제 결제가 안되는 테스트입니다’가 표시돼요.</li>
+                      </ul>
+                      <div className="mt-3 flex gap-2">
+                        <Button className="flex-1" busy={busy === "buy"} onClick={buy}>{busy !== "buy" && <CreditCard size={16} />} 테스트 결제 진행하기</Button>
+                        <Button variant="ghost" onClick={() => setPayConfirm(false)}>취소</Button>
+                      </div>
+                    </div>
+                  )}
+                  <p className="mt-2 text-center text-xs font-bold">테스트 결제 · 실제로 청구되지 않아요</p>
                 </div>
               )}
               <div className={`${canBuy || iBought ? "mt-3" : "mt-6"} flex gap-2`}>
@@ -261,7 +279,7 @@ export function ListingDetail({ id, payReady, testMode, pay }: { id: string; pay
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 text-sm">
                   <span>
                     <b>{data.buyer?.nickname ?? "구매자"}님이 {won(order.amount)} 결제했어요</b>
-                    {testMode && <span className="mt-0.5 block text-xs text-sub">토스페이먼츠 테스트 결제 · 실제 돈은 오가지 않아요</span>}
+                    <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-white">테스트 결제 · 실제로 청구되지 않았어요</span>
                   </span>
                   <Button size="sm" variant="line" busy={busy === "refund"} onClick={refund}>결제 취소(환불)</Button>
                 </div>

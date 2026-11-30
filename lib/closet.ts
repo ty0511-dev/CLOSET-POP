@@ -119,3 +119,24 @@ export async function classifyImage(imagePath: string): Promise<Result<Partial<C
     return fail("서버에 연결하지 못했어요.");
   }
 }
+
+// ---------------------------------------------------------------------------
+// 희망 판매 가격 — 회원이 직접 정하는 '예상 판매 금액' (서비스가 가격을 확정하지 않는다)
+// 옷장 기본 조회(COLUMNS)와 분리해서, DB 설정 전이어도 옷장 화면이 깨지지 않게 한다.
+// ---------------------------------------------------------------------------
+
+/** 내 옷들의 희망 판매 가격 (DB 설정 전이면 null) */
+export async function fetchResalePrices(): Promise<Map<string, number | null> | null> {
+  const owner = await uid();
+  if (!owner) return null;
+  const { data, error } = await supabaseBrowser().from("clothes").select("id, resale_price").eq("owner_id", owner);
+  if (error) return null;
+  return new Map((data as { id: string; resale_price: number | null }[]).map((r) => [r.id, r.resale_price]));
+}
+
+/** 희망 판매 가격 저장 (null이면 지움) */
+export async function setResalePrice(id: string, price: number | null): Promise<Result> {
+  if (price !== null && (!Number.isInteger(price) || price < 0 || price > 10_000_000)) return fail("가격은 0원부터 1,000만 원까지 입력할 수 있어요.");
+  const { error } = await supabaseBrowser().from("clothes").update({ resale_price: price }).eq("id", id);
+  return error ? fail("가격을 저장하지 못했어요.") : ok(undefined);
+}

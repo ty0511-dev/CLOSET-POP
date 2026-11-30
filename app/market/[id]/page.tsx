@@ -27,8 +27,7 @@ export default async function ListingPage({ params, searchParams }: PageProps<"/
   return (
     <ListingDetail
       id={id}
-      payReady={isTossConfigured()}
-      testMode={(process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY ?? "").startsWith("test_")}
+      payReady={isTossConfigured()} /* 테스트 키일 때만 true — 실제 결제는 없다 */
       pay={typeof pay === "string" ? pay : null}
     />
   );

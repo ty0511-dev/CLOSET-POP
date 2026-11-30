@@ -2,15 +2,13 @@
 // 관리자 콘솔 화면 — 대시보드 · 회원·등급 · 거래 내역 · 베스트 선정
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronRight, Gift, Headphones, Search, Send, Trophy } from "lucide-react";
+import { ChevronRight, Headphones, Search, Trophy } from "lucide-react";
 import { fetchAdminListings, fetchAdminMembers, fetchAdminOrders, fetchAdminStats, kstNow, monthRange, ORDER_STATUS, prevMonth, PROVIDER, type AdminListing, type AdminMember, type AdminOrder, type AdminStats } from "@/lib/admin";
 import { fetchBestPosts, timeAgo, type Post } from "@/lib/community";
 import { GRADES, gradeOf } from "@/lib/grade";
 import { statusLabel, won } from "@/lib/market-meta";
-import { fetchSupport, sendSupport } from "@/lib/support";
-import { toast } from "@/lib/toast";
 import { GradeBadge } from "@/components/community/GradeBadge";
-import { Banner, Button, Chip, Empty, Spinner } from "@/components/ui";
+import { Banner, Chip, Empty, Spinner } from "@/components/ui";
 
 const dt = (iso: string | null) => (iso ? new Date(iso).toLocaleString("ko-KR", { year: "2-digit", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }) : "—");
 const d = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("ko-KR", { year: "2-digit", month: "numeric", day: "numeric" }) : "—");
@@ -248,51 +246,27 @@ export function AdminTrades() {
 }
 
 // ---------------------------------------------------------------------------
-// 베스트 선정 — 지난달 1~3위 확인, 당첨 안내를 1:1 문의 채팅으로 보낸다
+// 베스트 — 월별 좋아요 1~3위 확인 (상품 증정 없음)
 // ---------------------------------------------------------------------------
-const winnerMessage = (y: number, m: number, rank: number, title: string) =>
-  `🎉 [${y}년 ${m}월 베스트 포스팅] ${rank}위 당첨을 축하드려요!\n\n선정 글: “${title}”\n\n상품을 보내 드리려고 해요. 이 채팅으로 상품 받으실 방법을 알려 주세요. 안내 후 14일 안에 답이 없으면 당첨이 취소될 수 있어요.`;
-
 export function AdminBest() {
   const now = kstNow();
   const last = prevMonth(now.year, now.month);
   const months = [now, last, prevMonth(last.year, last.month)];
-  const [sel, setSel] = useState(1); // 기본: 지난달 (확정된 순위)
+  const [sel, setSel] = useState(0);
   const { year, month } = months[sel];
-  const [state, setState] = useState<{ key: string; posts: Post[] | null; sent: Record<string, boolean> }>({ key: "", posts: null, sent: {} });
+  const [state, setState] = useState<{ key: string; posts: Post[] | null }>({ key: "", posts: null });
   const key = `${year}-${month}`;
-  const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
-    fetchBestPosts(monthRange(year, month)).then(async (r) => {
-      const posts = r.ok ? r.value : [];
-      // 이미 당첨 안내를 보냈는지 (그 회원의 문의 채팅에 같은 달 안내가 있는지)
-      const sent: Record<string, boolean> = {};
-      await Promise.all(posts.map(async (p) => {
-        const t = await fetchSupport(p.author_id);
-        sent[p.id] = t.ok && t.value.some((m) => m.from_admin && m.body.includes(`[${year}년 ${month}월 베스트 포스팅]`));
-      }));
-      if (alive) setState({ key, posts, sent });
-    });
+    fetchBestPosts(monthRange(year, month)).then((r) => alive && setState({ key, posts: r.ok ? r.value : [] }));
     return () => {
       alive = false;
     };
   }, [year, month, key]);
 
   const posts = state.key === key ? state.posts : null;
-  const sent = state.key === key ? state.sent : {};
   const isNow = year === now.year && month === now.month;
-
-  const notify = async (p: Post, rank: number) => {
-    if (!confirm(`${p.author?.nickname ?? "작성자"}님에게 ${rank}위 당첨 안내를 1:1 문의 채팅으로 보낼까요?`)) return;
-    setBusy(p.id);
-    const r = await sendSupport(winnerMessage(year, month, rank, p.title), p.author_id);
-    setBusy(null);
-    if (!r.ok) return toast(r.error, "error");
-    toast("당첨 안내를 보냈어요");
-    setState((s) => ({ ...s, sent: { ...s.sent, [p.id]: true } }));
-  };
 
   return (
     <div>
@@ -304,11 +278,11 @@ export function AdminBest() {
         ))}
       </div>
       <p className="mt-3 text-sm text-sub">
-        {isNow ? "진행 중인 달이라 순위가 바뀔 수 있어요. 당첨 안내는 달이 끝난 뒤 보내 주세요." : "확정된 순위예요. 부정 좋아요가 의심되면 글을 확인한 뒤 안내를 보내 주세요."}
+        {isNow ? "진행 중인 달이라 순위가 바뀔 수 있어요." : "확정된 순위예요. 부정 좋아요가 의심되면 글을 확인해 주세요."} 베스트는 커뮤니티에 소개만 하고 상품은 주지 않아요.
       </p>
 
       {!posts && <Spinner />}
-      {posts && posts.length === 0 && <Empty icon={<Trophy size={22} />} title="좋아요를 받은 글이 없어요" desc="이 달에는 선정할 글이 없어요." />}
+      {posts && posts.length === 0 && <Empty icon={<Trophy size={22} />} title="좋아요를 받은 글이 없어요" desc="이 달에는 순위에 오른 글이 없어요." />}
       {posts && posts.length > 0 && (
         <ol className="mt-4 space-y-3">
           {posts.map((p, i) => (
@@ -323,18 +297,10 @@ export function AdminBest() {
                   <span>{d(p.created_at)}</span>
                 </p>
               </div>
-              {sent[p.id] ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-mist px-3 py-2 text-xs font-bold"><Check size={14} /> 안내 보냄</span>
-              ) : (
-                <Button size="sm" busy={busy === p.id} disabled={isNow} onClick={() => notify(p, i + 1)}>
-                  {busy !== p.id && <Send size={14} />} 당첨 안내 보내기
-                </Button>
-              )}
             </li>
           ))}
         </ol>
       )}
-      <p className="mt-6 inline-flex items-center gap-1.5 text-xs text-sub"><Gift size={13} /> 당첨 안내는 회원의 고객센터 채팅으로 가요. 답장은 ‘문의 관리’ 탭에서 이어서 할 수 있어요.</p>
     </div>
   );
 }

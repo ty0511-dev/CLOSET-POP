@@ -22,7 +22,7 @@ function draftFromCloth(c: Cloth): ListingInput {
   return { ...EMPTY, title: [c.brand, c.name].filter(Boolean).join(" ").slice(0, 40), category: c.category, description: info };
 }
 
-export function NewListing({ clothId, aiReady = false }: { clothId: string | null; aiReady?: boolean }) {
+export function NewListing({ clothId, aiReady = false, presetPrice = null }: { clothId: string | null; aiReady?: boolean; presetPrice?: number | null }) {
   const router = useRouter();
   const session = useSession();
   const admin = useIsAdmin(session.user?.id ?? null);
@@ -111,6 +111,7 @@ export function NewListing({ clothId, aiReady = false }: { clothId: string | nul
               wearCount={cloth ? wear.get(cloth.id) ?? 0 : null}
               initialImage={null}
               aiReady={aiReady}
+              presetPrice={cloth && cloth.id === clothId ? presetPrice : null}
               onChangeCloth={cloth ? () => setCloth(null) : undefined}
               submitLabel="판매글 올리기"
               onCancel={() => router.push("/market")}
@@ -162,6 +163,7 @@ type FieldsProps = {
   wearCount: number | null;
   initialImage: string | null; // 수정 시 현재 사진 (community)
   aiReady?: boolean; // 새 판매글에서만 AI 추천 사용
+  presetPrice?: number | null; // 옷장 분석에서 정한 예상 판매 금액 (미리 채우기만)
   onChangeCloth?: () => void;
   submitLabel: string;
   onCancel: () => void;
@@ -170,11 +172,12 @@ type FieldsProps = {
 
 type Suggestion = { priceLow: number; priceHigh: number; price: number; priceReason: string; market: { count: number; avg: number } | null };
 
-function ListingFields({ initial, cloth, wearCount, initialImage, aiReady = false, onChangeCloth, submitLabel, onCancel, onSubmit }: FieldsProps) {
+function ListingFields({ initial, cloth, wearCount, initialImage, aiReady = false, presetPrice = null, onChangeCloth, submitLabel, onCancel, onSubmit }: FieldsProps) {
   const [suggesting, setSuggesting] = useState(false);
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [d, setD] = useState<ListingInput>(initial);
-  const [priceText, setPriceText] = useState(initialImage ? String(initial.price) : ""); // 수정할 때만 기존 가격
+  // 수정할 때는 기존 가격, 옷장 분석에서 넘어오면 회원이 정한 예상 판매 금액
+  const [priceText, setPriceText] = useState(initialImage ? String(initial.price) : presetPrice !== null ? String(presetPrice) : "");
   const [uploaded, setUploaded] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -298,7 +301,7 @@ function ListingFields({ initial, cloth, wearCount, initialImage, aiReady = fals
           value={priceText}
           onChange={(e) => setPriceText(e.target.value.replace(/[^0-9]/g, "").slice(0, 8))}
           placeholder="예: 25000 (나눔은 0)"
-          hint={priceText ? won(price) : "가격은 판매자가 직접 정해요."}
+          hint={priceText ? `${won(price)}${presetPrice !== null && price === presetPrice ? " · 옷장 분석에서 정한 예상 판매 금액" : ""}` : "가격은 판매자가 직접 정해요."}
         />
         <div>
           <p className="text-[13px] font-bold">상품 상태 *</p>

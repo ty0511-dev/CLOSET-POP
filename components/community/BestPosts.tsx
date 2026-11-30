@@ -1,8 +1,8 @@
 "use client";
-// 이달의 베스트 — 그달 좋아요가 가장 많은 글 1~3위 (작성자에게 상품)
+// 이달의 베스트 — 그달 좋아요가 가장 많은 글 1~3위를 소개한다
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronRight, Gift, Heart, MessageCircle, Trophy } from "lucide-react";
+import { ChevronRight, Heart, MessageCircle, Trophy } from "lucide-react";
 import { kstNow, monthRange, prevMonth } from "@/lib/admin";
 import { fetchBestPosts, type Post } from "@/lib/community";
 import { Container, Empty, PageHead, Spinner } from "@/components/ui";
@@ -11,9 +11,8 @@ import { AuthorLine, PostCard } from "./PostBits";
 export const BEST_RULES = [
   "매달 1일부터 말일까지(한국 시간) 올라온 커뮤니티 글 중 좋아요를 가장 많이 받은 1~3위를 뽑아요.",
   "좋아요가 같으면 댓글이 많은 글, 그것도 같으면 먼저 올린 글이 앞서요.",
-  "순위는 다음 달 초에 확정되고, 당첨자에게는 운영자가 1:1 문의 채팅으로 상품 받는 방법을 안내해요.",
-  "여러 계정으로 좋아요를 누르는 등 부정한 방법이 확인되면 선정에서 제외돼요. 운영자 글은 순위에서 빠져요.",
-  "안내 후 14일 안에 답이 없으면 당첨이 취소될 수 있어요.",
+  "진행 중인 달은 좋아요가 바뀌면 순위도 바뀌고, 달이 끝나면 그달 순위가 확정돼요.",
+  "여러 계정으로 좋아요를 누르는 등 부정한 방법이 확인되면 순위에서 제외돼요. 운영자 글은 순위에서 빠져요.",
 ];
 
 const label = (y: number, m: number) => `${y}년 ${m}월`;
@@ -41,7 +40,7 @@ export function BestStrip() {
         <div>
           <p className="inline-flex items-center gap-1.5 font-display text-xs font-bold tracking-[0.2em] text-white/70"><Trophy size={14} /> BEST OF THE MONTH</p>
           <h2 className="mt-1 text-lg font-bold">{month}월의 베스트 포스팅</h2>
-          <p className="mt-0.5 inline-flex items-center gap-1 text-[13px] text-white/70"><Gift size={13} /> 이달 좋아요 1~3위에게 상품을 드려요</p>
+          <p className="mt-0.5 text-[13px] text-white/70">이번 달 좋아요를 가장 많이 받은 글이에요</p>
         </div>
         <Link href="/community/best" className="inline-flex items-center gap-0.5 text-[13px] font-bold text-white/80 hover:text-white">
           지난 베스트·선정 기준 <ChevronRight size={15} />
@@ -88,7 +87,7 @@ export function BestPage() {
     <Container className="pt-10 md:pt-14">
       <Link href="/community" className="text-sm text-sub hover:text-ink">← 커뮤니티</Link>
       <div className="mt-4">
-        <PageHead eyebrow="BEST" title="이달의 베스트 포스팅" desc="매달 좋아요를 가장 많이 받은 글 1~3위 작성자에게 상품을 드려요." />
+        <PageHead eyebrow="BEST" title="이달의 베스트 포스팅" desc="매달 좋아요를 가장 많이 받은 커뮤니티 글 1~3위를 소개해요." />
       </div>
 
       <div className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
@@ -115,7 +114,7 @@ export function BestPage() {
       )}
 
       <section className="mt-12 rounded-3xl bg-mist p-6 md:p-8">
-        <h2 className="inline-flex items-center gap-2 font-bold"><Gift size={18} /> 선정 기준과 상품 안내</h2>
+        <h2 className="inline-flex items-center gap-2 font-bold"><Trophy size={18} /> 순위 기준</h2>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink/80">
           {BEST_RULES.map((r) => <li key={r}>{r}</li>)}
         </ul>

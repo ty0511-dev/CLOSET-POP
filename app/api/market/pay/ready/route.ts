@@ -32,5 +32,5 @@ export async function POST(request: NextRequest) {
     .single();
   if (error || !order) return NextResponse.json({ error: "주문을 만들지 못했어요. 잠시 후 다시 시도해 주세요." }, { status: 500 });
 
-  return NextResponse.json({ orderId: order.id, amount: l.price, orderName: l.title.slice(0, 100), customerKey: user.id, customerEmail: user.email ?? undefined });
+  return NextResponse.json({ orderId: order.id, amount: l.price, orderName: `[테스트 결제] ${l.title}`.slice(0, 100), customerKey: user.id, customerEmail: user.email ?? undefined });
 }
