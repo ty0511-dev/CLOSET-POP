@@ -3,8 +3,8 @@ import { CONTACT_EMAIL, OPERATOR_NAME, SITE_NAME } from "@/app/site";
 import { FamilySite } from "./FamilySite";
 
 const COLUMNS = [
-  { title: "서비스", links: [["내 옷장", "/closet"], ["중고마켓", "/market"], ["커뮤니티", "/community"]] },
-  { title: "AI 기능", links: [["코디 추천", "/stylist"], ["옷장 분석", "/closet/report"], ["살까 말까", "/stylist/buy"], ["여행 코디", "/stylist/travel"]] },
+  { title: "핵심 서비스", links: [["내 옷장", "/closet"], ["착용 기록", "/closet"], ["옷장 분석", "/closet/report"], ["중고마켓", "/market"]] },
+  { title: "부가 기능", links: [["AI 코디", "/stylist"], ["살까 말까", "/stylist/buy"], ["커뮤니티", "/community"], ["여행 코디", "/stylist/travel"]] },
   { title: "고객 지원", links: [["이용약관", "/terms"], ["개인정보처리방침", "/privacy"], ["문의하기", "/contact"]] },
 ];
 
@@ -15,7 +15,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 md:px-8 lg:grid-cols-[1.4fr_2fr]">
         <div>
           <Link href="/" className="font-display text-[19px] font-bold tracking-[0.18em]">CLOSET POP</Link>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-sub">가진 옷을 정리하고, 내 옷장 속 옷으로 오늘의 코디를 찾아보세요.</p>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-sub">입을 옷은 꺼내 입고, 안 입는 옷은 팔고. 옷 등록부터 착용 기록, 안 입는 옷 판매까지 한 흐름으로 관리하세요.</p>
           <p className="mt-4 text-xs leading-relaxed text-sub">
             AI 분류·코디 추천은 참고용이며 정확하지 않을 수 있어요. AI 기능을 쓰면 올린 사진과 입력 내용이 답변 생성을 위해 AI 제공사(Google Gemini)로 전송돼요.
           </p>

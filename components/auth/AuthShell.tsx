@@ -14,11 +14,11 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
           </p>
           <ul className="mt-6 space-y-2 text-sm text-white/70">
             <li>— 사진 한 장으로 정리하는 내 옷장</li>
-            <li>— 가진 옷으로 코디해 주는 AI 스타일리스트</li>
-            <li>— 살까 말까는 커뮤니티 투표로</li>
+            <li>— 입은 날을 기록하고, 90일 넘게 안 입은 옷 찾기</li>
+            <li>— 안 입는 옷은 바로 중고 판매, 팔리면 옷장 자동 정리</li>
           </ul>
         </div>
-        <p className="font-display text-[11px] tracking-[0.3em] text-white/40">WEAR WHAT YOU OWN</p>
+        <p className="font-display text-[11px] tracking-[0.3em] text-white/40">WEAR IT OR SELL IT</p>
       </aside>
       <section className="mx-auto w-full max-w-md lg:py-6">
         <h1 className="text-[28px] font-bold tracking-tight">{title}</h1>

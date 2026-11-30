@@ -2,24 +2,27 @@
 // 모바일 하단 탭 · 토스트
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Headphones, Home, MessageCircle, Shirt, Sparkles, Store } from "lucide-react";
+import { BarChart3, Headphones, Home, MessageCircle, Shirt, Sparkles, Store } from "lucide-react";
 import { useToasts } from "@/lib/toast";
-import { isActive, useNav } from "./Header";
+import { activeHref, useNav } from "./Header";
 
-const ICONS = { "/": Home, "/closet": Shirt, "/stylist": Sparkles, "/market": Store, "/community": MessageCircle, "/admin": Headphones } as const;
+const ICONS = { "/": Home, "/closet": Shirt, "/closet/report": BarChart3, "/stylist": Sparkles, "/market": Store, "/community": MessageCircle, "/admin": Headphones } as const;
+
+const COLS: Record<number, string> = { 4: "grid-cols-4", 5: "grid-cols-5", 6: "grid-cols-6" };
 
 export function MobileNav() {
   const pathname = usePathname();
   const nav = useNav();
+  const current = activeHref(pathname, nav.map((n) => n.href));
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="하단 메뉴">
-      <ul className={`grid ${nav.length === 4 ? "grid-cols-4" : "grid-cols-5"}`}>
+      <ul className={`grid ${COLS[nav.length as number] ?? "grid-cols-5"}`}>
         {nav.map((n) => {
           const Icon = ICONS[n.href];
-          const on = isActive(pathname, n.href);
+          const on = current === n.href;
           return (
             <li key={n.href}>
-              <Link href={n.href} aria-current={on ? "page" : undefined} className={`flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${on ? "font-bold text-ink" : "text-mute"}`}>
+              <Link href={n.href} aria-current={on ? "page" : undefined} className={`flex h-14 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-[11px] ${on ? "font-bold text-ink" : "text-mute"}`}>
                 <Icon size={20} strokeWidth={on ? 2.4 : 1.8} />
                 {n.ko}
               </Link>

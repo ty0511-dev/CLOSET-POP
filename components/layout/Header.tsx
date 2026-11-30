@@ -31,20 +31,26 @@ export function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** 메뉴 중 지금 주소에 가장 길게 맞는 것 하나 */
+export function activeHref(pathname: string, hrefs: readonly string[]) {
+  return hrefs.filter((h) => isActive(pathname, h)).sort((a, b) => b.length - a.length)[0] ?? null;
+}
+
 export function Header() {
   const pathname = usePathname();
   const nav = useNav();
+  const current = activeHref(pathname, nav.map((n) => n.href));
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-4 md:px-8">
         <Logo />
-        <nav className="hidden items-center gap-6 md:flex lg:gap-8" aria-label="메인 메뉴">
+        <nav className="hidden items-center gap-4 md:flex lg:gap-7" aria-label="메인 메뉴">
           {nav.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              aria-current={isActive(pathname, n.href) ? "page" : undefined}
-              className={`font-display text-[13px] font-semibold tracking-[0.14em] transition-colors ${isActive(pathname, n.href) ? "text-ink underline decoration-2 underline-offset-[10px]" : "text-sub hover:text-ink"}`}
+              aria-current={current === n.href ? "page" : undefined}
+              className={`font-display text-[13px] font-semibold tracking-[0.14em] transition-colors ${current === n.href ? "text-ink underline decoration-2 underline-offset-[10px]" : "text-sub hover:text-ink"}`}
             >
               {n.label}
             </Link>
