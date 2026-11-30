@@ -34,13 +34,11 @@ const EXTRA = [
   { href: "/stylist/travel", icon: Luggage, title: "여행 코디", desc: "여행지 날씨에 맞춘 짐 코디" },
 ] as const;
 
-// 핵심 서비스 흐름
-const FLOW = [
+// 첫 화면 3단계 (멘토링에서 좋은 평가를 받은 구성 — 유지)
+const STEPS = [
   ["01", "옷 등록", "가진 옷을 사진으로 올려요. 종류·색·계절은 자동으로 정리돼요."],
-  ["02", "착용 기록", "입은 날을 기록하면 자주 입는 옷과 안 입는 옷이 보여요."],
-  ["03", "90일 미착용 분석", "옷장 분석이 90일 넘게 안 입은 옷을 찾아 알려 줘요."],
-  ["04", "판매글 작성", "그 옷을 옷장 사진 그대로 중고마켓에 올려요."],
-  ["05", "옷장 자동 정리", "판매가 끝나면 내 옷장과 코디 추천에서 알아서 빠져요."],
+  ["02", "입고 기록", "AI에게 코디를 받고, 입은 날을 기록해요."],
+  ["03", "정리 · 판매", "오래 안 입은 옷은 옷장에서 바로 판매글로. 팔리면 옷장도 정리돼요."],
 ] as const;
 
 export default function Home() {
@@ -49,7 +47,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
       {/* 히어로 — 문제 제기(타깃) → 해결(CLOSET POP) → 핵심 흐름 */}
       <section className="border-b border-ink">
-        <Container className="grid gap-10 py-16 md:py-24 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+        <Container className="grid gap-10 py-16 md:py-24 lg:grid-cols-[1.2fr_1fr] lg:items-end">
           <div>
             <p className="font-display text-xs font-semibold tracking-[0.3em] text-sub">WEAR IT OR SELL IT</p>
             <h1 className="mt-5 text-[40px] font-bold leading-[1.15] tracking-tight md:text-[60px]">
@@ -66,20 +64,17 @@ export default function Home() {
             </p>
             <HeroActions />
           </div>
-          <div>
-            <p className="font-display text-[11px] font-semibold tracking-[0.25em] text-sub">HOW IT WORKS</p>
-            <ol className="mt-3 grid gap-px overflow-hidden rounded-3xl bg-line ring-1 ring-line">
-              {FLOW.map(([no, t, d]) => (
-                <li key={no} className="flex gap-5 bg-white px-6 py-4">
-                  <span className="font-display text-sm font-bold text-mute">{no}</span>
-                  <div>
-                    <p className="font-bold">{t}</p>
-                    <p className="mt-0.5 text-sm text-sub">{d}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <ol className="grid gap-px overflow-hidden rounded-3xl bg-line ring-1 ring-line">
+            {STEPS.map(([no, t, d]) => (
+              <li key={no} className="flex gap-5 bg-white p-6">
+                <span className="font-display text-sm font-bold text-mute">{no}</span>
+                <div>
+                  <p className="font-bold">{t}</p>
+                  <p className="mt-1 text-sm text-sub">{d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </Container>
       </section>
 

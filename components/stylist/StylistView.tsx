@@ -44,9 +44,14 @@ export function StylistView({ aiReady }: { aiReady: boolean }) {
       {clothes && clothes.length < 2 && tab !== "saved" ? (
         <Empty
           icon={<Shirt size={24} />}
-          title={clothes.length === 0 ? "옷장이 비어 있어요" : "옷이 1벌 더 필요해요"}
-          desc="코디를 만들려면 옷장에 옷이 2벌 이상 있어야 해요. 상의·하의·신발을 먼저 등록해 보세요."
-          action={<LinkButton href="/closet/new"><Plus size={18} /> 옷 등록하기</LinkButton>}
+          title={clothes.length === 0 ? "자주 입는 옷 3~5벌만 등록해 보세요" : "옷을 조금만 더 등록해 주세요"}
+          desc={`처음부터 다 등록할 필요 없어요. 자주 입는 상의·하의·신발 3~5벌만 있어도 AI 코디를 받을 수 있어요. (지금 ${clothes.length}벌)`}
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <LinkButton href="/closet/new"><Plus size={18} /> 옷 등록하기</LinkButton>
+              <LinkButton href="/demo" variant="line">예시 옷장으로 먼저 체험</LinkButton>
+            </div>
+          }
         />
       ) : (
         clothes && (

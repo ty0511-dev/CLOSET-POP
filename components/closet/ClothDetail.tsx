@@ -26,6 +26,7 @@ export function NewCloth({ aiReady }: { aiReady: boolean }) {
       <Back />
       <h1 className="mt-4 text-[28px] font-bold tracking-tight">옷 등록</h1>
       <p className="mt-1.5 text-sm text-sub">{aiReady ? "사진을 올리면 AI가 종류·색·계절을 채워 줘요." : "사진과 정보를 입력해 옷장에 추가하세요."}</p>
+      <p className="mt-1 text-sm font-bold">자주 입는 옷부터 3~5벌만 등록해도 바로 AI 코디를 받을 수 있어요.</p>
       <div className="mt-8">
         <ClothForm
           initial={EMPTY_DRAFT}

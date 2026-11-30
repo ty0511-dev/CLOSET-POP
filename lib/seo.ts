@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { SITE_NAME, SITE_TITLE } from "@/app/site";
 
-export const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "CLOSET POP — AI 기반 디지털 옷장 & 스타일링" };
+export const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "CLOSET POP — AI 옷장 관리 및 코디 추천 서비스" };
 
 /** 공통 Open Graph 값 (페이지에서 openGraph를 쓰면 부모 값이 통째로 바뀌므로 매번 함께 넣는다) */
 const OG_BASE = { siteName: SITE_NAME, locale: "ko_KR", type: "website" as const };

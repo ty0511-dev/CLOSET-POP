@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, Check, Footprints, Plus, Search, Shirt, X } from "lucide-react";
+import { BarChart3, Check, Footprints, Plus, Search, Shirt, X, Sparkles } from "lucide-react";
 import { fetchClothes } from "@/lib/closet";
 import { CATEGORIES, COLORS, SEASONS, type Cloth } from "@/lib/closet-meta";
 import { toast } from "@/lib/toast";
@@ -117,13 +117,40 @@ export function ClosetView() {
         <Empty
           icon={<Shirt size={24} />}
           title="옷장이 비어 있어요"
-          desc="가진 옷을 사진으로 등록하면 AI 스타일리스트가 그 옷들로 코디를 추천해 드려요."
-          action={<LinkButton href="/closet/new"><Plus size={18} /> 첫 옷 등록하기</LinkButton>}
+          desc="처음부터 다 등록할 필요 없어요. 자주 입는 옷 3~5벌만 올려도 AI 코디를 받을 수 있어요."
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <LinkButton href="/closet/new"><Plus size={18} /> 첫 옷 등록하기</LinkButton>
+              <LinkButton href="/demo" variant="line">예시 옷장 먼저 보기</LinkButton>
+            </div>
+          }
         />
       )}
 
       {clothes && clothes.length > 0 && (
         <>
+          {/* 시작 안내 — 5벌 전까지: 자주 입는 옷 3벌이면 AI 코디로 이어진다 */}
+          {clothes.length < 5 && !wearMode && (
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 ring-2 ring-ink">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold">
+                  {clothes.length >= 3 ? "이제 AI 코디를 받을 수 있어요!" : `자주 입는 옷 ${3 - clothes.length}벌만 더 등록하면 AI 코디를 받을 수 있어요`}
+                </p>
+                <div className="mt-2 flex items-center gap-2">
+                  <div className="h-2 max-w-[220px] flex-1 overflow-hidden rounded-full bg-mist" role="meter" aria-valuenow={Math.min(clothes.length, 3)} aria-valuemin={0} aria-valuemax={3} aria-label="AI 코디까지">
+                    <div className="h-full rounded-full bg-ink" style={{ width: `${(Math.min(clothes.length, 3) / 3) * 100}%` }} />
+                  </div>
+                  <span className="text-xs text-sub">{Math.min(clothes.length, 3)}/3벌 · 3~5벌이면 충분해요</span>
+                </div>
+              </div>
+              {clothes.length >= 3 ? (
+                <LinkButton href="/stylist" size="sm"><Sparkles size={15} /> AI 코디 받기</LinkButton>
+              ) : (
+                <LinkButton href="/closet/new" size="sm"><Plus size={15} /> 옷 등록</LinkButton>
+              )}
+            </div>
+          )}
+
           {/* 착용 기록 안내 */}
           {!wearMode ? (
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink px-5 py-4 text-white">

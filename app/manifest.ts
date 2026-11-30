@@ -4,7 +4,7 @@ import { SITE_DESCRIPTION, SITE_NAME } from "./site";
 // 홈 화면에 추가했을 때의 이름·아이콘 (안드로이드·크롬)
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "CLOSET POP — AI 기반 디지털 옷장 & 스타일링",
+    name: "CLOSET POP — AI 옷장 관리 및 코디 추천 서비스",
     short_name: SITE_NAME,
     description: SITE_DESCRIPTION,
     start_url: "/",
