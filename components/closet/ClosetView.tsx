@@ -121,7 +121,7 @@ export function ClosetView() {
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <LinkButton href="/closet/new"><Plus size={18} /> 첫 옷 등록하기</LinkButton>
-              <LinkButton href="/demo" variant="line">예시 옷장 먼저 보기</LinkButton>
+              <LinkButton href="/demo" variant="line">저장 없이 먼저 체험</LinkButton>
             </div>
           }
         />

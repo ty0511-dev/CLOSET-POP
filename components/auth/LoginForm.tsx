@@ -96,7 +96,7 @@ export function LoginForm() {
         </Link>
       </p>
       <p className="text-center text-sm">
-        <Link href="/demo" className="text-sub underline underline-offset-4 hover:text-ink">로그인 없이 예시 옷장으로 AI 코디 체험하기</Link>
+        <Link href="/demo" className="text-sub underline underline-offset-4 hover:text-ink">로그인 없이 내 옷 사진으로 AI 코디 체험하기</Link>
       </p>
     </div>
   );

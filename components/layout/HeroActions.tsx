@@ -25,7 +25,7 @@ export function HeroActions() {
       </div>
       {!session.user && (
         <Link href="/demo" className="mt-4 inline-flex items-center gap-1 text-sm font-bold underline-offset-4 hover:underline">
-          로그인 없이 예시 옷장으로 AI 코디 체험하기 <ArrowRight size={15} />
+          로그인 없이 내 옷 사진으로 AI 코디 체험하기 <ArrowRight size={15} />
         </Link>
       )}
     </>
