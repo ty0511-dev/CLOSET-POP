@@ -5,8 +5,8 @@ import { refreshSession, setKeepLogin } from "./session";
 import { supabaseBrowser } from "./supabase/client";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./supabase/env";
 
-export const TERMS_VERSION = "2026-11-26";
-export const PRIVACY_VERSION = "2026-11-26";
+export const TERMS_VERSION = "2026-12-01";
+export const PRIVACY_VERSION = "2026-12-01";
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
