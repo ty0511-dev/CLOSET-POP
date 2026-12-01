@@ -1,37 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CLOSET POP
 
-## Getting Started
+**옷은 많은데, 입을 옷은 없나요?** 입을 옷은 꺼내 입고, 안 입는 옷은 팔고.
+옷 등록부터 착용 기록, 안 입는 옷 판매까지 한 흐름으로 관리하는 AI 옷장 서비스입니다.
 
-First, run the development server:
+사이트 주소: [https://www.capsulepop.co.kr](https://www.capsulepop.co.kr)
 
-```bash
-npm run dev
-# or 111
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+![CLOSET POP 첫 화면](public/readme.png)
 
+## 만든 이유
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+옷을 자주 사지만 정작 손이 가는 옷은 정해져 있는 사람이 많습니다. 옷장 관리 앱과 중고거래 앱은 따로 있지만, **어떤 옷을 안 입는지 알아내는 일**과 **그 옷을 파는 일**이 끊겨 있습니다.
+CLOSET POP은 착용 기록으로 오래 안 입은 옷을 찾아 바로 판매글로 잇고, 팔린 옷은 옷장에서 자동으로 정리합니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 이렇게 써요
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| 단계 | 하는 일 |
+|---|---|
+| 01 옷 등록 | 옷 사진을 올리면 AI가 종류·색·계절·스타일을 채워 줍니다. 자주 입는 옷 3~5벌만 올려도 시작할 수 있어요. |
+| 02 입고 기록 | AI에게 코디를 받고, 옷을 입은 날을 기록합니다. |
+| 03 정리 · 판매 | 옷장 분석이 90일 넘게 안 입은 옷을 찾아 주고, 옷장 사진 그대로 중고마켓에 올릴 수 있어요. 팔리면 옷장에서 '판매 완료'로 정리됩니다. |
 
-## Learn More
+## 주요 기능
 
-To learn more about Next.js, take a look at the following resources:
+**핵심 기능**
+- **내 옷장**: 사진 등록, AI 자동 분류, 종류·색·계절 필터와 검색
+- **착용 기록**: '오늘 입었어요' 한 번으로 기록, 지난 날짜도 기록 가능
+- **옷장 분석**: 옷장 활용률, 많이 입은 옷, 자주 쓰는 색, 종류별 활용률, AI 소비 습관 분석
+  - 90일 넘게 안 입은 옷마다 **예상 판매 금액**(내가 정한 희망 가격, AI 추정은 참고용)과 판매 바로가기
+- **중고마켓**: 옷장 사진으로 판매글 작성(AI 판매글 추천), 찜, 판매자와 1:1 채팅, 토스페이먼츠 **테스트 결제**(실제로 청구되지 않음)와 결제 취소
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**부가 기능**
+- **AI 코디**: 상황·날씨를 말하면 내 옷장 속 옷으로만 코디를 추천, 마음에 드는 코디 저장
+- **살까 말까**: 사려는 옷 사진을 내 옷장과 비교해 활용도를 알려 주고, 커뮤니티 투표로도 물어볼 수 있어요
+- **여행 코디**: 여행지 날씨(Open-Meteo)에 맞춘 날짜별 코디와 짐 체크리스트
+- **커뮤니티**: 코디 공유·질문·투표 글, 좋아요·댓글, 활동 포인트와 등급 배지, 이달의 베스트
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**누구나**
+- **로그인 없이 AI 코디 체험**: 옷 사진을 최대 10벌까지 올려 하루 5번 체험할 수 있어요. 사진은 브라우저에서만 쓰이고 저장되지 않습니다.
+- **고객센터 채팅**: 자주 묻는 질문 자동 안내, 로그인 후 운영자 1:1 문의(운영 시간 자동 안내)
+- **알림**: 댓글·채팅·결제 소식을 사이트 알림과 브라우저 알림으로
 
-## Deploy on Vercel
+**운영자**
+- 관리자 콘솔: 회원·등급, 거래 내역, 판매글, 1:1 문의 답변, 월별 베스트 확인
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 사용한 기술
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| 구분 | 기술 |
+|---|---|
+| 화면 | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 |
+| 데이터 · 로그인 | Supabase (PostgreSQL, Auth, Storage, Realtime), 이메일·Google 로그인 |
+| AI | Google Gemini API (옷 분류, 코디 추천, 살까 말까, 여행 코디, 판매글 추천, 소비 습관 분석) |
+| 결제 | 토스페이먼츠 테스트 결제 |
+| 날씨 | Open-Meteo |
+| 배포 · 분석 | Vercel, Google 태그(GA4), 네이버 서치어드바이저, Google Search Console |
